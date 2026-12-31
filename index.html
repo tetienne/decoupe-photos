@@ -19,16 +19,16 @@ aside{overflow:auto;padding:10px;background:var(--panel)}#scans{border-right:1px
 .crop canvas{display:block;max-width:100%;max-height:190px;margin:0 auto 6px;cursor:pointer}.crop div{display:flex;gap:6px;align-items:center;font-size:12px}.crop span{flex:1;color:var(--dim)}.crop button{padding:3px 7px}
 main{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0;margin:16px}#stage canvas,#stage svg{position:absolute}svg{overflow:visible;touch-action:none;cursor:crosshair}
-.box{fill:#ffb84d14;stroke:#e5402a;vector-effect:non-scaling-stroke;stroke-width:2;cursor:move}.sel .box{stroke-width:3;fill:#ffb84d2e}
+.box{fill:transparent;vector-effect:non-scaling-stroke;stroke-width:3;cursor:move}.veil{fill:#0b0d10;fill-opacity:.62;pointer-events:none}#loupe{position:absolute;z-index:2;width:200px;height:200px;border:2px solid #fff;border-radius:8px;box-shadow:0 4px 18px #000a;pointer-events:none}
 .h{fill:#fff;stroke:#23262a;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}.stem{stroke:#23262a;stroke-width:2;vector-effect:non-scaling-stroke}
 #drop{position:absolute;inset:24px;border:2px dashed var(--line);border-radius:10px;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}
 #drop p{margin:0;color:var(--dim);max-width:46ch}.over #drop{border-color:var(--acc)}
 #verdict{flex:none;padding:9px 16px;font-size:16px;font-weight:600;color:#fff;background:#14703a}#verdict.warn{background:#ffb84d;color:#231a08}#verdict small{font-size:13px;font-weight:400;margin-left:8px}
-.good{display:inline-block;background:#14703a;color:#fff;border-radius:3px;padding:0 5px;font-weight:600}.crop p span{flex:none}.crop p .flag{color:#231a08}.crop p .good{color:#fff}.tags{display:flex;gap:5px;margin-bottom:6px}.tags button[aria-pressed=true]{background:#e9e4d8;color:#23262a;font-weight:600}.crop p{margin:0 0 6px;font-size:12px}.box.sure{stroke:#12833f}.box.doubt{stroke:#d65f00;stroke-width:4}
+.good{display:inline-block;background:#14703a;color:#fff;border-radius:3px;padding:0 5px;font-weight:600}.crop p span{flex:none}.crop p .flag{color:#231a08}.crop p .good{color:#fff}.tags{display:flex;gap:5px;margin-bottom:6px}.tags button[aria-pressed=true]{background:#e9e4d8;color:#23262a;font-weight:600}.crop p{margin:0 0 6px;font-size:12px}.box.sure{stroke:#2fd27a}.box.doubt{stroke:#ff9a1f}.sel .box{stroke-width:4}
 .steps{text-align:left;margin:0;padding-left:1.4em;max-width:52ch}.steps li{margin:6px 0}#drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #opts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 18px;padding-top:10px;border-top:1px solid var(--line)}
 .scan canvas{height:80px;object-fit:contain}.flag{display:inline-block;background:#ffb84d;color:#231a08;border-radius:3px;padding:0 5px;font-weight:600}
-.halo{fill:none;stroke:#fff;stroke-width:5;vector-effect:non-scaling-stroke;pointer-events:none}.grab{fill:transparent;cursor:pointer}
+.grab{fill:transparent;cursor:pointer}
 input[type=number]{font:inherit;color:var(--ink);background:#3a3f45;border:1px solid #7d858e;border-radius:5px;padding:5px 8px;width:82px}select,input[type=text]{border-color:#7d858e}
 dialog{background:var(--panel);color:var(--ink);border:1px solid #7d858e;border-radius:10px;width:min(720px,92vw);max-height:88vh;padding:0}dialog::backdrop{background:#000a}
 dialog header{position:sticky;top:0;justify-content:space-between}dialog h2{margin:0;font-size:18px}dialog article{padding:4px 22px 22px;line-height:1.55}dialog h3{margin:20px 0 4px;color:var(--acc);font-size:15px}dialog ul,dialog ol,dialog p{margin:4px 0;max-width:66ch}
@@ -55,7 +55,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <button id="redo">Redétecter ce scan</button><button id="redoall">Redétecter tous les scans non enregistrés</button></div>
 <div id="msg" role="status"></div></header>
 <aside id="scans"></aside>
-<main><div id="verdict" role="status" hidden></div><div id="stage"></div><div id="drop"><strong>Dépose tes scans ici</strong>
+<main><div id="verdict" role="status" hidden></div><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><strong>Dépose tes scans ici</strong>
 <ol class="steps"><li>Pose plusieurs photos sur la vitre, face vers le bas. Laisse 1 cm entre elles et avec les bords.</li>
 <li>Scanne en couleur, à 600 ppp, en PNG ou en JPEG.</li><li>Dépose les fichiers ici, ou surveille le dossier où ton scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut regarder.</li>
 <li>Vérifie les cadres, puis clique sur Enregistrer.</li></ol>
@@ -76,6 +76,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>En Mode Document, choisis A4 et désactive « Retirer arrière-plan ».</p>
 <p>Clique sur Numériser. Si le dossier est surveillé, le scan arrive ici tout seul en quelques secondes.</p>
 <h3>3. Vérifier les cadres</h3>
+<p>La partie claire sera gardée, la partie assombrie sera coupée. Passe la souris sur un bord : une loupe montre si le trait suit bien la photo.</p>
 <ul><li>Cadre mal placé : clique dessus, puis tire les ronds blancs.</li><li>Cadre penché : tire le rond à l'intérieur, en haut.</li><li>Photo oubliée : trace un cadre autour, à la souris.</li><li>Cadre en trop : clique sur ✕ à droite.</li><li>Photo couchée : clique sur ↻.</li></ul>
 <p><span class="good">Parfait</span> : tous les contrôles concordent, tu peux continuer. <span class="flag">À vérifier</span> : la page dit quelle photo regarder et pourquoi. Corrige si besoin, puis appuie sur <kbd>Entrée</kbd> : tu passes au prochain scan douteux.</p>
 <p>La page mesure, elle ne comprend pas l'image. Au début, contrôle aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
@@ -392,10 +393,22 @@ function render(){verdict();$("drop").hidden=!!scans.length;bar();$("undo").disa
   $("scans").replaceChildren(...scans.map(s=>{const b=document.createElement("button");b.className="scan"+(s===cur?" on":"");b.append(s.thumb,`${done(s)?"✓ ":""}${s.file.name} (${s.boxes.length}) `);const f=document.createElement("span"),p=perfect(s);f.className=p?"good":"flag";f.textContent=s.gone?"Fichier perdu":p?(s.ok?"Vérifié":"Parfait"):"À vérifier";if(s.gone)f.className="flag";b.append(f);if(s===cur)b.setAttribute("aria-current","true");b.onclick=()=>go(scans.indexOf(s));return b}));
   if(shown!==cur){shown=cur;$("scans").querySelector(".on")?.scrollIntoView({block:"nearest"})}
   const st=$("stage");st.replaceChildren();svg=null;if(cur){const R=st.getBoundingClientRect();scale=Math.min(R.width/cur.W,R.height/cur.H);const w=cur.W*scale,h=cur.H*scale,css=`left:${(R.width-w)/2}px;top:${(R.height-h)/2}px;width:${w}px;height:${h}px`;
-    cur.view.style.cssText=css;svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${cur.W} ${cur.H}`);svg.style.cssText=css;st.append(cur.view,svg);svg.onpointerdown=down}
+    cur.view.style.cssText=css;svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${cur.W} ${cur.H}`);svg.style.cssText=css;st.append(cur.view,svg);svg.onpointerdown=down;svg.addEventListener("pointermove",e=>{const v=svg;requestAnimationFrame(()=>{if(cur&&v===svg)loupe(e)})});svg.addEventListener("pointerleave",()=>requestAnimationFrame(()=>{$("loupe").hidden=true}))}$("loupe").hidden=true;
   draw();side()}
-function draw(){if(!svg)return;svg.replaceChildren();const r=6/scale;cur.boxes.forEach((b,i)=>{const g=el("g",{class:i===sel?"sel":""},svg),X=b.w/2,Y=b.h/2;
-    const P=[[-X,-Y],[X,-Y],[X,Y],[-X,Y]].map(p=>at(b,...p)).join(" ");el("polygon",{class:"halo",points:P},g);el("polygon",{class:"box "+(whys(b).length&&!cur.ok?"doubt":"sure"),"data-i":i,points:P},g);
+const poly=(b,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>at(b,u*(b.w/2+d),v*(b.h/2+d))).join(" ");
+// Loupe : grossit 4 fois l'endroit survolé dès que la souris approche du bord d'un cadre
+function loupe(e){const c=$("loupe"),p=pt(e),near=cur.boxes.some(b=>{const s=Math.sin(b.a),k=Math.cos(b.a),x=p[0]-b.cx,y=p[1]-b.cy,u=Math.abs(x*k+y*s)-b.w/2,v=Math.abs(-x*s+y*k)-b.h/2,g=16/scale;return Math.max(u,v)<g&&Math.max(u,v)>-g});
+  c.hidden=!near;if(!near)return;const q=c.getContext("2d"),z=8*scale,V=cur.view.width/cur.W;q.setTransform(1,0,0,1,0,0);q.fillStyle="#22262b";q.fillRect(0,0,400,400);
+  q.setTransform(z,0,0,z,200-p[0]*z,200-p[1]*z);q.save();q.scale(1/V,1/V);q.drawImage(cur.view,0,0);q.restore();
+  const path=(b,d)=>{const s=poly(b,d).split(" ").map(t=>t.split(",").map(Number));q.moveTo(...s[0]);for(const t of s.slice(1))q.lineTo(...t);q.closePath()};
+  q.save();for(const b of cur.boxes){q.beginPath();q.rect(-1e5,-1e5,2e5,2e5);path(b,0);q.clip("evenodd")}q.fillStyle="#0b0d108c";q.fillRect(0,0,cur.W,cur.H);q.restore();
+  q.lineWidth=5/z;for(const b of cur.boxes){q.strokeStyle=whys(b).length&&!cur.ok?"#ff9a1f":"#2fd27a";q.beginPath();path(b,2.5/z);q.stroke()}
+  const M=c.parentElement.getBoundingClientRect();let x=e.clientX-M.left+28,y=e.clientY-M.top+28;if(x+208>M.width)x-=256;if(y+208>M.height)y-=256;c.style.left=Math.max(4,x)+"px";c.style.top=Math.max(4,y)+"px"}
+function draw(){if(!svg)return;svg.replaceChildren();const r=6/scale;
+  // tout ce qui sera coupé est assombri ; le trait passe juste à l'extérieur du cadre
+  const m=el("mask",{id:"m",maskUnits:"userSpaceOnUse",x:0,y:0,width:cur.W,height:cur.H},svg);el("rect",{width:cur.W,height:cur.H,fill:"#fff"},m);for(const b of cur.boxes)el("polygon",{points:poly(b,0),fill:"#000"},m);el("rect",{class:"veil",width:cur.W,height:cur.H,mask:"url(#m)"},svg);
+  cur.boxes.forEach((b,i)=>{const g=el("g",{class:i===sel?"sel":""},svg),X=b.w/2,Y=b.h/2;
+    const P=poly(b,(i===sel?2:1.5)/scale);el("polygon",{class:"box "+(whys(b).length&&!cur.ok?"doubt":"sure"),"data-i":i,points:P},g);
     if(i!==sel)return;const t=at(b,0,-Y),k=at(b,0,-Y+30/scale);el("line",{class:"stem",x1:t[0],y1:t[1],x2:k[0],y2:k[1]},g);const dot=(p,h,z)=>{el("circle",{class:"h",cx:p[0],cy:p[1],r:z},g);el("circle",{class:"grab","data-i":i,"data-h":h,cx:p[0],cy:p[1],r:14/scale},g)};dot(k,"r",r*1.2);
     for(const[u,v]of[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]])dot(at(b,u*X,v*Y),u+","+v,r)})}
 function side(){$("crops").replaceChildren(...(cur?cur.boxes:[]).map((b,i)=>{const d=document.createElement("div");d.className="crop"+(i===sel?" on":"");const c=cut(cur.view,cur.view.width/cur.W,b,Math.min(220/Math.max(b.w,b.h),1));c.onclick=()=>{sel=i;draw();side()};
