@@ -1,0 +1,11 @@
+# Aucun scan ni aucune photo dans ce dépôt public
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tif
+*.tiff
+*.pdf
+*.zip
+!docs/demo.png
+.DS_Store
