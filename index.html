@@ -49,7 +49,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <label>Bord blanc <select id="edge"><option value="cut">retirer</option><option value="keep">garder</option></select></label>
 <label title="Séparés par des virgules. Ajoutés à toutes les photos enregistrées.">Mots-clés <input id="kw" type="text" placeholder="famille, Bretagne"></label>
 <label>Teinte <select id="tone"><option value="orig">d'origine</option><option value="bw">noir et blanc</option></select></label>
-<label>Format <select id="fmt"><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label>
+<label>Format <select id="fmt"><option value="same">comme le scan</option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
 <label>Fond du scanner <select id="bg"><option value="light">blanc</option><option value="dark">noir</option></select></label>
 <label>Détection <select id="sens"><option value="6">automatique</option><option value="9">papier très blanc</option><option value="3">trop de fond gardé</option></select></label>
 <button id="redo">Redétecter ce scan</button><button id="redoall">Redétecter tous les scans non enregistrés</button></div>
@@ -88,6 +88,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>Ces photos reçoivent dans LightCraft une étiquette rouge et les mots-clés « déchirée » ou « abîmée », plus « à réparer ». Tu peux ajouter tes propres mots-clés à toute une série dans Réglages.</p>
 <h3>4. Enregistrer</h3>
 <p>Indique un nom et, si tu veux, une année. Clique sur Enregistrer : un ✓ marque les scans terminés. Clique ensuite sur « Retirer les scans enregistrés » et continue. Avance par séries de 25 scans environ, pour ne pas ralentir l'ordinateur.</p>
+<p>Chaque photo garde le format du scan : PNG sans perte, ou JPEG. Pour des fichiers environ 4 fois plus légers, choisis « Format : JPEG » dans Réglages.</p>
 <p><b>Pour aller vite</b>, coche « Enregistrer seul les scans parfaits » : ils sont enregistrés puis retirés de la liste, et il ne reste que les scans à regarder. Indique le nom, l'année et les mots-clés avant. Un scan parfait part tout de suite : pour marquer toi-même des photos « Abîmée », laisse la case décochée. Un scan retouché à la main n'est enregistré qu'après <kbd>Entrée</kbd>. Après un rechargement de la page, remets le nom, l'année et les mots-clés, coche de nouveau la case et relance la surveillance : les scans déjà enregistrés ne sont pas repris.</p>
 <p>L'année est enregistrée comme le 1<sup>er</sup> juillet, car un fichier photo ne sait pas dire « vers 1945 ». Pense à la changer ou à la vider pour la série suivante.</p>
 <h3>5. Retrouver les photos dans LightCraft</h3>
@@ -494,8 +495,8 @@ async function save(only){if(!Array.isArray(only))only=null;if(busy)return;const
   // un seul onglet enregistre à la fois
   busy=true;try{await navigator.locks.request("decoupe-photos",{ifAvailable:true},l=>l?saveNow(only):say("Un autre onglet est en train d'enregistrer. Attends qu'il ait fini, puis relance.",1))}finally{busy=false;bar()}return!$("msg").className}
 async function saveNow(only){
-  const list=only||todo(),n=list.reduce((k,s)=>k+s.boxes.length,0),fmt=$("fmt").value,ext=fmt==="png"?".png":".jpg",name=$("name").value.trim().replace(/[\\/:*?"<>|]/g,"-")||"photo",files=[],lost=[],next=new Map(),yr=$("year").value.trim(),date=yr?yr+":07:01 12:00:00":"";let k=0,ok=0;busy=true;document.body.inert=true;bar();
-  try{for(const s of list){let bmp=null;if(s.boxes.length)try{bmp=await createImageBitmap(s.file)}catch(e){console.error(e);lost.push(s.file.name);s.gone=true;k+=s.boxes.length;continue}
+  const list=only||todo(),n=list.reduce((k,s)=>k+s.boxes.length,0),name=$("name").value.trim().replace(/[\\/:*?"<>|]/g,"-")||"photo",files=[],lost=[],next=new Map(),yr=$("year").value.trim(),date=yr?yr+":07:01 12:00:00":"";let k=0,ok=0;busy=true;document.body.inert=true;bar();
+  try{for(const s of list){const pick=$("fmt").value,fmt=pick!=="same"?pick:s.file.type==="image/jpeg"||/\.jpe?g$/i.test(s.file.name)?"jpeg":"png",ext=fmt==="png"?".png":".jpg";let bmp=null;if(s.boxes.length)try{bmp=await createImageBitmap(s.file)}catch(e){console.error(e);lost.push(s.file.name);s.gone=true;k+=s.boxes.length;continue}
       try{if(s.dir)try{await s.dir.keys().next()}catch(e){if(dir&&await dir.isSameEntry(s.dir).catch(()=>true))throw e;s.dir=null;s.files={}}const st=state(s),d=s.dir||dir;s.files||={};s.dir=d;s.saved=null;if(d&&!next.has(d))next.set(d,await firstFree(d,name));
         for(const b of s.boxes){say(`Enregistrement ${++k} sur ${n}…`);const c=cut(bmp,1,grid(b),1);let blob=await new Promise(r=>c.toBlob(r,"image/"+fmt,.95));c.width=c.height=0;if(!blob)throw Error("canvas");const own=b.tags||[];blob=await stamp(blob,s.ppi,date,xmp([...new Set([...own,...(own.length?["à réparer"]:[]),...$("kw").value.split(",").map(t=>t.trim().slice(0,60)).filter(Boolean)])].slice(0,40),own.length));
           // on ne remplace que nos propres fichiers, restés tels qu'on les a écrits

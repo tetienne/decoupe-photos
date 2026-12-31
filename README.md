@@ -17,7 +17,7 @@ Tout se passe dans le navigateur. La page n'envoie aucune photo et aucune donné
 - Trouve chaque photo, la redresse et retire son bord blanc.
 - Affiche **Parfait** quand tous les contrôles concordent, ou **À vérifier** avec la raison.
 - Surveille le dossier où le scanner enregistre, et charge les nouveaux scans tout seul.
-- Enregistre les photos dans un dossier, en PNG ou en JPEG, sans écraser les fichiers existants.
+- Enregistre les photos dans un dossier, au même format que le scan (PNG ou JPEG), sans écraser les fichiers existants.
 - Peut enregistrer seul les scans parfaits, pour ne laisser que les scans à regarder.
 - Inscrit dans chaque fichier la résolution, l'année et des mots-clés (« déchirée », « abîmée », « à réparer »), lisibles par LightCraft.
 
