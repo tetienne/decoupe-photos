@@ -86,7 +86,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>La page mesure, elle ne comprend pas l'image. Au début, contrôle aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
 <p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à vérifier.</p>
 <h3>Reprendre des photos déjà mal découpées</h3>
-<p>Retrouve les fichiers dans le Finder ou l'Explorateur, puis dépose-les ici, autant que tu veux. Dans LightCraft : sélectionne les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire ce qui dépasse, mais elle ne peut pas retrouver un morceau déjà coupé : pour ces photos, repars du scan complet.</p>
+<p>Retrouve les fichiers dans le Finder ou l'Explorateur, puis dépose-les ici, autant que tu veux. Dans LightCraft : sélectionne les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire le bord blanc qui reste. Ces photos sont toujours à vérifier : un coup d'œil, puis <kbd>Entrée</kbd>. Mais la page ne peut pas retrouver un morceau déjà coupé : pour ces photos, repars du scan complet.</p>
 <p>Presque toutes seront « À vérifier », car il manque du fond autour. Choisis un autre dossier d'enregistrement pour ne pas mélanger avec les anciennes.</p>
 <h3>Repérer les photos à réparer</h3>
 <p>Sous chaque photo, clique sur <b>Déchirée</b> ou <b>Abîmée</b>. La page coche elle-même « Déchirée » quand elle voit le fond du scanner dans le tirage ; elle ne voit ni les taches, ni les plis, ni les rayures.</p>
@@ -307,6 +307,54 @@ function bands(img,f){const{width:W,height:H,data:D}=img,c=Math.cos(f.a),s=Math.
             if(ok===3)res[ax]++}
           st=null}}}}
   return res}
+// Photo déjà découpée : une seule image, avec un reste de bord blanc autour, sans fond de scanner sur lequel s'appuyer.
+// On cherche, pour chaque côté, la droite la plus à l'extérieur où le papier laisse place à l'image.
+function single(img){const K=Math.min(1,560/Math.max(img.width,img.height)),W=Math.round(img.width*K),H=Math.round(img.height*K),D=img.data,L=new Float32Array(W*H),n=new Uint16Array(W*H);
+  for(let y=0;y<img.height;y++){const Y=Math.min(H-1,Math.floor(y*K));for(let x=0;x<img.width;x++){const i=4*(y*img.width+x),j=Y*W+Math.min(W-1,Math.floor(x*K));L[j]+=.3*D[i]+.59*D[i+1]+.11*D[i+2];n[j]++}}
+  for(let i=0;i<L.length;i++)L[i]/=n[i]||1;
+  const med=v=>v.length?v.sort((p,q)=>p-q)[v.length>>1]:NaN;
+  // teinte du papier : ce qui précède la première zone franchement sombre, en venant de chaque bord
+  const pre=[],walk=(m,f)=>{for(let k=3;k<m-3;k++)if(f(k)<125&&f(k+2)<125){if(k>6)pre.push(Math.max(f(k-4),f(k-5)));return}};
+  for(let y=0;y<H;y+=2){walk(W>>1,k=>L[y*W+k]);walk(W>>1,k=>L[y*W+W-1-k])}for(let x=0;x<W;x+=2){walk(H>>1,k=>L[k*W+x]);walk(H>>1,k=>L[(H-1-k)*W+x])}
+  let P=med(pre.filter(v=>v>150));
+  // autres teintes possibles du papier : les gris clairs les plus fréquents près des bords
+  const hist=new Float32Array(64),edge=Math.round(Math.min(W,H)*.08);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<edge||y<edge||x>=W-edge||y>=H-edge)hist[Math.min(63,L[y*W+x]>>2)]++;
+  const tones=[];for(let k=0;k<3;k++){let b=0;for(let i=38;i<64;i++)if(hist[i]>hist[b]||b<38)b=i;if(hist[b]<edge*W*.02)break;tones.push(b*4+2);for(let i=Math.max(0,b-3);i<=Math.min(63,b+3);i++)hist[i]=0}
+  if(P>150)tones.push(P);if(!tones.length)return null;
+  // l'image tournée de -a, lue côté par côté : s = profondeur depuis le bord, t = le long du côté
+  const cx=W/2,cy=H/2,scan=(a,step,loose)=>{const c=Math.cos(a),s=Math.sin(a),out=[];for(let k=0;k<4;k++){const ax=k%2,A=ax?W:H,B=ax?H:W,sg=k<2?-1:1; // 0 haut 1 gauche 2 bas 3 droite
+      const N=Math.floor(A*.6),V=new Float32Array(N),O=new Float32Array(N),T=Math.floor(B/step);let tot=0;const col=new Float32Array(N+24);
+      for(let q=0;q<T;q++){const t=q*step-B/2;for(let d=0;d<N+24;d++){const r=sg*(A/2-(d-8)),u=ax?r:t,v=ax?t:r,x=Math.round(cx+u*c-v*s),y=Math.round(cy+u*s+v*c);col[d]=x<0||y<0||x>=W||y>=H?-1:L[y*W+x]}
+        tot++;let dark=0;for(let d=0;d<N;d++){const e=d+8,o1=col[e-2],o2=col[e-3],i1=col[e+1],i2=col[e+2];if(o1>=0&&o1<P-60)dark++;O[d]+=dark;if(o1<0||o2<0||i1<0||i2<0)continue;
+            const o=(o1+o2)/2,i=(i1+i2)/2;if(Math.abs(o-P)<24&&(loose||col[e+5]<P-9&&col[e+8]<P-9)&&(o-i>13||Math.abs(col[e-6]-P)<20&&col[e-6]-col[e+7]>24))V[d]++}}
+      for(let d=0;d<N;d++){V[d]/=tot;O[d]/=tot}
+      let best=0,S=V.map((v,d)=>v-.05*O[d]);for(let d=0;d<N;d++)if(S[d]>best)best=S[d];
+      let at=-1;for(let d=0;d<N;d++)if(S[d]>=Math.max(.06,.4*best)){at=d;for(let e=d;e<Math.min(N,d+5);e++)if(S[e]>S[at])at=e;break}
+      out.push({d:at,v:at<0?0:V[at],s:at<0?0:S[at],o:at<0?0:O[at],S,O})}return out};
+  const value=r=>r.reduce((q,o)=>q+Math.max(0,o.s)**1.5,0);let A=0,R=null,Q=-1,all=[];const tryA=(a,st)=>{const r=scan(a,st),q=value(r)-Math.abs(a)*.15;all.push([a,q]);if(q>Q){Q=q;A=a;R=r}};
+  // la bonne teinte est celle qui donne les quatre côtés les plus nets
+  // à score voisin, le cadre le plus petit : le couvercle du scanner autour du papier dessine aussi un rectangle
+  const cand=tones.map(t=>{P=t;Q=-1;for(let g=-12;g<=12;g+=2)tryA(g*Math.PI/180,6);const d=k=>Math.max(0,R[k].d);return{t,A,Q,S:(H-d(0)-d(2))*(W-d(1)-d(3))}}),top1=Math.max(...cand.map(o=>o.Q)),win=cand.filter(o=>o.Q>=top1*.72).sort((p,q)=>p.S-q.S)[0],bp=win.t,bA=win.A;
+  P=bp;Q=-1;for(let g=-2;g<=2;g++)tryA(bA+g*Math.PI/180,4);const c0=A;Q=-1;all=[];for(let g=-1;g<=1.001;g+=.2)tryA(c0+g*Math.PI/180,2);
+  {const ok=all.filter(o=>o[1]>Q-.02);A=ok.reduce((q,o)=>q+o[0],0)/ok.length;if(!scan(A,1).some(o=>o.v>=.4))A=0}
+  R=scan(A,1);
+  // côté mal visible : on garde plus large plutôt que de couper dans l'image
+  if(R.some(o=>o.v<.3)){const F=scan(A,1,true);R=R.map((o,k)=>o.v<.3&&F[k].d>=0&&(o.d<0||F[k].d<o.d)?{...F[k],v:o.v}:o)}
+{// du sombre reste dehors sur une bonne largeur (un chapeau dans un ciel blanc) : le vrai bord est plus loin
+    const F=scan(A,1,true);R=R.map((o,k)=>{if(o.d<12||o.o<1.2||o.v>.75)return o;let b=-1;for(let d=2;d<o.d-6;d++)if(F[k].O[d]<o.o*.25&&F[k].S[d]>.05&&(b<0||F[k].S[d]>F[k].S[b]))b=d;return b<0?o:{...o,d:b,v:Math.min(.29,F[k].S[b])}})}
+  const lim=k=>R[k].d<0?0:R[k].d+1,top=-H/2+lim(0),left=-W/2+lim(1),bot=H/2-lim(2),right=W/2-lim(3),u=(left+right)/2,v=(top+bot)/2,c=Math.cos(A),s=Math.sin(A);
+  if(right-left<W*.3||bot-top<H*.3)return null;
+  // un couloir de papier qui traverse tout le cadre : ce sont plusieurs photos
+  let lane=false;for(const[n,m,at]of[[bot-top,right-left,(i,j)=>[left+j,top+i]],[right-left,bot-top,(i,j)=>[left+i,top+j]]]){const F=[];for(let i=0;i<n;i++){let w=0,t=0;for(let j=2;j<m-2;j+=2){const[p,q]=at(i,j),x=Math.round(cx+p*c-q*s),y=Math.round(cy+p*s+q*c);if(x<0||y<0||x>=W||y>=H)continue;t++;if(L[y*W+x]>P-16)w++}F.push(t?w/t:1)}
+    // de part et d'autre du couloir il doit y avoir de l'image, sinon c'est un ciel blanc
+    const busy=(p,q)=>F.slice(p,q).filter(v=>v<.6).length>n*.08;for(let i=Math.ceil(n*.12),run=0;i<n*.88;i++){run=F[i]>.96?run+1:0;if(run>2&&busy(0,i)&&busy(i,F.length))lane=true}}
+  return{cx:(cx+u*c-v*s)/K,cy:(cy+u*s+v*c)/K,w:(right-left)/K,h:(bot-top)/K,a:A,sides:R.map(o=>+o.v.toFixed(2)),P,lane}}
+// À employer seulement quand la recherche habituelle n'a rien trouvé de net.
+function alone(img,A){if(A.boxes.length&&!A.page.length&&A.boxes.every(b=>!b.why.length))return null;
+  // un petit cadre posé dans un plus grand n'est pas une deuxième photo
+  const F=A.boxes.map(b=>b.full),free=A.boxes.filter((b,i)=>!F.some((q,k)=>{const o=F[i],dx=o.cx-q.cx,dy=o.cy-q.cy,c=Math.cos(q.a),s=Math.sin(q.a);return k!==i&&q.w*q.h>o.w*o.h&&Math.abs(dx*c+dy*s)<q.w/2&&Math.abs(dy*c-dx*s)<q.h/2}));
+  if(free.filter(b=>!b.why.includes("contour incertain")).length>1)return null;
+  const r=single(img);return r&&!r.lane&&r.sides.filter(v=>v>=.4).length>1&&r.w*r.h>.4*img.width*img.height?r:null}
 function analyse(img,opt){const{width:W,height:H,data:D}=img,M=Math.max(W,H),out=detect(img,opt),alts=[-3,3].map(d=>detect(img,{...opt,sens:Math.max(1,Math.min(10,opt.sens+d))})),page=[];
   const boxes=out.map(b=>({full:b,inn:inner(img,b),why:[]}));
   // couleur du fond : médiane hors des cadres
@@ -354,7 +402,7 @@ const snap=soft=>{cur.hist.push(mem(cur));if(cur.hist.length>100)cur.hist.shift(
 function order(B){const top=b=>b.cy-(Math.abs(Math.cos(b.a))*b.h+Math.abs(Math.sin(b.a))*b.w)/2,rows=[];for(const b of[...B].sort((p,q)=>top(p)-top(q))){const r=rows.at(-1);if(r&&top(b)<r[0].cy)r.push(b);else rows.push([b])}return rows.flatMap(r=>r.sort((p,q)=>p.cx-q.cx))}
 function runDetect(s){const k=Math.min(1,1400/Math.max(s.W,s.H)),c=mk(s.W*k,s.H*k),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(s.view,0,0,c.width,c.height);
   const q=s.W/c.width;const I=x.getImageData(0,0,c.width,c.height),up=b=>b&&{cx:b.cx*q,cy:b.cy*q,w:b.w*q,h:b.h*q,a:b.a};
-  const was=s.boxes,used=new Set(),mine=was.filter(b=>!b.full);const A=analyse(I,{bg:$("bg").value,sens:+$("sens").value});s.page=A.page;s.boxes=A.boxes.map(({full,inn,why,torn})=>{full=up(full);inn=up(inn);return{...($("edge").value==="cut"&&inn||full),rot:0,full,inn,why,tags:torn?["déchirée"]:[]}});
+  const was=s.boxes,used=new Set(),mine=was.filter(b=>!b.full);const A=analyse(I,{bg:$("bg").value,sens:+$("sens").value}),lone=$("edge").value==="cut"&&alone(I,A);if(lone){const{cx,cy,w,h,a,sides}=lone,b={cx,cy,w,h,a};A.page=[];A.boxes=[{full:b,inn:{...b},torn:false,why:["photo déjà découpée"].concat(Math.min(...sides)<.3?["un bord est peu visible"]:[])}]}s.page=A.page;s.boxes=A.boxes.map(({full,inn,why,torn})=>{full=up(full);inn=up(inn);return{...($("edge").value==="cut"&&inn||full),rot:0,full,inn,why,tags:torn?["déchirée"]:[]}});
   if($("bg").value==="light"){const D=I.data;let g=0,n=0;for(let i=0;i<D.length;i+=404){n++;if(D[i]===D[i+1]&&D[i]===D[i+2])g++}if(g>n*.98)s.page.push("scan en niveaux de gris : refais-le en couleur")}
   if(s.ppi&&s.ppi<250)s.page.push(`scan à ${s.ppi} ppp seulement`);
   for(const b of s.boxes){const o=was.find(o=>!used.has(o.id)&&Math.hypot(o.cx-b.cx,o.cy-b.cy)<.25*Math.min(b.w,b.h));b.id=o?o.id:++ids;if(o){b.rot=o.rot;b.tags=o.tags}used.add(b.id)}
@@ -364,7 +412,7 @@ function runDetect(s){const k=Math.min(1,1400/Math.max(s.W,s.H)),c=mk(s.W*k,s.H*
 const whys=b=>(b.why||[]).filter(w=>$("edge").value==="cut"?!w.startsWith("le papier"):!w.startsWith("bord blanc"));
 const TAGS=["déchirée","abîmée"],tag=(i,t)=>{snap(true);const b=cur.boxes[i],g=b.tags||[];b.tags=g.includes(t)?g.filter(x=>x!==t):[...g,t];render()};
 function doubts(s){if(s.ok)return[];return[...(s.page||[]),...(s.boxes.length||s.page?.length?[]:["aucune photo trouvée"]),...Object.entries(s.boxes.reduce((g,b,i)=>{for(const w of whys(b))(g[w]??=[]).push(i+1);return g},{})).map(([w,n])=>`photo${n.length>1?"s":""} ${n.join(", ")} : ${w}`)]}
-const HINT={"contour incertain":"Le cadre suit-il bien les bords ? Sinon, tire les ronds blancs.","bord blanc incertain":"Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?","trop près d'une autre photo":"Une autre photo est tout près : vérifie que le cadre n'en prend pas un bout.","bord blanc très inégal":"Le bord blanc est inégal : vérifie que l'image est entière.","bord blanc trouvé sur 3 côtés seulement":"Un des quatre côtés est incertain : vérifie-les.","coin manquant ou déchiré":"Un coin semble manquer : photo abîmée, ou cadre trop grand ?","forme inhabituelle":"Photo très allongée : y en a-t-il deux dans le cadre ?","touche le bord du scan":"La photo touche le bord du scan : elle est peut-être coupée.","le papier dépasse du scan":"Le papier dépasse du scan : son bord est coupé.","aucun fond visible autour":"Pas de fond visible autour : vérifie les quatre bords.","une autre photo semble posée dessus":"Une autre photo semble posée dessus."};
+const HINT={"photo déjà découpée":"Photo déjà découpée : vérifie les quatre bords.","un bord est peu visible":"Un bord se confond avec le papier : le cadre est peut-être un peu large.","contour incertain":"Le cadre suit-il bien les bords ? Sinon, tire les ronds blancs.","bord blanc incertain":"Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?","trop près d'une autre photo":"Une autre photo est tout près : vérifie que le cadre n'en prend pas un bout.","bord blanc très inégal":"Le bord blanc est inégal : vérifie que l'image est entière.","bord blanc trouvé sur 3 côtés seulement":"Un des quatre côtés est incertain : vérifie-les.","coin manquant ou déchiré":"Un coin semble manquer : photo abîmée, ou cadre trop grand ?","forme inhabituelle":"Photo très allongée : y en a-t-il deux dans le cadre ?","touche le bord du scan":"La photo touche le bord du scan : elle est peut-être coupée.","le papier dépasse du scan":"Le papier dépasse du scan : son bord est coupé.","aucun fond visible autour":"Pas de fond visible autour : vérifie les quatre bords.","une autre photo semble posée dessus":"Une autre photo semble posée dessus."};
 const perfect=s=>s.boxes.length>0&&(s.ok||!s.touched&&!doubts(s).length),sure=s=>perfect(s)&&!s.gone&&(s.ok||!s.hold&&s.boxes.every(b=>b.full));
 // ce qui attend un geste de l'utilisateur
 const need=s=>s.gone||!perfect(s)||$("auto").checked&&!sure(s),cls=b=>cur.ok?"sure":whys(b).length?"doubt":b.full?"sure":"mod";
