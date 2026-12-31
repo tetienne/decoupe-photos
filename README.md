@@ -18,7 +18,7 @@ Tout se passe dans le navigateur. La page n'envoie aucune photo et aucune donné
 - Affiche **Parfait** quand tous les contrôles concordent, ou **À vérifier** avec la raison.
 - Surveille le dossier où le scanner enregistre, et charge les nouveaux scans tout seul.
 - Enregistre les photos dans un dossier, au même format que le scan (PNG ou JPEG), sans écraser les fichiers existants.
-- Peut enregistrer seul les scans parfaits, pour ne laisser que les scans à regarder.
+- Peut enregistrer automatiquement les scans parfaits, pour ne laisser que les scans à regarder.
 - Inscrit dans chaque fichier la résolution, l'année et des mots-clés (« déchirée », « abîmée », « à réparer »), lisibles par LightCraft.
 
 ## Démarrer
@@ -38,9 +38,9 @@ Mesurée sur 220 scans simulés, soit 1 054 photos, dont beaucoup volontairement
 | | |
 |---|---|
 | Photos bien découpées | 968 |
-| Photos déclarées parfaites | 747, dont 2 à tort |
-| Scans entièrement déclarés parfaits | 87, dont 0 à tort |
-| Photos bien découpées mais signalées par prudence | 223 |
+| Photos déclarées parfaites | 791, dont 2 à tort |
+| Scans entièrement déclarés parfaits | 95, dont 0 à tort |
+| Photos bien découpées mais signalées par prudence | 179 |
 
 Ce sont des simulations : contrôle tes premiers scans, et **garde toujours les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs sans bord blanc.
 

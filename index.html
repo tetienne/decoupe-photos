@@ -19,20 +19,21 @@ aside{overflow:auto;padding:10px;background:var(--panel)}#scans{border-right:1px
 .crop canvas{display:block;max-width:100%;max-height:190px;margin:0 auto 6px;cursor:pointer}.crop div{display:flex;gap:6px;align-items:center;font-size:12px}.crop span{flex:1;color:var(--dim)}.crop button{padding:3px 7px}
 main{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0;margin:16px}#stage canvas,#stage svg{position:absolute}svg{overflow:visible;touch-action:none;cursor:crosshair}
-.box{fill:transparent;vector-effect:non-scaling-stroke;stroke-width:3;cursor:move}.veil{fill:#0b0d10;fill-opacity:.62;pointer-events:none}#loupe{position:absolute;z-index:2;width:200px;height:200px;border:2px solid #fff;border-radius:8px;box-shadow:0 4px 18px #000a;pointer-events:none}
+.box{fill:transparent;vector-effect:non-scaling-stroke;stroke-width:3;cursor:move}.veil{fill:#0b0d10;fill-opacity:.75;pointer-events:none}#loupe{position:absolute;z-index:2;width:200px;height:200px;border:2px solid #fff;border-radius:8px;box-shadow:0 4px 18px #000a;pointer-events:none}
 .h{fill:#fff;stroke:#23262a;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}.stem{stroke:#23262a;stroke-width:2;vector-effect:non-scaling-stroke}
 #drop{position:absolute;inset:24px;border:2px dashed var(--line);border-radius:10px;display:grid;place-content:center;text-align:center;gap:12px;padding:20px}
-#drop p{margin:0;color:var(--dim);max-width:46ch}.over #drop{border-color:var(--acc)}
-#verdict{flex:none;padding:9px 16px;font-size:16px;font-weight:600;color:#fff;background:#14703a}#verdict.warn{background:#ffb84d;color:#231a08}#verdict small{font-size:13px;font-weight:400;margin-left:8px}
-.good{display:inline-block;background:#14703a;color:#fff;border-radius:3px;padding:0 5px;font-weight:600}.crop p span{flex:none}.crop p .flag{color:#231a08}.crop p .good{color:#fff}.tags{display:flex;gap:5px;margin-bottom:6px}.tags button[aria-pressed=true]{background:#e9e4d8;color:#23262a;font-weight:600}.crop p{margin:0 0 6px;font-size:12px}.box.sure{stroke:#2fd27a}.box.doubt{stroke:#ff9a1f}.sel .box{stroke-width:4}
+#intro{display:grid;gap:12px;justify-items:center}#drop p{margin:0;color:var(--dim);max-width:46ch}.over #drop{border-color:var(--acc)}
+#verdict{flex:none;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 16px;font-size:16px;font-weight:600;color:#fff;background:#14703a}#verdict.warn{background:#ffb84d;color:#231a08}#verdict.mod{background:#e9e4d8;color:#23262a}#vt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vt small{font-size:13px;font-weight:400;margin-left:8px}#verdict button{flex:none;font-size:14px}#okb{height:38px;padding:0 16px;font-weight:700;background:#1b1e22;color:#fff;border-color:#1b1e22}#okb:hover{background:#000}#stage.zoomed{overflow:hidden}#unzoom{position:absolute;z-index:1;right:16px;top:66px}#fin{font-size:15px}#fin strong{display:block;font-size:26px;color:#5fdf97;margin-bottom:8px}#qh{position:sticky;top:-10px;z-index:1;margin:-10px -10px 8px;padding:10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}#qh label{margin-top:4px;font-size:12px}
+.good{display:inline-block;background:#14703a;color:#fff;border-radius:3px;padding:0 5px;font-weight:600}.crop p span{flex:none}.crop p .flag{color:#231a08}.crop p .good{color:#fff}.tags{display:flex;gap:5px;margin-bottom:6px}.tags button[aria-pressed=true]{background:#e9e4d8;color:#23262a;font-weight:600}.crop p{margin:0 0 6px;font-size:12px}.box.sure{stroke:#2fd27a}.box.doubt{stroke:#ff9a1f;stroke-dasharray:10 5}.box.mod{stroke:#fff}.hair{fill:none;stroke:#0b0d10;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.edge{stroke:transparent;stroke-width:18;vector-effect:non-scaling-stroke;pointer-events:stroke}.num{pointer-events:none;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#111}.numc{pointer-events:none;stroke:#0b0d10;stroke-width:1;vector-effect:non-scaling-stroke}.grid{stroke:#fff;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.modif{display:inline-block;background:#e9e4d8;color:#23262a;border-radius:3px;padding:0 5px;font-weight:600}.sel .box{stroke-width:4}
 .steps{text-align:left;margin:0;padding-left:1.4em;max-width:52ch}.steps li{margin:6px 0}#drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #opts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 18px;padding-top:10px;border-top:1px solid var(--line)}
-.scan canvas{height:80px;object-fit:contain}.flag{display:inline-block;background:#ffb84d;color:#231a08;border-radius:3px;padding:0 5px;font-weight:600}
+.scan{display:grid;grid-template-columns:44px 1fr;gap:0 8px;align-items:center}.scan canvas{height:52px;margin:0;object-fit:contain;grid-row:1/3}.scan .nm{align-self:end}.flag,.good,.modif{white-space:nowrap}.scan .flag,.scan .good,.scan .modif{justify-self:start;align-self:start}.flag{display:inline-block;background:#ffb84d;color:#231a08;border-radius:3px;padding:0 5px;font-weight:600}
 .grab{fill:transparent;cursor:pointer}
 input[type=number]{font:inherit;color:var(--ink);background:#3a3f45;border:1px solid #7d858e;border-radius:5px;padding:5px 8px;width:82px}select,input[type=text]{border-color:#7d858e}
 dialog{background:var(--panel);color:var(--ink);border:1px solid #7d858e;border-radius:10px;width:min(720px,92vw);max-height:88vh;padding:0}dialog::backdrop{background:#000a}
 dialog header{position:sticky;top:0;justify-content:space-between}dialog h2{margin:0;font-size:18px}dialog article{padding:4px 22px 22px;line-height:1.55}dialog h3{margin:20px 0 4px;color:var(--acc);font-size:15px}dialog ul,dialog ol,dialog p{margin:4px 0;max-width:66ch}
 kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;font:inherit}
+@media (max-height:620px),(max-width:820px){body{height:auto;min-height:100vh;grid-template:auto minmax(460px,1fr)/130px minmax(300px,1fr) 210px}aside{max-height:100vh}#drop{position:static;margin:16px}}
 #msg{flex-basis:100%;color:var(--dim);font-size:13px}#msg.err{color:#ff9c8a}
 </style></head><body>
 <header><h1>Découpe photos</h1>
@@ -40,9 +41,9 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <button id="watch">Surveiller un dossier de scans</button>
 <label>Nom <input id="name" type="text" value="photo"></label>
 <label title="Facultatif. Sert à classer les photos par date dans LightCraft.">Année <input id="year" type="number" min="1840" max="2026" placeholder="1945"></label>
-<button id="dir" title="Choisir le dossier où enregistrer les photos découpées">Photos : dossier à choisir</button>
+<button id="dir" title="Choisir le dossier où enregistrer les photos découpées">Choisir où enregistrer les photos</button>
 <button id="save" class="main" disabled>Enregistrer</button><button id="clear" hidden>Retirer les scans enregistrés</button>
-<label title="Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder."><input id="auto" type="checkbox"> Enregistrer seul les scans parfaits</label>
+<label title="Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder."><input id="auto" type="checkbox"> Enregistrer automatiquement les scans parfaits</label>
 <button id="undo">Annuler</button><button id="more" aria-expanded="false" aria-controls="opts">Réglages</button><button id="help">Mode d'emploi</button>
 <div id="opts" hidden>
 <label><input id="snd" type="checkbox" checked> Son à chaque scan surveillé</label>
@@ -52,21 +53,21 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <label>Format <select id="fmt"><option value="same">comme le scan</option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
 <label>Fond du scanner <select id="bg"><option value="light">blanc</option><option value="dark">noir</option></select></label>
 <label>Détection <select id="sens"><option value="6">automatique</option><option value="9">papier très blanc</option><option value="3">trop de fond gardé</option></select></label>
-<button id="redo">Redétecter ce scan</button><button id="redoall">Redétecter tous les scans non enregistrés</button></div>
+<button id="saveall">Enregistrer aussi les scans à vérifier</button><button id="redo">Redétecter ce scan</button><button id="redoall">Redétecter tous les scans non enregistrés</button></div>
 <div id="msg" role="status"></div></header>
-<aside id="scans"></aside>
-<main><div id="verdict" role="status" hidden></div><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><strong>Dépose tes scans ici</strong>
+<aside id="scans"><div id="qh" hidden><span id="qn"></span><label><input id="only" type="checkbox"> À vérifier seulement</label></div><div id="list"></div></aside>
+<main><div id="verdict" hidden><span id="vt" role="status"></span><button id="back" hidden>↩ Scan précédent</button><button id="okb"></button></div><button id="unzoom" hidden>Vue entière (Échap)</button><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><div id="fin" role="status" hidden><strong></strong><span></span><div class="row" style="margin-top:14px"><button id="open3">Ajouter d'autres scans</button><button id="back2">↩ Revenir au dernier scan validé</button></div></div><div id="intro"><strong>Dépose tes scans ici</strong>
 <ol class="steps"><li>Pose plusieurs photos sur la vitre, face vers le bas. Laisse 1 cm entre elles et avec les bords.</li>
-<li>Scanne en couleur, à 600 ppp, en PNG ou en JPEG.</li><li>Dépose les fichiers ici, ou surveille le dossier où ton scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut regarder.</li>
-<li>Vérifie les cadres, puis clique sur Enregistrer.</li></ol>
+<li>Scanne en couleur, à 600 ppp, en PNG ou en JPEG.</li><li>Dépose les fichiers ici, ou surveille le dossier où ton scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut vérifier.</li>
+<li>Vérifie les cadres orange, puis clique sur Enregistrer.</li></ol>
 <div class="row"><button id="open2">Choisir des scans</button><button id="help2">Mode d'emploi</button></div>
-<p>Tes photos restent sur cet ordinateur.</p></div></main>
+<p>Tes photos restent sur cet ordinateur.</p></div></div></main>
 <aside id="crops"></aside>
 <dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">Mode d'emploi</h2><button id="gclose">Fermer</button></header><article>
 <h3>Une seule fois : préparer les dossiers</h3>
 <ol><li>Crée deux dossiers, par exemple <b>Documents/Scans</b> et <b>Images/Photos famille</b>. Chrome n'accepte pas Documents, Bureau ou Téléchargements eux-mêmes : il faut un dossier à l'intérieur.</li>
 <li>Dans Epson Scan 2, choisis <b>Scans</b> comme dossier.</li>
-<li>Ici, clique sur <b>Surveiller un dossier de scans</b> et choisis <b>Scans</b>. Clique ensuite sur <b>Photos : dossier à choisir</b> et choisis <b>Photos famille</b>.</li></ol>
+<li>Ici, clique sur <b>Surveiller un dossier de scans</b> et choisis <b>Scans</b>. Clique ensuite sur <b>Choisir où enregistrer les photos</b> et choisis <b>Photos famille</b>.</li></ol>
 <p>Utilise Chrome ou Edge. À chaque ouverture de la page, le navigateur te redemandera l'autorisation.</p>
 <h3>1. Placer les photos</h3>
 <p>Essuie la vitre. Pose les photos face vers le bas, avec 1 cm entre elles et avec les bords. Elles peuvent être un peu de travers : la page les redresse.</p>
@@ -77,10 +78,13 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>Clique sur Numériser. Si le dossier est surveillé, le scan arrive ici tout seul en quelques secondes.</p>
 <h3>3. Vérifier les cadres</h3>
 <p>La partie claire sera gardée, la partie assombrie sera coupée. Passe la souris sur un bord : une loupe montre si le trait suit bien la photo.</p>
-<ul><li>Cadre mal placé : clique dessus, puis tire les ronds blancs.</li><li>Cadre penché : tire le rond à l'intérieur, en haut.</li><li>Photo oubliée : trace un cadre autour, à la souris.</li><li>Cadre en trop : clique sur ✕ à droite.</li><li>Photo couchée : clique sur ↻.</li></ul>
-<p><span class="good">Parfait</span> : tous les contrôles concordent, tu peux continuer. <span class="flag">À vérifier</span> : la page dit quelle photo regarder et pourquoi. Corrige si besoin, puis appuie sur <kbd>Entrée</kbd> : tu passes au prochain scan douteux.</p>
+<ul><li>Pour voir de près : double-clique sur la photo. <kbd>Échap</kbd> revient au scan entier.</li><li>Cadre mal placé : tire un côté, ou clique dessus et tire les ronds blancs.</li><li>Cadre penché : tire le rond à l'intérieur, en haut.</li><li>Photo oubliée : trace un cadre autour, à la souris.</li><li>Cadre en trop : clique sur ✕ à droite.</li><li>Photo couchée : clique sur ↻.</li></ul>
+<p>Cadre vert, <span class="good">Parfait</span> : tous les contrôles concordent. Cadre orange en pointillés, <span class="flag">À vérifier</span> : la page dit quelle photo regarder. Cadre blanc, <span class="modif">Modifié</span> : tu l'as changé, à toi de juger.</p>
+<p>Quand le scan te convient, clique sur <b>C'est bon, scan suivant</b>, ou appuie sur <kbd>Entrée</kbd>. Une erreur ? <b>Scan précédent</b> y revient, même s'il est déjà enregistré.</p>
+<h3>Que veulent dire les alertes ?</h3>
+<ul><li>Le cadre suit-il bien les bords : les mesures ne sont pas toutes d'accord. Regarde les quatre côtés.</li><li>Bord blanc : la page hésite entre le papier et une zone claire de la photo, comme un ciel.</li><li>Un coin semble manquer : la photo est abîmée, ou le cadre déborde.</li><li>Une autre photo est tout près : les deux se touchent ou se chevauchent.</li><li>La photo touche le bord du scan : elle dépassait peut-être de la vitre. Rescanne-la si c'est le cas.</li><li>Quelque chose reste hors des cadres : une photo a peut-être été oubliée.</li></ul>
 <p>La page mesure, elle ne comprend pas l'image. Au début, contrôle aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
-<p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à regarder.</p>
+<p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à vérifier.</p>
 <h3>Reprendre des photos déjà mal découpées</h3>
 <p>Retrouve les fichiers dans le Finder ou l'Explorateur, puis dépose-les ici, autant que tu veux. Dans LightCraft : sélectionne les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire ce qui dépasse, mais elle ne peut pas retrouver un morceau déjà coupé : pour ces photos, repars du scan complet.</p>
 <p>Presque toutes seront « À vérifier », car il manque du fond autour. Choisis un autre dossier d'enregistrement pour ne pas mélanger avec les anciennes.</p>
@@ -88,9 +92,9 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>Sous chaque photo, clique sur <b>Déchirée</b> ou <b>Abîmée</b>. La page coche elle-même « Déchirée » quand elle voit le fond du scanner dans le tirage ; elle ne voit ni les taches, ni les plis, ni les rayures.</p>
 <p>Ces photos reçoivent dans LightCraft une étiquette rouge et les mots-clés « déchirée » ou « abîmée », plus « à réparer ». Tu peux ajouter tes propres mots-clés à toute une série dans Réglages.</p>
 <h3>4. Enregistrer</h3>
-<p>Indique un nom et, si tu veux, une année. Clique sur Enregistrer : un ✓ marque les scans terminés. Clique ensuite sur « Retirer les scans enregistrés » et continue. Avance par séries de 25 scans environ, pour ne pas ralentir l'ordinateur.</p>
+<p>Indique un nom et, si tu veux, une année. Clique sur Enregistrer : seuls les scans parfaits ou vérifiés partent, et un ✓ marque les scans terminés. Clique ensuite sur « Retirer les scans enregistrés » et continue. Avance par séries de 25 scans environ, pour ne pas ralentir l'ordinateur.</p>
 <p>Chaque photo garde le format du scan : PNG sans perte, ou JPEG. Pour des fichiers environ 4 fois plus légers, choisis « Format : JPEG » dans Réglages.</p>
-<p><b>Pour aller vite</b>, coche « Enregistrer seul les scans parfaits » : ils sont enregistrés puis retirés de la liste, et il ne reste que les scans à regarder. Indique le nom, l'année et les mots-clés avant. Un scan parfait part tout de suite : pour marquer toi-même des photos « Abîmée », laisse la case décochée. Un scan retouché à la main n'est enregistré qu'après <kbd>Entrée</kbd>. Après un rechargement de la page, remets le nom, l'année et les mots-clés, coche de nouveau la case et relance la surveillance : les scans déjà enregistrés ne sont pas repris.</p>
+<p><b>Pour aller vite</b>, coche « Enregistrer automatiquement les scans parfaits » : ils sont enregistrés puis retirés de la liste, et il ne reste que les scans à vérifier. Indique le nom, l'année et les mots-clés avant. Un scan parfait part tout de suite : pour marquer toi-même des photos « Abîmée », laisse la case décochée. Un scan retouché à la main n'est enregistré qu'après ta validation. Après un rechargement de la page, remets le nom, l'année et les mots-clés, coche de nouveau la case et relance la surveillance : les scans déjà enregistrés ne sont pas repris.</p>
 <p>L'année est enregistrée comme le 1<sup>er</sup> juillet, car un fichier photo ne sait pas dire « vers 1945 ». Pense à la changer ou à la vider pour la série suivante.</p>
 <h3>5. Retrouver les photos dans LightCraft</h3>
 <p>Réglages ▸ Importation ▸ Importation automatique ▸ Dossier surveillé. Choisis exactement le dossier des photos découpées, pas celui des scans. Laisse les fichiers à leur place, sans les copier. Fais d'abord un essai avec un seul scan.</p>
@@ -99,7 +103,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <ul><li>Photo non trouvée ou bord coupé : choisis « Détection : papier très blanc » dans Réglages.</li><li>Cadre trop grand : choisis « Détection : trop de fond gardé », ou tire les ronds.</li><li>Deux photos dans un cadre : supprime-le et trace deux cadres.</li><li>L'image est rognée : choisis « Bord blanc : garder » dans Réglages.</li><li>Papier très blanc : pose une feuille noire par-dessus les photos, puis choisis « Fond du scanner : noir ».</li><li>Fichier illisible : enregistre le scan en PNG ou en JPEG, pas en TIFF ni en PDF.</li><li>Le scanner ralentit après une longue série : laisse-le allumé sans l'utiliser pendant 30 minutes.</li></ul>
 <p>Garde toujours tes scans d'origine.</p>
 <h3>Raccourcis</h3>
-<ul><li><kbd>←</kbd> <kbd>→</kbd> : scan précédent ou suivant</li><li><kbd>Entrée</kbd> : scan vérifié, passer au prochain scan douteux</li><li><kbd>↑</kbd> <kbd>↓</kbd> : choisir une photo du scan</li><li><kbd>Maj</kbd> + flèches : déplacer le cadre choisi</li><li><kbd>R</kbd> : pivoter · <kbd>D</kbd> : déchirée · <kbd>A</kbd> : abîmée · <kbd>Suppr</kbd> : supprimer · <kbd>Échap</kbd> : désélectionner</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, ou <kbd>Cmd</kbd>+<kbd>Z</kbd> sur Mac : annuler</li></ul>
+<ul><li><kbd>←</kbd> <kbd>→</kbd> : scan précédent ou suivant</li><li><kbd>Entrée</kbd> : scan vérifié, passer au prochain scan douteux</li><li><kbd>↑</kbd> <kbd>↓</kbd> : choisir une photo du scan</li><li><kbd>Maj</kbd> + flèches : déplacer le cadre choisi · <kbd>Maj</kbd> + <kbd>Alt</kbd> + flèches : changer sa taille · <kbd>,</kbd> <kbd>.</kbd> : le pencher un peu</li><li><kbd>Z</kbd> : agrandir la photo</li><li><kbd>R</kbd> : pivoter · <kbd>D</kbd> : déchirée · <kbd>A</kbd> : abîmée · <kbd>Suppr</kbd> : supprimer · <kbd>Échap</kbd> : désélectionner</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, ou <kbd>Cmd</kbd>+<kbd>Z</kbd> sur Mac : annuler</li></ul>
 </article></dialog>
 <script>
 "use strict";
@@ -320,10 +324,13 @@ function analyse(img,opt){const{width:W,height:H,data:D}=img,M=Math.max(W,H),out
     // déchirure : le fond du scanner se voit à l'intérieur du tirage, sur une bonne longueur d'un côté
     if(bg){const c=Math.cos(b.a),s=Math.sin(b.a),bl=.3*bg[0]+.59*bg[1]+.11*bg[2],bw=bg[0]-bg[2],d=Math.max(5,m*.022),runs=[];let all=0,hit=0;
       for(let k=0;k<4;k++){const L=(k%2?b.h:b.w)/2-d;let run=0,top=0,gapN=0;for(let t=-L;t<L;t+=1.5){const U=k%2?(k===1?1:-1)*(b.w/2-d):t,V=k%2?t:(k?1:-1)*(b.h/2-d),x=Math.round(b.cx+U*c-V*s),y=Math.round(b.cy+U*s+V*c);if(x<0||y<0||x>=W||y>=H)continue;const i=4*(y*W+x),h=Math.abs(D[i]-D[i+2]-bw)<7&&Math.abs(lum(i)-bl)<22;all++;if(h){hit++;run+=1.5+gapN;gapN=0;top=Math.max(top,run)}else if((gapN+=1.5)>4){run=0;gapN=0}}runs.push(top)}
-      o.torn=hit<all*.4&&Math.max(...runs)>m*.07}
-    if(b.glued)why.push("séparée d'une photo voisine");if(b.whole)why.push("aucun fond visible autour");
+      o.torn=hit<all*.4&&Math.max(...runs)>m*.07;
+      if(o.torn&&o.inn){let n=0;const c=Math.cos(f.a),s=Math.sin(f.a);for(let k=0;k<4;k++){const L=(k%2?f.h:f.w)/2-3;let run=0;for(let t=-L;t<L;t+=1.5){const U=k%2?(k===1?1:-1)*(f.w/2-3):t,V=k%2?t:(k?1:-1)*(f.h/2-3),x=Math.round(f.cx+U*c-V*s),y=Math.round(f.cy+U*s+V*c);if(x<0||y<0||x>=W||y>=H)continue;const i=4*(y*W+x);if(Math.abs(D[i]-D[i+2]-bw)<7&&Math.abs(lum(i)-bl)<22){run+=1.5;n=Math.max(n,run)}else run=0}}o.torn=n>m*.03}}
+    if(b.whole)why.push("aucun fond visible autour");
     if(Math.max(b.w,b.h)/m>1.65)why.push("forme inhabituelle");const g=bands(img,f);if(g[0]>=5&&g[1]>=5)why.push("une autre photo semble posée dessus");
-    if(out.some((q,j)=>j!==k&&(corners(q).some(([x,y])=>inside(x,y,b,M*.0035))||corners(b).some(([x,y])=>inside(x,y,q,M*.0035)))))why.push("collée à une autre photo");
+    // voisines : sans risque si l'image gardée est délimitée sur ses 4 côtés et ne touche pas l'autre tirage
+    const hit=(p,g)=>out.some((q,j)=>j!==k&&(corners(q).some(([x,y])=>inside(x,y,p,g))||corners(p).some(([x,y])=>inside(x,y,q,g)))),own=o.inn&&o.inn.n===4&&!hit(f,M*.0035);o.own=own;
+    if((b.glued||hit(b,M*.0035))&&!own)why.push("trop près d'une autre photo");
     if(bg){const c=Math.cos(f.a),s=Math.sin(f.a),z=Math.min(f.w,f.h)*.05;let bad=0;for(const i of[-1,1])for(const j of[-1,1]){let n=0,t=0;for(let u=1;u<z;u+=1.5)for(let v=1;v<z;v+=1.5){const U=i*(f.w/2-u-1),V=j*(f.h/2-v-1),x=Math.round(f.cx+U*c-V*s),y=Math.round(f.cy+U*s+V*c);t++;if(x<0||y<0||x>=W||y>=H){n++;continue}const q=4*(y*W+x);if([0,1,2].every(e=>Math.abs(D[q+e]-bg[e])<6))n++}if(n>t*.5)bad++}
       if(bad)why.push("coin manquant ou déchiré")}
     if(o.inn){if(o.inn.n<4)why.push("bord blanc trouvé sur 3 côtés seulement");const i=o.inn,c=Math.cos(b.a),s=Math.sin(b.a),u=(i.cx-b.cx)*c+(i.cy-b.cy)*s,v=-(i.cx-b.cx)*s+(i.cy-b.cy)*c,mg=[(b.h-i.h)/2+v,(b.w-i.w)/2-u,(b.h-i.h)/2-v,(b.w-i.w)/2+u],big=Math.max(...mg);if(big>m*.15&&Math.min(...mg)<big*.8)why.push("bord blanc très inégal")}
@@ -331,6 +338,8 @@ function analyse(img,opt){const{width:W,height:H,data:D}=img,M=Math.max(W,H),out
       const c=Math.cos(b.a),s=Math.sin(b.a),side=[];for(const d of[m*.03+3,4])for(let k=0;k<4;k++){const L=(k%2?b.h:b.w)*.42,v=[];for(let t=-L;t<L;t+=2){const U=k%2?(k===1?1:-1)*(b.w/2-d):t,V=k%2?t:(k?1:-1)*(b.h/2-d),x=Math.round(b.cx+U*c-V*s),y=Math.round(b.cy+U*s+V*c);if(x>=0&&y>=0&&x<W&&y<H)v.push(lum(4*(y*W+x)))}
         const e=mid([...v]);side.push(v.filter(q=>Math.abs(q-e)<14).length/v.length>.8&&e>150)}
       if(side.some(Boolean))why.push("bord blanc incertain")}});
+  // photos séparées par calcul : si l'une des voisines est douteuse, les autres le sont aussi
+  for(const o of boxes)if(o.full.glued&&o.own&&!o.why.length&&boxes.some(q=>q!==o&&q.full.glued&&q.why.some(w=>!w.startsWith("le papier"))&&Math.hypot(q.full.cx-o.full.cx,q.full.cy-o.full.cy)<(Math.max(q.full.w,q.full.h)+Math.max(o.full.w,o.full.h))*.6))o.why.push("trop près d'une autre photo");
   return{boxes,page}}
 
 /* ---------- État ---------- */
@@ -338,7 +347,11 @@ const $=i=>document.getElementById(i),scans=[];let cur=null,sel=-1,busy=false,di
 const seen=new Set((()=>{try{return JSON.parse(store.get("decoupe-vus"))||[]}catch{return[]}})()),mark=f=>{seen.add(key(f));store.set("decoupe-vus",JSON.stringify([...seen].slice(-20000)))},key=f=>[f.name,f.size,f.lastModified].join("|");
 const say=(t,e)=>{$("msg").textContent=t;$("msg").className=e?"err":""};
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
-const snap=()=>{cur.touched=true;cur.hist.push(JSON.stringify(cur.boxes));if(cur.hist.length>100)cur.hist.shift()};
+const mem=s=>JSON.stringify([s.boxes,!!s.ok,!!s.touched]);
+// soft : étiquette ou quart de tour, qui ne remettent pas le cadre en doute
+const snap=soft=>{cur.hist.push(mem(cur));if(cur.hist.length>100)cur.hist.shift();lastVal=false;if(soft===true)cur.hold=true;else{cur.touched=true;cur.ok=false}};
+// sens de lecture : rangée par rangée, de gauche à droite
+function order(B){const top=b=>b.cy-(Math.abs(Math.cos(b.a))*b.h+Math.abs(Math.sin(b.a))*b.w)/2,rows=[];for(const b of[...B].sort((p,q)=>top(p)-top(q))){const r=rows.at(-1);if(r&&top(b)<r[0].cy)r.push(b);else rows.push([b])}return rows.flatMap(r=>r.sort((p,q)=>p.cx-q.cx))}
 function runDetect(s){const k=Math.min(1,1400/Math.max(s.W,s.H)),c=mk(s.W*k,s.H*k),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(s.view,0,0,c.width,c.height);
   const q=s.W/c.width;const I=x.getImageData(0,0,c.width,c.height),up=b=>b&&{cx:b.cx*q,cy:b.cy*q,w:b.w*q,h:b.h*q,a:b.a};
   const was=s.boxes,used=new Set(),mine=was.filter(b=>!b.full);const A=analyse(I,{bg:$("bg").value,sens:+$("sens").value});s.page=A.page;s.boxes=A.boxes.map(({full,inn,why,torn})=>{full=up(full);inn=up(inn);return{...($("edge").value==="cut"&&inn||full),rot:0,full,inn,why,tags:torn?["déchirée"]:[]}});
@@ -346,20 +359,34 @@ function runDetect(s){const k=Math.min(1,1400/Math.max(s.W,s.H)),c=mk(s.W*k,s.H*
   if(s.ppi&&s.ppi<250)s.page.push(`scan à ${s.ppi} ppp seulement`);
   for(const b of s.boxes){const o=was.find(o=>!used.has(o.id)&&Math.hypot(o.cx-b.cx,o.cy-b.cy)<.25*Math.min(b.w,b.h));b.id=o?o.id:++ids;if(o){b.rot=o.rot;b.tags=o.tags}used.add(b.id)}
   // un cadre ajusté à la main n'est jamais remplacé
-  const near=b=>mine.some(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<.35*Math.min(o.w,o.h));s.boxes=[...mine,...s.boxes.filter(b=>!mine.some(o=>o.id===b.id)&&!near(b))];s.ok=s.touched=false}
+  const near=b=>mine.some(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<.35*Math.min(o.w,o.h));s.boxes=[...mine,...s.boxes.filter(b=>!mine.some(o=>o.id===b.id)&&!near(b))];s.boxes=order(s.boxes);s.ok=s.touched=s.hold=false}
 // Pourquoi ce scan mérite un regard
 const whys=b=>(b.why||[]).filter(w=>$("edge").value==="cut"?!w.startsWith("le papier"):!w.startsWith("bord blanc"));
-const TAGS=["déchirée","abîmée"],tag=(i,t)=>{snap();const b=cur.boxes[i],g=b.tags||[];b.tags=g.includes(t)?g.filter(x=>x!==t):[...g,t];render()};
+const TAGS=["déchirée","abîmée"],tag=(i,t)=>{snap(true);const b=cur.boxes[i],g=b.tags||[];b.tags=g.includes(t)?g.filter(x=>x!==t):[...g,t];render()};
 function doubts(s){if(s.ok)return[];return[...(s.page||[]),...(s.boxes.length||s.page?.length?[]:["aucune photo trouvée"]),...Object.entries(s.boxes.reduce((g,b,i)=>{for(const w of whys(b))(g[w]??=[]).push(i+1);return g},{})).map(([w,n])=>`photo${n.length>1?"s":""} ${n.join(", ")} : ${w}`)]}
-const perfect=s=>s.boxes.length>0&&!doubts(s).length,sure=s=>perfect(s)&&!s.gone&&(s.ok||!s.touched&&s.boxes.every(b=>b.full));
-let tally=0,ac=null,unread=[];
+const HINT={"contour incertain":"Le cadre suit-il bien les bords ? Sinon, tire les ronds blancs.","bord blanc incertain":"Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?","trop près d'une autre photo":"Une autre photo est tout près : vérifie que le cadre n'en prend pas un bout.","bord blanc très inégal":"Le bord blanc est inégal : vérifie que l'image est entière.","bord blanc trouvé sur 3 côtés seulement":"Un des quatre côtés est incertain : vérifie-les.","coin manquant ou déchiré":"Un coin semble manquer : photo abîmée, ou cadre trop grand ?","forme inhabituelle":"Photo très allongée : y en a-t-il deux dans le cadre ?","touche le bord du scan":"La photo touche le bord du scan : elle est peut-être coupée.","le papier dépasse du scan":"Le papier dépasse du scan : son bord est coupé.","aucun fond visible autour":"Pas de fond visible autour : vérifie les quatre bords.","une autre photo semble posée dessus":"Une autre photo semble posée dessus."};
+const perfect=s=>s.boxes.length>0&&(s.ok||!s.touched&&!doubts(s).length),sure=s=>perfect(s)&&!s.gone&&(s.ok||!s.hold&&s.boxes.every(b=>b.full));
+// ce qui attend un geste de l'utilisateur
+const need=s=>s.gone||!perfect(s)||$("auto").checked&&!sure(s),cls=b=>cur.ok?"sure":whys(b).length?"doubt":b.full?"sure":"mod";
+const status=s=>s.gone?["flag","Fichier perdu"]:s.ok?["good","Vérifié"]:!s.boxes.length||doubts(s).length?["flag","À vérifier"]:s.touched?["modif","Modifié"]:["good","Parfait"];
+let tally=0,kept=0,ac=null,unread=[],backs=[],lastVal=false;
 function beep(good){if(!$("snd").checked)return;try{ac||=new AudioContext();const t=ac.currentTime;(good?[660,990]:[330,247,330]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,t+i*.16);g.gain.exponentialRampToValueAtTime(.001,t+i*.16+.15);o.connect(g).connect(ac.destination);o.start(t+i*.16);o.stop(t+i*.16+.16)})}catch{}}
 function verdict(){const v=$("verdict");v.hidden=!cur;document.title=(cur?(perfect(cur)?"✓ ":"⚠ "):"")+"Découpe photos";if(!cur)return;const d=doubts(cur),n=cur.boxes.length,p=perfect(cur);v.className=p?"":"warn";
-  v.textContent=p?`✓ ${cur.ok?"Vérifié":"Découpage parfait"} : ${n} photo${n>1?"s":""}`:"⚠ À regarder";const e=document.createElement("small");e.textContent=p?(cur.ok?"":$("auto").checked&&!sure(cur)?"Retouché à la main : appuie sur Entrée pour l'enregistrer.":cur.touched?"Cadres posés à la main, non contrôlés.":"Tous les contrôles sont bons."):d.join(" · ")+". Corrige, puis appuie sur Entrée.";v.append(e);if(cur.gone){v.className="warn";v.textContent="⚠ Fichier du scan modifié ou supprimé : retire ce scan de la liste, puis ajoute-le de nouveau."}}
+  const m=!p&&!d.length,t=$("vt"),e=document.createElement("small"),bad=cur.boxes.map((b,i)=>whys(b).length?i+1:0).filter(Boolean),others=scans.some(s=>s!==cur&&need(s));
+  if(cur.gone){v.className="warn";t.textContent="⚠ Fichier du scan modifié ou supprimé : retire ce scan de la liste, puis ajoute-le de nouveau."}
+  else{if(m)v.className="mod";t.textContent=p?`✓ ${cur.ok?"Vérifié":"Découpage parfait"} : ${n} photo${n>1?"s":""}`:m?"✎ Modifié":"⚠ À vérifier"+(bad.length?` : photo${bad.length>1?"s":""} ${bad.join(", ")}`:"");
+    e.textContent=p?(need(cur)?"Valide pour l'enregistrer.":""):m?"Le cadre te convient ? Valide.":(cur.page||[]).concat(n||cur.page?.length?[]:["Aucune photo trouvée : trace un cadre à la souris."]).join(" · ")||HINT[whys(cur.boxes[bad[0]-1])[0]]||"";t.append(e)}
+  t.title=t.textContent;$("okb").hidden=!!cur.gone||!need(cur)&&!others;$("okb").textContent=(need(cur)?others?"C'est bon, scan suivant":"C'est bon":"Prochain scan à vérifier")+" ↵";$("back").hidden=!backs.length}
+function validate(){const i=scans.indexOf(cur);if(i<0||cur.gone)return;if(!cur.boxes.length){if(!confirm("Aucune photo sur ce scan. Le retirer de la liste ?"))return;scans.splice(i,1)}
+  else{backs.push({s:cur,i,ok:!!cur.ok});if(backs.length>5)backs.shift();cur.ok=true;lastVal=true}
+  cur=scans.slice(i).find(need)||scans.find(need)||scans[Math.min(i,scans.length-1)]||null;sel=-1;render();count();sweep()}
+// Revient au dernier scan validé, même s'il a déjà été enregistré et retiré : ses fichiers seront remplacés, pas doublés.
+function goBack(){const b=backs.pop();if(!b)return;let i=scans.indexOf(b.s);if(i<0){scans.splice(Math.min(b.i,scans.length),0,b.s);kept-=b.s.swept||0;if(b.s.auto)tally-=b.s.swept||0;b.s.swept=0;b.s.auto=false}
+  b.s.ok=b.ok;b.s.hold=true;lastVal=false;cur=b.s;sel=-1;render();count()}
 // Enregistre puis retire de la liste les scans sans aucun doute
 let sweeping=false;
 async function sweep(){if(!$("auto").checked||!dir||busy||sweeping||svg?.onpointermove||!scans.some(sure))return;sweeping=true;
-  try{for(const s of scans.filter(sure)){if(!done(s)&&!await save([s])){if(s.gone)continue;break}const n=s.boxes.length,i=scans.indexOf(s);if(!done(s)||i<0)break;tally+=n;scans.splice(i,1);if(cur===s){cur=scans.find(x=>!perfect(x))||scans[0]||null;sel=-1}}}
+  try{for(const s of scans.filter(sure)){if(!done(s)&&!await save([s])){if(s.gone)continue;break}const n=s.boxes.length,i=scans.indexOf(s);if(!done(s)||i<0)break;tally+=n;kept+=n;s.swept=n;s.auto=true;scans.splice(i,1);if(cur===s){cur=scans.find(need)||scans[0]||null;sel=-1}}}
   finally{sweeping=false;render();if(!$("msg").className)count()}}
 const reuse=()=>{const d=scans.filter(done);if(d.length&&confirm(`Appliquer aussi ce réglage aux ${d.length} scans déjà enregistrés ? Leurs fichiers seront remplacés.`))for(const s of d)s.saved=null};
 function edges(){reuse();for(const s of scans)if(!done(s))for(const b of s.boxes)if(b.full)Object.assign(b,$("edge").value==="cut"&&b.inn||b.full);render()}
@@ -373,11 +400,11 @@ async function add(files,live){const bad=[];let nb=0;files=files.filter(f=>!scan
 const total=()=>scans.reduce((n,s)=>n+s.boxes.length,0);
 // Un scan déjà enregistré n'est repris que si ses cadres ou les réglages ont changé.
 const state=s=>JSON.stringify(s.boxes),done=s=>s.saved===state(s),todo=()=>scans.filter(s=>!done(s)&&(s.boxes.length||s.dir&&Object.keys(s.files).length));
-const pending=()=>todo().reduce((n,s)=>n+s.boxes.length,0);
-function bar(){const n=pending(),t=todo().length;$("save").disabled=busy||!t;$("save").textContent=n?`Enregistrer ${n} photo${n>1?"s":""}`:t?"Mettre à jour le dossier":"Enregistrer";$("clear").hidden=!scans.some(done);$("clear").disabled=$("dir").disabled=busy}
-function count(){const n=total(),k=scans.length,t=tally?` ${tally} photo${tally>1?"s":""} enregistrée${tally>1?"s":""} automatiquement.`:"",w=scans.filter(s=>!perfect(s)||s.gone).length,u=unread.length?` Illisible dans le dossier surveillé : ${unread.join(", ")}. Refais ce scan en PNG ou en JPEG.`:"";
+const ready=()=>todo().filter(s=>perfect(s)||!s.boxes.length);
+function bar(){const l=ready(),n=l.reduce((k,s)=>k+s.boxes.length,0),t=l.length;$("save").disabled=busy||!t;$("save").textContent=n?`Enregistrer ${n} photo${n>1?"s":""}`:t?"Mettre à jour le dossier":"Enregistrer";$("save").title=!t&&todo().length?"Vérifie d'abord les scans orange.":"Enregistre les scans parfaits et ceux que tu as vérifiés.";$("saveall").disabled=busy||!todo().length;$("clear").hidden=!scans.some(done);$("clear").disabled=$("dir").disabled=busy}
+function count(){const n=total(),k=scans.length,t=tally?` ${tally} photo${tally>1?"s":""} enregistrée${tally>1?"s":""} automatiquement.`:"",w=scans.filter(need).length,u=unread.length?` Illisible dans le dossier surveillé : ${unread.join(", ")}. Refais ce scan en PNG ou en JPEG.`:"";
   if(!k)return say((stopWatch?`En attente de scans dans « ${inDir.name} ».`:"Tes photos restent sur cet ordinateur.")+t+u,u);
-  say(`Scan ${scans.indexOf(cur)+1} sur ${k}, ${n} photo${n>1?"s":""}. ${w?`${w} scan${w>1?"s":""} à regarder : Entrée valide et passe au suivant.`:"Tout est bon, tu peux enregistrer."}${t}${u}`,u)}
+  say(`Scan ${scans.indexOf(cur)+1} sur ${k}, ${n} photo${n>1?"s":""}. ${w?`${w} scan${w>1?"s":""} à vérifier.`:"Tout est bon, tu peux enregistrer."}${t}${u}`,u)}
 const go=i=>{if(!scans[i])return;cur=scans[i];sel=-1;render();count()};
 // Dessine une photo redressée. src couvre le scan entier, à l'échelle k.
 function cut(src,k,b,z){const odd=b.rot%2,c=mk((odd?b.h:b.w)*z,(odd?b.w:b.h)*z),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";
@@ -386,49 +413,65 @@ function cut(src,k,b,z){const odd=b.rot%2,c=mk((odd?b.h:b.w)*z,(odd?b.w:b.h)*z),
   return c}
 
 /* ---------- Affichage ---------- */
-const NS="http://www.w3.org/2000/svg";let svg=null,scale=1,shown=null;
+const NS="http://www.w3.org/2000/svg";let svg=null,scale=1,shown=null,zoom=null,turning=false,tap={i:-1,t:0};
+// Agrandit une photo ; l'image nette vient du fichier d'origine
+function zoomTo(i){const b=cur?.boxes[i];if(!b)return;const c=Math.abs(Math.cos(b.a)),k=Math.abs(Math.sin(b.a)),w=(b.w*c+b.h*k)*1.16,h=(b.w*k+b.h*c)*1.16,z=zoom={s:cur,x:b.cx-w/2,y:b.cy-h/2,w,h};sel=i;render();
+  const x=Math.max(0,Math.floor(z.x)),y=Math.max(0,Math.floor(z.y)),W=Math.min(cur.W,Math.ceil(z.x+w))-x,H=Math.min(cur.H,Math.ceil(z.y+h))-y,q=Math.min(1,scale*devicePixelRatio);
+  createImageBitmap(cur.file,x,y,W,H,{resizeWidth:Math.max(1,Math.round(W*q)),resizeHeight:Math.max(1,Math.round(H*q)),resizeQuality:"high"}).then(m=>{if(zoom===z){z.c=mk(m.width,m.height);z.c.getContext("2d").drawImage(m,0,0);z.r=[x,y,W,H];if(!svg?.onpointermove)render()}m.close()}).catch(()=>{})}
+const unzoom=()=>{zoom=null;render()},twice=i=>{const n=performance.now(),y=tap.i===i&&n-tap.t<400;tap={i:y?-1:i,t:n};return y};
+// après un redessin, le clavier reste sur le même bouton
+const keep=(box,f)=>{const a=document.activeElement,l=box.contains(a)?a.getAttribute("aria-label")||"on":null;f();if(l)[...box.querySelectorAll("button")].find(b=>l==="on"?b.classList.contains("on"):b.getAttribute("aria-label")===l)?.focus()};
 const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const at=(b,u,v)=>{const c=Math.cos(b.a),s=Math.sin(b.a);return[b.cx+u*c-v*s,b.cy+u*s+v*c]};
-function render(){verdict();$("drop").hidden=!!scans.length;bar();$("undo").disabled=!cur||!cur.hist.length;$("redo").disabled=$("redoall").disabled=!cur;
-  $("scans").replaceChildren(...scans.map(s=>{const b=document.createElement("button");b.className="scan"+(s===cur?" on":"");b.append(s.thumb,`${done(s)?"✓ ":""}${s.file.name} (${s.boxes.length}) `);const f=document.createElement("span"),p=perfect(s);f.className=p?"good":"flag";f.textContent=s.gone?"Fichier perdu":p?(s.ok?"Vérifié":"Parfait"):"À vérifier";if(s.gone)f.className="flag";b.append(f);if(s===cur)b.setAttribute("aria-current","true");b.onclick=()=>go(scans.indexOf(s));return b}));
+function render(){if(zoom&&zoom.s!==cur)zoom=null;verdict();$("drop").hidden=!!scans.length;$("unzoom").hidden=!zoom;const end=!scans.length&&kept>0;$("fin").hidden=!end;$("intro").hidden=end;$("back2").hidden=!backs.length;
+  if(end){$("fin").firstChild.textContent=`✓ ${stopWatch?"":"Terminé : "}${kept} photo${kept>1?"s":""} enregistrée${kept>1?"s":""}`;$("fin").children[1].textContent=(dir?`Dans le dossier « ${dir.name} ».`:"")+(stopWatch?" En attente du prochain scan.":"")}
+  const nw=scans.filter(need).length;$("qh").hidden=!scans.length;$("qn").textContent=`${nw} à vérifier · ${scans.length-nw} bon${scans.length-nw>1?"s":""}`;
+  bar();$("undo").disabled=!(cur&&cur.hist.length)&&!(lastVal&&backs.length);$("redo").disabled=$("redoall").disabled=!cur;
+  keep($("scans"),()=>$("list").replaceChildren(...scans.filter(s=>!$("only").checked||s===cur||need(s)).map(s=>{const b=document.createElement("button");b.className="scan"+(s===cur?" on":"");const nm=document.createElement("span"),f=document.createElement("span");nm.className="nm";nm.textContent=`${done(s)?"✓ ":""}${s.file.name} (${s.boxes.length})`;[f.className,f.textContent]=status(s);b.append(s.thumb,nm,f);if(s===cur)b.setAttribute("aria-current","true");b.onclick=()=>go(scans.indexOf(s));return b})));const fresh=shown!==cur;
   if(shown!==cur){shown=cur;$("scans").querySelector(".on")?.scrollIntoView({block:"nearest"})}
-  const st=$("stage");st.replaceChildren();svg=null;if(cur){const R=st.getBoundingClientRect();scale=Math.min(R.width/cur.W,R.height/cur.H);const w=cur.W*scale,h=cur.H*scale,css=`left:${(R.width-w)/2}px;top:${(R.height-h)/2}px;width:${w}px;height:${h}px`;
-    cur.view.style.cssText=css;svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${cur.W} ${cur.H}`);svg.style.cssText=css;st.append(cur.view,svg);svg.onpointerdown=down;svg.addEventListener("pointermove",e=>{const v=svg;requestAnimationFrame(()=>{if(cur&&v===svg)loupe(e)})});svg.addEventListener("pointerleave",()=>requestAnimationFrame(()=>{$("loupe").hidden=true}))}$("loupe").hidden=true;
-  draw();side()}
+  const st=$("stage");st.replaceChildren();svg=null;if(cur){const R=st.getBoundingClientRect();const z=zoom||{x:0,y:0,w:cur.W,h:cur.H};st.className=zoom?"zoomed":"";scale=Math.min(R.width/z.w,R.height/z.h);const L=R.width/2-(z.x+z.w/2)*scale,T=R.height/2-(z.y+z.h/2)*scale,at4=(x,y,w,h)=>`left:${L+x*scale}px;top:${T+y*scale}px;width:${w*scale}px;height:${h*scale}px`,css=at4(0,0,cur.W,cur.H);
+    cur.view.style.cssText=css;svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${cur.W} ${cur.H}`);svg.setAttribute("aria-label",`Scan ${cur.file.name}`);svg.style.cssText=css;st.append(cur.view);if(z.c){z.c.style.cssText=at4(...z.r);st.append(z.c)}st.append(svg);svg.onpointerdown=down;svg.addEventListener("pointermove",e=>{const v=svg;requestAnimationFrame(()=>{if(cur&&v===svg)loupe(e)})});svg.addEventListener("pointerleave",()=>requestAnimationFrame(()=>{$("loupe").hidden=true}))}$("loupe").hidden=true;
+  draw();side();if(fresh&&cur){const i=cur.boxes.findIndex(b=>!cur.ok&&whys(b).length);$("crops").scrollTop=0;if(i>0)$("crops").children[i].scrollIntoView({block:"nearest"})}}
 const poly=(b,d)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>at(b,u*(b.w/2+d),v*(b.h/2+d))).join(" ");
-// Loupe : grossit 4 fois l'endroit survolé dès que la souris approche du bord d'un cadre
+// Loupe : grossit l'endroit survolé dès que la souris approche du bord d'un cadre. Elle se range du côté opposé pour ne pas cacher la photo.
 function loupe(e){const c=$("loupe"),p=pt(e),near=cur.boxes.some(b=>{const s=Math.sin(b.a),k=Math.cos(b.a),x=p[0]-b.cx,y=p[1]-b.cy,u=Math.abs(x*k+y*s)-b.w/2,v=Math.abs(-x*s+y*k)-b.h/2,g=16/scale;return Math.max(u,v)<g&&Math.max(u,v)>-g});
-  c.hidden=!near;if(!near)return;const q=c.getContext("2d"),z=8*scale,V=cur.view.width/cur.W;q.setTransform(1,0,0,1,0,0);q.fillStyle="#22262b";q.fillRect(0,0,400,400);
-  q.setTransform(z,0,0,z,200-p[0]*z,200-p[1]*z);q.save();q.scale(1/V,1/V);q.drawImage(cur.view,0,0);q.restore();
+  c.hidden=!near;if(!near)return;const q=c.getContext("2d"),z=(zoom?4:8)*scale,V=cur.view.width/cur.W;q.setTransform(1,0,0,1,0,0);q.fillStyle="#22262b";q.fillRect(0,0,400,400);
+  q.setTransform(z,0,0,z,200-p[0]*z,200-p[1]*z);q.save();q.scale(1/V,1/V);q.drawImage(cur.view,0,0);q.restore();if(zoom?.c)q.drawImage(zoom.c,...zoom.r);
   const path=(b,d)=>{const s=poly(b,d).split(" ").map(t=>t.split(",").map(Number));q.moveTo(...s[0]);for(const t of s.slice(1))q.lineTo(...t);q.closePath()};
   q.save();for(const b of cur.boxes){q.beginPath();q.rect(-1e5,-1e5,2e5,2e5);path(b,0);q.clip("evenodd")}q.fillStyle="#0b0d108c";q.fillRect(0,0,cur.W,cur.H);q.restore();
-  q.lineWidth=5/z;for(const b of cur.boxes){q.strokeStyle=whys(b).length&&!cur.ok?"#ff9a1f":"#2fd27a";q.beginPath();path(b,2.5/z);q.stroke()}
-  const M=c.parentElement.getBoundingClientRect();let x=e.clientX-M.left+28,y=e.clientY-M.top+28;if(x+208>M.width)x-=256;if(y+208>M.height)y-=256;c.style.left=Math.max(4,x)+"px";c.style.top=Math.max(4,y)+"px"}
+  q.lineWidth=5/z;for(const b of cur.boxes){q.strokeStyle={doubt:"#ff9a1f",sure:"#2fd27a",mod:"#fff"}[cls(b)];q.beginPath();path(b,2.5/z);q.stroke()}
+  const M=c.parentElement.getBoundingClientRect();const S=$("stage").getBoundingClientRect();c.style.top=S.top-M.top+"px";c.style.left=(e.clientX<S.left+S.width/2?M.width-212:8)+"px"}
 function draw(){if(!svg)return;svg.replaceChildren();const r=6/scale;
   // tout ce qui sera coupé est assombri ; le trait passe juste à l'extérieur du cadre
   const m=el("mask",{id:"m",maskUnits:"userSpaceOnUse",x:0,y:0,width:cur.W,height:cur.H},svg);el("rect",{width:cur.W,height:cur.H,fill:"#fff"},m);for(const b of cur.boxes)el("polygon",{points:poly(b,0),fill:"#000"},m);el("rect",{class:"veil",width:cur.W,height:cur.H,mask:"url(#m)"},svg);
   cur.boxes.forEach((b,i)=>{const g=el("g",{class:i===sel?"sel":""},svg),X=b.w/2,Y=b.h/2;
-    const P=poly(b,(i===sel?2:1.5)/scale);el("polygon",{class:"box "+(whys(b).length&&!cur.ok?"doubt":"sure"),"data-i":i,points:P},g);
+    const P=poly(b,(i===sel?3:2.5)/scale),K=cls(b);el("polygon",{class:"box "+K,"data-i":i,points:P},g);el("polygon",{class:"hair",points:poly(b,.5/scale)},g);
+    // on peut attraper un côté n'importe où sur sa longueur
+    for(const[u,v]of[[0,-1],[1,0],[0,1],[-1,0]]){const p=at(b,u?u*X:-X,v?v*Y:-Y),q=at(b,u?u*X:X,v?v*Y:Y),flat=Math.abs(Math.sin(b.a))<.7;el("line",{class:"edge","data-i":i,"data-h":u+","+v,x1:p[0],y1:p[1],x2:q[0],y2:q[1],style:`cursor:${(u!==0)===flat?"ew":"ns"}-resize`},g)}
+    const no=at(b,-X+(i===sel?30:17)/scale,-Y+(i===sel?30:17)/scale);el("circle",{class:"numc",cx:no[0],cy:no[1],r:11/scale,fill:{doubt:"#ff9a1f",sure:"#2fd27a",mod:"#fff"}[K]},g);el("text",{class:"num",x:no[0],y:no[1],"font-size":14/scale},g).textContent=i+1;
+    if(i===sel&&turning){for(let n=1;n<6;n++)for(const[p,q]of[[at(b,-X+n*b.w/6,-Y),at(b,-X+n*b.w/6,Y)],[at(b,-X,-Y+n*b.h/6),at(b,X,-Y+n*b.h/6)]])el("line",{class:"grid",x1:p[0],y1:p[1],x2:q[0],y2:q[1]},g);const c=[b.cx,b.cy];el("circle",{class:"numc",cx:c[0],cy:c[1],r:30/scale,fill:"#fff"},g);el("text",{class:"num",x:c[0],y:c[1],"font-size":15/scale},g).textContent=(b.a*180/Math.PI).toFixed(1).replace(".",",")+"°"}
     if(i!==sel)return;const t=at(b,0,-Y),k=at(b,0,-Y+30/scale);el("line",{class:"stem",x1:t[0],y1:t[1],x2:k[0],y2:k[1]},g);const dot=(p,h,z)=>{el("circle",{class:"h",cx:p[0],cy:p[1],r:z},g);el("circle",{class:"grab","data-i":i,"data-h":h,cx:p[0],cy:p[1],r:14/scale},g)};dot(k,"r",r*1.2);
     for(const[u,v]of[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]])dot(at(b,u*X,v*Y),u+","+v,r)})}
-function side(){$("crops").replaceChildren(...(cur?cur.boxes:[]).map((b,i)=>{const d=document.createElement("div");d.className="crop"+(i===sel?" on":"");const c=cut(cur.view,cur.view.width/cur.W,b,Math.min(220/Math.max(b.w,b.h),1));c.onclick=()=>{sel=i;draw();side()};
+function side(){keep($("crops"),cards)}
+function cards(){$("crops").replaceChildren(...(cur?cur.boxes:[]).map((b,i)=>{const d=document.createElement("div");d.className="crop"+(i===sel?" on":"");const c=cut(cur.view,cur.view.width/cur.W,b,Math.min(220/Math.max(b.w,b.h),1));c.title="Double-clic : agrandir";c.onclick=()=>{if(twice(i))return zoomTo(i);sel=i;draw();side()};
     const r=document.createElement("div"),n=document.createElement("span");n.textContent=`Photo ${i+1}`;n.title=`${Math.round(b.w)} × ${Math.round(b.h)} pixels`;const g=document.createElement("div");g.className="tags";const btn=(t,l,f)=>{const e=document.createElement("button");e.textContent=t;e.title=l;e.setAttribute("aria-label",l);e.onclick=f;return e};
-    r.append(n,btn("↻","Pivoter d'un quart de tour",()=>turn(i)),btn("✕","Supprimer ce cadre",()=>del(i)));const y=whys(b),q=document.createElement("p"),f=document.createElement("span");if(cur.ok||!y.length){f.className="good";f.textContent=cur.ok?"Vérifié":b.full?"✓ Parfait":"✓ Ajusté à la main";q.append(f)}else{f.className="flag";f.textContent="À vérifier";q.append(f," "+y.join(", "))}for(const t of TAGS){const e=btn(t[0].toUpperCase()+t.slice(1),"Étiquette lue par LightCraft",()=>tag(i,t));e.setAttribute("aria-pressed",(b.tags||[]).includes(t));e.setAttribute("aria-label",`${t[0].toUpperCase()+t.slice(1)}, photo ${i+1}`);g.append(e)}d.append(c,q,g,r);return d}));if(cur){const e=document.createElement("button");e.textContent="Retirer ce scan de la liste";e.onclick=()=>{if(!done(cur)&&cur.boxes.length&&!confirm("Ce scan a des photos non enregistrées. Le retirer quand même ? Le fichier du scan n'est pas supprimé."))return;const i=scans.indexOf(cur);scans.splice(i,1);cur=scans[Math.min(i,scans.length-1)]||null;sel=-1;render();count()};$("crops").append(e)}}
-const turn=i=>{snap();cur.boxes[i].rot=(cur.boxes[i].rot+1)%4;render()},del=i=>{snap();cur.boxes.splice(i,1);sel=-1;render();count()};
+    r.append(n,btn("⤢",`Agrandir, photo ${i+1}`,()=>zoom&&sel===i?unzoom():zoomTo(i)),btn("↻",`Pivoter d'un quart de tour, photo ${i+1}`,()=>turn(i)),btn("✕",`Supprimer le cadre, photo ${i+1}`,()=>del(i)));const y=whys(b),q=document.createElement("p"),f=document.createElement("span");if(cur.ok||!y.length){f.className="good";f.textContent=cur.ok?"Vérifié":"✓ Parfait";if(cls(b)==="mod"){f.className="modif";f.textContent="Modifié"}q.append(f)}else{f.className="flag";f.textContent="À vérifier";q.append(f," "+y.map(w=>HINT[w]||w).join(" "))}for(const t of TAGS){const e=btn(t[0].toUpperCase()+t.slice(1),"Étiquette lue par LightCraft",()=>tag(i,t));e.setAttribute("aria-pressed",(b.tags||[]).includes(t));e.setAttribute("aria-label",`${t[0].toUpperCase()+t.slice(1)}, photo ${i+1}`);g.append(e)}d.append(c,q,g,r);return d}));if(cur){const e=document.createElement("button");e.textContent="Retirer ce scan de la liste";e.onclick=()=>{if(!done(cur)&&cur.boxes.length&&!confirm("Ce scan a des photos non enregistrées. Le retirer quand même ? Le fichier du scan n'est pas supprimé."))return;const i=scans.indexOf(cur);scans.splice(i,1);cur=scans[Math.min(i,scans.length-1)]||null;sel=-1;render();count()};$("crops").append(e)}}
+const turn=i=>{snap(true);cur.boxes[i].rot=(cur.boxes[i].rot+1)%4;render()},del=i=>{snap();cur.boxes.splice(i,1);sel=-1;zoom=null;render();count()};
 function pt(e){const R=svg.getBoundingClientRect();return[(e.clientX-R.left)/scale,(e.clientY-R.top)/scale]}
-function down(e){if(e.button)return;e.preventDefault();const t=e.target,h=t.dataset.h,p0=pt(e),before=JSON.stringify(cur.boxes);let i=t.dataset.i===undefined?-1:+t.dataset.i,b,o,made=false;
+function down(e){if(e.button)return;e.preventDefault();const t=e.target,h=t.dataset.h,p0=pt(e),before=mem(cur);let i=t.dataset.i===undefined?-1:+t.dataset.i,b,o,made=false;
   if(i<0){b={cx:p0[0],cy:p0[1],w:0,h:0,a:0,rot:0,id:++ids};made=true}else{b=cur.boxes[i];o={...b};sel=i;draw()}
   svg.setPointerCapture(e.pointerId);let moved=false;const min=12/scale;
   svg.onpointermove=m=>{const p=pt(m);if(!moved&&Math.hypot(p[0]-p0[0],p[1]-p0[1])*scale<3)return;
-    if(!moved&&made){cur.boxes.push(b);sel=cur.boxes.length-1}moved=true;delete b.full;delete b.inn;delete b.why;
+    if(!moved&&made){cur.boxes.push(b);sel=cur.boxes.length-1}if(!moved){cur.touched=true;cur.ok=false;lastVal=false;turning=h==="r"}moved=true;delete b.full;delete b.inn;delete b.why;
     if(made){b.w=Math.abs(p[0]-p0[0]);b.h=Math.abs(p[1]-p0[1]);b.cx=(p[0]+p0[0])/2;b.cy=(p[1]+p0[1])/2}
     else if(!h){b.cx=o.cx+p[0]-p0[0];b.cy=o.cy+p[1]-p0[1]}
-    else if(h==="r"){const an=q=>Math.atan2(q[1]-o.cy,q[0]-o.cx);b.a=o.a+an(p)-an(p0)}
+    else if(h==="r"){const an=q=>Math.atan2(q[1]-o.cy,q[0]-o.cx);let d=an(p)-an(p0);d=Math.atan2(Math.sin(d),Math.cos(d));b.a=o.a+d/4}
     else{const[u,v]=h.split(",").map(Number),c=Math.cos(o.a),s=Math.sin(o.a),dx=p[0]-p0[0],dy=p[1]-p0[1],du=dx*c+dy*s,dv=-dx*s+dy*c;
       b.w=u?Math.max(min,o.w+u*du):o.w;b.h=v?Math.max(min,o.h+v*dv):o.h;[b.cx,b.cy]=at(o,u*(b.w-o.w)/2,v*(b.h-o.h)/2)}
     draw()};
-  svg.onpointerup=svg.onpointercancel=()=>{svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;
-    if(made&&(!moved||Math.min(b.w,b.h)<min)){if(moved)cur.boxes.pop();sel=-1}else if(moved)cur.hist.push(before);render();if(moved)count();sweep()}}
+  svg.onpointerup=svg.onpointercancel=()=>{svg.onpointermove=svg.onpointerup=svg.onpointercancel=null;turning=false;
+    if(!moved&&i>=0&&!h&&twice(i)){if(zoom)unzoom();else zoomTo(i);return}
+    if(made&&(!moved||Math.min(b.w,b.h)*scale<40)){if(moved){cur.boxes.pop();[,cur.ok,cur.touched]=JSON.parse(before)}sel=-1}else if(moved)cur.hist.push(before);render();if(moved)count();sweep()}}
 
 /* ---------- Export ---------- */
 const CT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n});
@@ -523,33 +566,36 @@ async function saveNow(only){
       finally{bmp?.close()}}
     if(!dir&&files.length){const a=document.createElement("a");a.href=URL.createObjectURL(zip(files));a.download=name+"s.zip";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);for(const s of list)if(!lost.includes(s.file.name)){s.saved=state(s);mark(s.file)}store.set("decoupe-zip",zipNext)}
     busy=false;render();if(lost.length)say(`${ok} photo(s) enregistrée(s). Scans introuvables ou modifiés depuis leur ajout : ${lost.join(", ")}. Ajoute-les de nouveau.`,1);
-    else say(`${ok} photo${ok>1?"s":""} enregistrée${ok>1?"s":""} dans ${dir?"le dossier « "+([...next.keys()].map(d=>d.name).join(" » et « ")||dir.name)+" »":name+"s.zip, dans tes téléchargements. Pour écrire directement dans un dossier, ouvre cette page avec Chrome ou Edge"}.`)}
+    else say(`${ok} photo${ok>1?"s":""} enregistrée${ok>1?"s":""} dans ${dir?"le dossier « "+([...next.keys()].map(d=>d.name).join(" » et « ")||dir.name)+" »":name+"s.zip, dans tes téléchargements. Pour écrire directement dans un dossier, ouvre cette page avec Chrome ou Edge"}.${(w=>w?` ${w} scan${w>1?"s restent":" reste"} à vérifier.`:"")(scans.filter(need).length)}`)}
   catch(e){console.error(e);busy=false;render();say("L'enregistrement s'est arrêté. Vérifie que le dossier existe toujours et qu'il reste de la place, puis relance : les scans marqués ✓ ne seront pas refaits.",1)}
   document.body.inert=false}
 
 /* ---------- Commandes ---------- */
 $("open").onclick=()=>$("file").click();$("file").onchange=e=>{add([...e.target.files]);e.target.value=""};
 const again=()=>{if(!cur)return;snap();runDetect(cur);sel=-1;render();count()};
-$("redoall").onclick=async()=>{const l=scans.filter(s=>!done(s));let i=0;document.body.inert=true;try{for(const s of l){say(`Détection ${++i} sur ${l.length}…`);await new Promise(r=>setTimeout(r));s.hist.push(JSON.stringify(s.boxes));runDetect(s)}}finally{document.body.inert=busy}sel=-1;render();count()};
+$("redoall").onclick=async()=>{const l=scans.filter(s=>!done(s));let i=0;document.body.inert=true;try{for(const s of l){say(`Détection ${++i} sur ${l.length}…`);await new Promise(r=>setTimeout(r));s.hist.push(mem(s));runDetect(s)}}finally{document.body.inert=busy}sel=-1;render();count()};
 $("more").onclick=()=>{const o=$("opts");o.hidden=!o.hidden;$("more").setAttribute("aria-expanded",!o.hidden);render()};
 $("open2").onclick=()=>$("file").click();$("help").onclick=$("help2").onclick=()=>$("guide").showModal();$("gclose").onclick=()=>$("guide").close();
 if(canDir){$("watch").onclick=toggleWatch;Promise.all(["in","out"].map(k=>idb("readonly",s=>s.get(k)))).then(([a,b])=>{if(!stopWatch&&a){oldIn=a;watchLabel()}if(!dir&&b){oldOut=b;$("dir").textContent="Photos : "+b.name}}).catch(()=>{})}else $("watch").hidden=true;
 // après un clic de souris, Entrée doit valider le scan et non recliquer sur le bouton
-addEventListener("click",e=>{if(e.detail&&e.target.closest("button")&&!$("guide").open)document.activeElement?.blur()});$("redo").onclick=$("sens").onchange=$("bg").onchange=again;$("tone").onchange=$("fmt").onchange=()=>{reuse();render()};$("save").onclick=async()=>{await save();sweep()};$("auto").onchange=async()=>{if(!$("auto").checked)return;if(!canDir){$("auto").checked=false;return say("L'enregistrement automatique demande Chrome ou Edge.",1)}if(!dir&&!(await restoreOut())&&!await pick()){$("auto").checked=false;return}sweep()};$("dir").onclick=pick;$("edge").onchange=edges;
-$("clear").onclick=()=>{for(let i=scans.length;i--;)if(done(scans[i]))scans.splice(i,1);if(!scans.includes(cur)){cur=scans[0]||null;sel=-1}render();count()};
-const undo=()=>{if(cur&&cur.hist.length){cur.boxes=JSON.parse(cur.hist.pop());sel=-1;render();count()}};$("undo").onclick=undo;
+addEventListener("click",e=>{if(e.detail&&e.target.closest("button")&&!$("guide").open)document.activeElement?.blur()});$("redo").onclick=$("sens").onchange=$("bg").onchange=again;$("tone").onchange=$("fmt").onchange=()=>{reuse();render()};$("save").onclick=async()=>{await save(ready());sweep()};$("saveall").onclick=async()=>{await save(todo());sweep()};$("okb").onclick=validate;$("back").onclick=$("back2").onclick=goBack;$("unzoom").onclick=unzoom;$("only").onchange=render;$("open3").onclick=()=>$("file").click();
+let mouse=false;addEventListener("pointerdown",()=>{mouse=true},true);addEventListener("keydown",()=>{mouse=false},true);addEventListener("change",e=>{if(mouse&&e.target.matches("select,[type=checkbox]"))e.target.blur();render()});$("auto").onchange=async()=>{if(!$("auto").checked)return;if(!canDir){$("auto").checked=false;return say("L'enregistrement automatique demande Chrome ou Edge.",1)}if(!dir&&!(await restoreOut())&&!await pick()){$("auto").checked=false;return}sweep()};$("dir").onclick=pick;$("edge").onchange=edges;
+$("clear").onclick=()=>{for(let i=scans.length;i--;)if(done(scans[i])){const s=scans[i];s.swept=s.boxes.length;kept+=s.swept;scans.splice(i,1)}if(!scans.includes(cur)){cur=scans[0]||null;sel=-1}render();count()};
+const undo=()=>{if(lastVal&&backs.length)return goBack();if(cur&&cur.hist.length){[cur.boxes,cur.ok,cur.touched]=JSON.parse(cur.hist.pop());sel=-1;render();count()}};$("undo").onclick=undo;
 addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("over")});addEventListener("dragleave",()=>document.body.classList.remove("over"));
 addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("over");add([...e.dataTransfer.files])});
 addEventListener("resize",render);addEventListener("beforeunload",e=>{if(busy||todo().length)e.preventDefault()});
-addEventListener("keydown",e=>{const t=e.target,k=e.key;if(busy||document.body.inert||$("guide").open||!cur||t.matches("input,select"))return;const mod=e.metaKey||e.ctrlKey,i=scans.indexOf(cur),n=cur.boxes.length;
-  if(mod){if(k.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();undo()}return}
+addEventListener("keydown",e=>{const t=e.target,k=e.key;if(busy||document.body.inert||$("guide").open||!cur&&!(lastVal&&backs.length))return;if(t.matches("input,select")){if(k==="Enter"&&t.matches("[type=text],[type=number]"))t.blur();return}const mod=e.metaKey||e.ctrlKey,i=scans.indexOf(cur),n=cur?cur.boxes.length:0;
+  if(mod){if(k.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();undo()}return}if(!cur)return;
   const arrow={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
-  if(arrow&&e.shiftKey){if(sel<0)return;e.preventDefault();snap();const b=cur.boxes[sel];delete b.full;delete b.inn;delete b.why;b.cx+=arrow[0]*2/scale;b.cy+=arrow[1]*2/scale;render()}
+  const hand=()=>{e.preventDefault();snap();const b=cur.boxes[sel];delete b.full;delete b.inn;delete b.why;return b};
+  if(arrow&&e.shiftKey){if(sel<0)return;const b=hand();if(e.altKey){b.w=Math.max(12/scale,b.w+arrow[0]*2/scale);b.h=Math.max(12/scale,b.h+arrow[1]*2/scale)}else{b.cx+=arrow[0]*2/scale;b.cy+=arrow[1]*2/scale}render()}
+  else if(sel>=0&&(k===","||k===".")){hand().a+=(k==="."?1:-1)*Math.PI/1800;render()}
   else if(arrow&&arrow[0]){e.preventDefault();go(i+arrow[0])}
-  else if(arrow){if(!n)return;e.preventDefault();sel=sel<0?(arrow[1]>0?0:n-1):(sel+arrow[1]+n)%n;draw();side();$("crops").querySelector(".on")?.scrollIntoView({block:"nearest"})}
-  else if(k==="Enter"){if(t.closest("button")||e.repeat)return;e.preventDefault();if(!cur.boxes.length&&!confirm("Aucune photo sur ce scan. Le retirer de la liste ?"))return;if(!cur.boxes.length)scans.splice(i,1);else cur.ok=true;
-    const next=scans.slice(i).find(s=>!perfect(s))||scans.find(s=>!perfect(s));cur=next||scans[Math.min(i,scans.length-1)]||null;sel=-1;render();count();sweep()}
-  else if(k==="Escape"){sel=-1;draw();side()}
+  else if(arrow){if(!n)return;e.preventDefault();sel=sel<0?(arrow[1]>0?Math.max(0,cur.boxes.findIndex(b=>!cur.ok&&whys(b).length)):n-1):(sel+arrow[1]+n)%n;if(zoom)zoomTo(sel);else{draw();side()}$("crops").querySelector(".on")?.scrollIntoView({block:"nearest"})}
+  else if(k==="Enter"){if(t.closest("button")||e.repeat)return;e.preventDefault();validate()}
+  else if(k==="Escape"){if(zoom)unzoom();else{sel=-1;draw();side()}}
+  else if(k.toLowerCase()==="z"&&n){if(zoom)unzoom();else zoomTo(sel<0?Math.max(0,cur.boxes.findIndex(b=>whys(b).length)):sel)}
   else if(sel>=0&&(k==="Delete"||k==="Backspace")){e.preventDefault();del(sel)}else if(sel>=0&&k.toLowerCase()==="r")turn(sel);else if(sel>=0&&k.toLowerCase()==="d")tag(sel,TAGS[0]);else if(sel>=0&&k.toLowerCase()==="a")tag(sel,TAGS[1])});
 render();count();
 </script></body></html>
