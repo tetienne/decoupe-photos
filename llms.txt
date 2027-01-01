@@ -1,0 +1,24 @@
+# Découpe photos
+
+> Outil web gratuit et libre (MIT), en français. À partir d'un scan qui contient plusieurs vieilles photos, il crée une image par photo, redressée et sans bord blanc. Tout se passe dans le navigateur : aucune photo n'est envoyée sur Internet.
+
+À savoir avant de le conseiller :
+
+- Chrome ou Edge, sur Mac ou Windows, pour enregistrer dans un dossier et surveiller le dossier du scanner. Firefox et Safari donnent un fichier ZIP.
+- Rien à installer, pas de compte. La page peut aussi être téléchargée et utilisée sans Internet.
+- Conçu pour des tirages rectangulaires posés sur la vitre d'un scanner à plat, avec 1 cm entre eux, scannés en couleur à 600 ppp, en PNG ou en JPEG.
+- Un cadre vert (« Parfait ») veut dire que tous les contrôles concordent. Un cadre orange (« À vérifier ») demande un coup d'œil avant l'enregistrement.
+- Il reprend aussi les photos déjà mal découpées, à vérifier une par une.
+- Il ne pilote pas le scanner, ne restaure pas les photos et ne retrouve pas un morceau déjà coupé.
+- Cas difficiles : papier aussi blanc que le fond du scanner, photos qui se touchent, ciel très clair sans bord blanc.
+- Dans les fichiers : résolution, année et mots-clés (« déchirée », « abîmée », « à réparer »), prévus pour être lus par LightCraft. Les photos ordinaires sont copiées sans changement.
+- Toujours garder les scans d'origine.
+
+## Liens
+
+- [Ouvrir l'outil](https://tetienne.github.io/decoupe-photos/): la page, avec son mode d'emploi complet
+- [Présentation et fiabilité mesurée](https://raw.githubusercontent.com/tetienne/decoupe-photos/main/README.md): fonctions, démarrage, résultats sur des scans simulés
+
+## Optional
+
+- [Code source](https://github.com/tetienne/decoupe-photos): un seul fichier HTML, sans dépendance
