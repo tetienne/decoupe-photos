@@ -1,5 +1,8 @@
 # Découpe photos
 
+[![Vérifications](https://github.com/tetienne/decoupe-photos/actions/workflows/ci.yml/badge.svg)](https://github.com/tetienne/decoupe-photos/actions/workflows/ci.yml)
+[![Analyse de sécurité](https://github.com/tetienne/decoupe-photos/actions/workflows/codeql.yml/badge.svg)](https://github.com/tetienne/decoupe-photos/actions/workflows/codeql.yml)
+
 Découpe automatiquement les vieilles photos d'un scan : une page de scanner avec plusieurs tirages donne une image par photo, redressée et sans bord blanc.
 
 **[Ouvrir l'outil](https://tetienne.github.io/decoupe-photos/)** (Chrome ou Edge, sur Mac ou Windows)
@@ -45,6 +48,30 @@ Mesurée sur 220 scans simulés, soit 1 054 photos, dont beaucoup volontairement
 | Photos bien découpées mais signalées par prudence | 179 |
 
 Ce sont des simulations : contrôle tes premiers scans, et **garde toujours les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs sans bord blanc.
+
+## Développement
+
+Il faut Node.js 22. La page publiée, `index.html`, est un seul fichier sans dépendance. Elle est assemblée à partir de `src/` : ne la modifie pas à la main.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run build   # assemble index.html
+npm run check   # tout ce que vérifie la CI sur ta machine
+```
+
+| Dossier | Contenu |
+|---|---|
+| `src/detection/` | Trouve les photos et juge si le découpage est sûr. Ne dépend pas de la page. |
+| `src/app.ts` | Écran, clavier, souris et enregistrement |
+| `src/metadata.ts` | Date, légende, mots-clés et visages dans les JPEG et PNG |
+| `src/folders.ts`, `src/zip.ts` | Dossiers surveillés et fichier ZIP |
+| `src/page.html`, `src/style.css` | Page et apparence |
+| `tests/` | Tests dans un vrai navigateur, avec des scans fabriqués sur place |
+
+À chaque modification, la CI contrôle les types, le code, les styles, la page, le code inutilisé, les failles connues des dépendances et l'accessibilité. Elle lance les tests dans Chromium sous Linux, Chrome sous Mac et Windows, et Edge sous Windows.
+
+TypeScript est réglé au plus strict, avec une exception : dans `src/detection/`, les lectures de pixels ne sont pas contrôlées une par une (`noUncheckedIndexedAccess`).
 
 ## Licence
 

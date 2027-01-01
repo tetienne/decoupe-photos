@@ -78,3 +78,21 @@ test("une photo ordinaire est gardée à l'identique", async ({ tool }) => {
   });
   expect(r).toEqual({ whole: true, same: true });
 });
+
+test("déplacer le cadre d'une photo ordinaire ne bloque pas la page", async ({ tool }) => {
+  await tool.evaluate(async () => {
+    dir = OUT;
+    await add([await T.file(T.picture(1200, 900, 5, true), "village.jpg")]);
+  });
+  await expect(tool.locator("#verdict")).toContainText("Rien à découper");
+  const stage = await tool.locator("#stage").boundingBox(),
+    [x, y] = [stage.x + stage.width / 2, stage.y + stage.height / 2];
+  await tool.mouse.move(x, y);
+  await tool.mouse.down();
+  await tool.mouse.move(x + 40, y + 20, { steps: 4 });
+  await tool.mouse.up();
+  await expect(tool.locator("#verdict")).toContainText("Modifié");
+  await tool.click("#okb");
+  await expect(tool.locator("#verdict")).toContainText("Vérifié");
+  expect(await tool.evaluate(() => save(todo()))).toBe(true);
+});

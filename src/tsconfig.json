@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "outDir": "../node_modules/.cache/tsc/app",
+    "rootDir": "."
+  },
+  "include": ["*.ts"],
+  "references": [
+    {
+      "path": "detection"
+    }
+  ]
+}

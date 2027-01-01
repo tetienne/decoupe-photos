@@ -1,26 +1,6 @@
 import js from "@eslint/js";
 import globals from "globals";
-
-// Donne à ESLint le script d'index.html, puis replace ses remarques aux bonnes lignes.
-const starts = new Map();
-const page = {
-  meta: { name: "script-de-la-page" },
-  supportsAutofix: true,
-  preprocess(text, file) {
-    const start = text.indexOf("<script>") + "<script>".length;
-    starts.set(file, { start, lines: text.slice(0, start).split("\n").length - 1 });
-    return [{ text: text.slice(start, text.lastIndexOf("</script>")), filename: "page.js" }];
-  },
-  postprocess([messages], file) {
-    const { start, lines } = starts.get(file);
-    return messages.map((m) => ({
-      ...m,
-      line: m.line + lines,
-      ...(m.endLine ? { endLine: m.endLine + lines } : {}),
-      ...(m.fix ? { fix: { ...m.fix, range: m.fix.range.map((n) => n + start) } } : {}),
-    }));
-  },
-};
+import ts from "typescript-eslint";
 
 // Toutes les règles d'ESLint sont actives, sauf celles qui ne parlent que de goût.
 const style = Object.fromEntries(
@@ -50,9 +30,6 @@ const style = Object.fromEntries(
     "no-param-reassign",
     "capitalized-comments",
     "no-inline-comments",
-    // la page est un seul script classique
-    "strict",
-    "no-implicit-globals",
     // taille des fonctions
     "max-lines",
     "max-lines-per-function",
@@ -76,7 +53,7 @@ const style = Object.fromEntries(
 );
 
 export default [
-  { ignores: ["node_modules/", "test-results/", "playwright-report/"] },
+  { ignores: ["index.html", "node_modules/", "test-results/", "playwright-report/"] },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   js.configs.all,
   {
@@ -92,7 +69,6 @@ export default [
       "no-unused-vars": ["error", { caughtErrors: "none" }],
     },
   },
-  { files: ["**/*.html"], processor: page },
   { files: ["**/*.js", "**/*.mjs"], languageOptions: { globals: globals.node } },
   {
     // les tests exécutent des morceaux de code dans la page : ils voient ses variables
@@ -110,8 +86,35 @@ export default [
       },
     },
   },
+  ...[...ts.configs.strictTypeChecked, ...ts.configs.stylisticTypeChecked].map((c) => ({
+    ...c,
+    files: ["src/**/*.ts"],
+  })),
   {
-    files: ["**/*.html/*.js"],
-    languageOptions: { sourceType: "script", globals: { ...globals.browser, status: "off" } },
+    files: ["src/**/*.ts"],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      // « void f() » dit qu'on n'attend pas la fin, exprès
+      "no-void": ["error", { allowAsStatement: true }],
+      // TypeScript fait déjà ces vérifications, en mieux
+      "no-undef": "off",
+      "no-use-before-define": "off",
+      "no-shadow": "off",
+      "@typescript-eslint/no-shadow": ["error", { allow: [..."abcdefghijklmnopqrstuvwxyz"] }],
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+      "@typescript-eslint/strict-boolean-expressions": [
+        "error",
+        { allowNullableBoolean: true, allowNullableString: true },
+      ],
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-import-type-side-effects": "error",
+      "@typescript-eslint/promise-function-async": "error",
+      // un texte vide compte comme absent : « || » est alors le bon choix
+      "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: { string: true } }],
+      // « .catch(() => {}) » : l'échec est sans conséquence, et c'est voulu
+      "@typescript-eslint/no-empty-function": ["error", { allow: ["arrowFunctions"] }],
+      // des nombres et des textes dans un message : voulu
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+    },
   },
 ];

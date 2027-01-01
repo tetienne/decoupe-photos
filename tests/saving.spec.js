@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { expect, six, test, tools } from "./page.js";
 
+const python = process.platform === "win32" ? "python" : "python3";
+
 const addScan = (page, name, photos = six.slice(0, 2), seed = 7) =>
   page.evaluate(async ([n, p, s]) => add([await T.file(T.scan(p, { seed: s }), n, s)]), [name, photos, seed]);
 const files = (page) => page.evaluate(() => T.list(OUT));
@@ -147,7 +149,7 @@ test("sans accès aux dossiers (Firefox, Safari), les photos arrivent dans un ZI
   await addScan(tool, "a.png");
   const [download] = await Promise.all([tool.waitForEvent("download"), tool.click("#save")]);
   expect(download.suggestedFilename()).toBe("photos.zip");
-  const list = execFileSync("python3", ["-m", "zipfile", "-l", await download.path()], { encoding: "utf8" });
-  execFileSync("python3", ["-m", "zipfile", "-t", await download.path()]);
+  const list = execFileSync(python, ["-m", "zipfile", "-l", await download.path()], { encoding: "utf8" });
+  execFileSync(python, ["-m", "zipfile", "-t", await download.path()]);
   expect(list).toMatch(/photo-001\.png[^]*photo-002\.png/);
 });

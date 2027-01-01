@@ -1,0 +1,7 @@
+# page assemblée, et texte dont les espaces se voient à l'écran
+index.html
+src/page.html
+package-lock.json
+*.md
+test-results/
+playwright-report/

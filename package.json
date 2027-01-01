@@ -7,17 +7,31 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "types": "tsc -b",
     "lint": "eslint . --max-warnings 0",
-    "format": "node scripts/format.mjs",
-    "format:check": "node scripts/format.mjs --check",
+    "lint:css": "stylelint \"src/**/*.css\" --max-warnings 0",
+    "lint:html": "html-validate index.html",
+    "lint:unused": "knip",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "playwright test",
-    "check": "npm run format:check && npm run lint && npm test"
+    "check": "npm run format:check && npm run types && npm run lint && npm run lint:css && npm run lint:html && npm run lint:unused && npm run build:check && npm test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.1",
-    "prettier": "3.10.3"
+    "html-validate": "11.30.0",
+    "knip": "6.59.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.3.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
   }
 }

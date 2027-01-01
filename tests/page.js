@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // Ouvre la page dans un navigateur, avec de vrais dossiers privés et des scans fabriqués sur place.
@@ -110,13 +110,37 @@ const six = [
   { x: 730, y: 1150, w: 300, h: 220, deg: 1.5 },
 ];
 
+// La page publiée, avec une porte d'entrée : les tests voient ces noms, cachés dans son script
+const NAMES = [
+  "$",
+  "add",
+  "exif",
+  "intact",
+  "perfect",
+  "readCaption",
+  "readMeta",
+  "save",
+  "scans",
+  "stamp",
+  "todo",
+  "turn",
+];
+async function inside() {
+  const page = await readFile("index.html", "utf8"),
+    end = page.lastIndexOf("})();\n</script>"),
+    door = `Object.assign(window, { ${NAMES.join(", ")} });
+      Object.defineProperty(window, "dir", { get: () => dir, set: (d) => { dir = d; } });`;
+  expect(end).toBeGreaterThan(0);
+  return page.slice(0, end) + door + page.slice(end);
+}
+
 const test = base.extend({
   // ce que répond l'utilisateur aux questions de la page, et les questions posées
   answers: async ({}, use) => use({ accept: true, asked: [] }),
   // un vrai profil, comme chez l'utilisateur : la fenêtre privée par défaut garde mal les dossiers choisis
-  context: async ({ playwright, viewport, locale }, use) => {
+  context: async ({ playwright, channel, viewport, locale }, use) => {
     const profile = await mkdtemp(join(tmpdir(), "decoupe-")),
-      context = await playwright.chromium.launchPersistentContext(profile, { viewport, locale });
+      context = await playwright.chromium.launchPersistentContext(profile, { channel, viewport, locale });
     await use(context);
     await context.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 3 });
@@ -129,10 +153,10 @@ const test = base.extend({
       answers.asked.push(d.message());
       return answers.accept ? d.accept() : d.dismiss();
     });
-    await page.route("**/*", (route) => {
+    await page.route("**/*", async (route) => {
       const url = route.request().url();
       if (url === URL) {
-        return route.fulfill({ path: "index.html", contentType: "text/html" });
+        return route.fulfill({ body: await inside(), contentType: "text/html" });
       }
       problems.push(`requête vers ${url}`);
       return route.abort();
