@@ -40,16 +40,18 @@ Pour l'utiliser sans Internet, télécharger `index.html` et l'ouvrir dans Chrom
 
 ## Fiabilité
 
-Mesurée sur 220 scans simulés, soit 1 054 photos, dont beaucoup volontairement difficiles :
+Mesurée sur 220 scans fabriqués par calcul, soit 1 224 photos, dont beaucoup volontairement difficiles :
 
 | | |
 |---|---|
-| Photos bien découpées | 968 |
-| Photos déclarées parfaites | 791, dont 2 à tort |
-| Scans entièrement déclarés parfaits | 95, dont 0 à tort |
-| Photos bien découpées mais signalées par prudence | 179 |
+| Photos bien découpées | 1 149 |
+| Photos déclarées parfaites | 987, dont 2 à tort |
+| Scans entièrement déclarés parfaits | 136, dont 1 à tort |
+| Photos bien découpées mais signalées par prudence | 164 |
 
-Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujours garder les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs sans bord blanc.
+Les deux erreurs viennent d'un même scan : des photos collées les unes aux autres sur un fond noir. `npm run bench -- --full` refait la mesure.
+
+Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujours garder les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs.
 
 ## Développement
 

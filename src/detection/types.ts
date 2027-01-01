@@ -73,6 +73,16 @@ export interface Analysis {
   page: Note[];
 }
 
+/** Lecture retenue pour le fichier. */
+export interface Choice {
+  boxes: { full: Rect; inn: Rect | null; torn: boolean; why: Reason[] }[];
+  page: Note[];
+  /** photo ordinaire, rien à découper */
+  asis: boolean;
+  /** photo déjà découpée, avec un reste de bord blanc */
+  lone: boolean;
+}
+
 /** Un côté du bord blanc : profondeur, clarté du papier, régularité, netteté. */
 export interface Side {
   d: number;

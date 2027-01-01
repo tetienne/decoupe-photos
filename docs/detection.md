@@ -6,17 +6,18 @@ Exports, in `src/detection/index.ts`:
 
 | Function | File | Answers |
 |---|---|---|
+| `decide(img, opt, cut)` | `src/detection/decide.ts` | Which reading of the file to keep? The entry point, used by the page and the benchmark |
 | `analyse(img, opt)` | `src/detection/analyse.ts` | Where are the photos in the scan, and is it safe? |
 | `plain(img, A)` | `src/detection/ordinary.ts` | Is this an ordinary photo, with nothing to crop? |
 | `framed(img)` | `src/detection/ordinary.ts` | Is a print visible inside this photo? Below 10, maybe |
-| `alone(img, A)` | `src/detection/leftover.ts` | Is this an already cropped photo, with some white border left? |
+| `alone(img, A)` (internal) | `src/detection/leftover.ts` | Is this an already cropped photo, with some white border left? |
 | `single(img)` | `src/detection/leftover.ts` | The raw measurement behind `alone`, for diagnostics |
 
-`isGray`, `profile` and `toGray`, in `src/detection/pixels.ts`, read or change pixels for the page.
+`profile` and `toGray`, in `src/detection/pixels.ts`, read or change pixels for the page. `plain`, `framed` and `single` are exported only for the diagnostics.
 
 ## Order of decisions
 
-`runDetect()`, in `src/app.ts`, calls:
+`decide()` calls:
 
 1. `analyse`: always. It handles the general case, a scan of the whole glass.
 2. `plain`: if true, one frame covers the whole image, and the file will be copied as is.
@@ -55,7 +56,24 @@ A threshold that helps one scan often hurts others. Before changing one:
 
 1. Start from the diagnostics of the scan at fault (see [architecture.md](architecture.md#diagnostics)): `essais` shows what each method answers, `profils` what happens around each edge.
 2. Reproduce the case with a generated scan, and turn it into a test in `tests/detection.spec.js`.
-3. Compare the frames before and after on many varied scans: light and dark background, yellowed and white paper, tilted, touching and torn photos, pale skies. The repository has no benchmark: build one outside the repository, with the tools in `tests/page.js`.
+3. Run `npm run bench` and compare (see below).
 4. Watch first the photos **wrongly declared perfect**, and only then the number of needless warnings.
+
+## Benchmark
+
+`bench/scans.js` draws scans by calculation, each with its known answer: paper color, lighting, gaps, tears, pale skies and so on. Same seed, same scan. `bench/run.js` runs `decide()` on them and compares with `bench/results.json`.
+
+| Command | Effect |
+|---|---|
+| `npm run bench` | Half of the scans, about a minute. This is what CI runs |
+| `npm run bench -- --full` | All scans |
+| `npm run bench -- ciel` | Only the cases whose name contains "ciel", with the distance and doubts of every photo |
+| `npm run bench -- --save` | All scans, then records the new results |
+
+- **Well cropped**: every corner is less than 7 px away from the expected corner, in an image 1,400 px long.
+- **It fails** when more photos or scans are wrongly declared perfect, or when fewer photos are well cropped. Do not save worse results to make it pass: explain the trade-off first.
+- After a deliberate change, save, commit `bench/results.json` with the code, and update the figures in `README.md`.
+- To add a case, add a line to `CASES` in `bench/scans.js`, then save.
+- The scans are simulations. Good figures do not prove that real scans work: ask for a diagnostics export when in doubt.
 
 Known hard cases: paper as white as the background, touching photos, very bright sky without a white border, print photographed on a table.

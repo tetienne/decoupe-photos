@@ -22,9 +22,10 @@ Node.js 22.13 or later.
 npm ci
 npx playwright install chromium   # skip if a matching Chromium is already there
 npm run build                     # after any change in src/ or scripts/
-npm run check                     # everything CI checks, except npm audit and workflow security
+npm run check                     # everything CI checks, except the benchmark, npm audit and workflow security
 npx playwright test saving        # one test file
 npx playwright test -g "légende"  # one test by name
+npm run bench                     # after any change in src/detection/: reliability on generated scans
 npm run format                    # formatting
 ```
 

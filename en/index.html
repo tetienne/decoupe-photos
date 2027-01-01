@@ -2826,6 +2826,35 @@ kbd {
     return n < 20 ? null : [Math.round(e / n), Math.round(Math.sqrt(Math.max(0, z / n - (e / n) ** 2))), Math.round(r / n)];
   }
 
+  // src/detection/decide.ts
+  function decide(img, opt, cut2) {
+    const A = analyse(img, opt);
+    if (plain(img, A)) {
+      const full = { cx: img.width / 2, cy: img.height / 2, w: img.width, h: img.height, a: 0 };
+      return {
+        boxes: [{ full, inn: null, torn: false, why: framed(img) < 10 ? ["photo entière ou tirage"] : [] }],
+        page: [],
+        asis: true,
+        lone: false
+      };
+    }
+    const gray = opt.bg === "light" && isGray(img.data), one = cut2 ? alone(img, A) : null;
+    let { boxes, page: page2 } = A;
+    if (one) {
+      const { sides, ...full } = one;
+      page2 = [];
+      boxes = [
+        {
+          full,
+          inn: { ...full },
+          torn: false,
+          why: Math.min(...sides) < 0.3 ? ["photo déjà découpée", "un bord est peu visible"] : ["photo déjà découpée"]
+        }
+      ];
+    }
+    return { boxes, page: gray ? [...page2, "scan en niveaux de gris"] : page2, asis: false, lone: one !== null };
+  }
+
   // src/folders.ts
   var errorName = (e) => e instanceof Error ? e.name : "";
   var idb = async (mode, fn) => new Promise((ok, ko) => {
@@ -4275,25 +4304,12 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${now || "rien"
     const q = s3.W / c.width;
     const I = x.getImageData(0, 0, c.width, c.height), up = (b) => ({ cx: b.cx * q, cy: b.cy * q, w: b.w * q, h: b.h * q, a: b.a });
     const was = s3.boxes, used = /* @__PURE__ */ new Set(), mine = was.filter((b) => !b.full);
-    const A = analyse(I, { bg: $("bg").value, sens: Number($("sens").value) }), asis = plain(I, A), lone = !asis && $("edge").value === "cut" ? alone(I, A) : null;
-    let found = A.boxes, { page: page2 } = A;
-    if (lone) {
-      const { cx, cy, w, h, a, sides } = lone, b = { cx, cy, w, h, a };
-      page2 = [];
-      found = [
-        {
-          full: b,
-          inn: { ...b },
-          torn: false,
-          why: Math.min(...sides) < 0.3 ? ["photo déjà découpée", "un bord est peu visible"] : ["photo déjà découpée"]
-        }
-      ];
-    }
-    if (asis) {
-      const b = { cx: c.width / 2, cy: c.height / 2, w: c.width, h: c.height, a: 0 };
-      page2 = [];
-      found = [{ full: b, inn: null, torn: false, why: framed(I) < 10 ? ["photo entière ou tirage"] : [] }];
-    }
+    const {
+      boxes: found,
+      page: page2,
+      asis,
+      lone
+    } = decide(I, { bg: $("bg").value, sens: Number($("sens").value) }, $("edge").value === "cut");
     s3.page = page2;
     s3.boxes = found.map((f) => {
       const full = up(f.full), inn = f.inn && up(f.inn);
@@ -4308,12 +4324,7 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${now || "rien"
         tags: f.torn ? ["torn"] : []
       };
     });
-    s3.lone = lone !== null || asis || s3.boxes.length === 1 && s3.boxes.every((b) => b.w * b.h > 0.8 * s3.W * s3.H);
-    if (!asis && $("bg").value === "light") {
-      if (isGray(I.data)) {
-        s3.page.push("scan en niveaux de gris");
-      }
-    }
+    s3.lone = lone || asis || s3.boxes.length === 1 && s3.boxes.every((b) => b.w * b.h > 0.8 * s3.W * s3.H);
     if (!asis && s3.ppi && s3.ppi < 250) {
       s3.page.push("résolution faible");
     }

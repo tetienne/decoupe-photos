@@ -1,17 +1,5 @@
 import { $, mk, pen } from "./dom.ts";
-import {
-  alone,
-  analyse,
-  framed,
-  isGray,
-  type Note,
-  plain,
-  profile,
-  type Reason,
-  type Rect,
-  single,
-  toGray,
-} from "./detection/index.ts";
+import { analyse, decide, framed, type Note, plain, profile, type Rect, single, toGray } from "./detection/index.ts";
 import { errorName, firstFree, idb, isImg, mtime, remember, watchDir, write } from "./folders.ts";
 import { languages, T } from "./i18n/index.ts";
 import { density, inherit, readCaption, readMeta, stamp, xmp } from "./metadata.ts";
@@ -102,29 +90,12 @@ function runDetect(s: Scan) {
   const was = s.boxes,
     used = new Set<number>(),
     mine = was.filter((b) => !b.full);
-  const A = analyse(I, { bg: $("bg").value, sens: Number($("sens").value) }),
-    asis = plain(I, A),
-    lone = !asis && $("edge").value === "cut" ? alone(I, A) : null;
-  let found: { full: Rect; inn: Rect | null; torn: boolean; why: Reason[] }[] = A.boxes,
-    { page } = A;
-  if (lone) {
-    const { cx, cy, w, h, a, sides } = lone,
-      b = { cx, cy, w, h, a };
-    page = [];
-    found = [
-      {
-        full: b,
-        inn: { ...b },
-        torn: false,
-        why: Math.min(...sides) < 0.3 ? ["photo déjà découpée", "un bord est peu visible"] : ["photo déjà découpée"],
-      },
-    ];
-  }
-  if (asis) {
-    const b = { cx: c.width / 2, cy: c.height / 2, w: c.width, h: c.height, a: 0 };
-    page = [];
-    found = [{ full: b, inn: null, torn: false, why: framed(I) < 10 ? ["photo entière ou tirage"] : [] }];
-  }
+  const {
+    boxes: found,
+    page,
+    asis,
+    lone,
+  } = decide(I, { bg: $("bg").value, sens: Number($("sens").value) }, $("edge").value === "cut");
   s.page = page;
   s.boxes = found.map((f): Box => {
     const full = up(f.full),
@@ -141,12 +112,7 @@ function runDetect(s: Scan) {
     };
   });
   // un fichier rempli par une seule photo n'est pas un scan de la vitre : il gardera son nom
-  s.lone = lone !== null || asis || (s.boxes.length === 1 && s.boxes.every((b) => b.w * b.h > 0.8 * s.W * s.H));
-  if (!asis && $("bg").value === "light") {
-    if (isGray(I.data)) {
-      s.page.push("scan en niveaux de gris");
-    }
-  }
+  s.lone = lone || asis || (s.boxes.length === 1 && s.boxes.every((b) => b.w * b.h > 0.8 * s.W * s.H));
   if (!asis && s.ppi && s.ppi < 250) {
     s.page.push("résolution faible");
   }

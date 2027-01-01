@@ -21,6 +21,7 @@ scripts/head.mjs ┘
 | `src/dom.ts` | Typed `$("id")`, canvas creation | Lists every `id` in use |
 | `src/store.ts` | `localStorage`, without crashing when the browser refuses | |
 | `src/i18n/` | Texts, user guide, language choice | |
+| `bench/` | Measures the reliability of detection on generated scans. See [detection.md](detection.md#benchmark) | Not part of the page |
 | `src/browser.d.ts` | Types TypeScript does not know yet | |
 
 No framework. `src/app.ts` keeps the state in variables and redraws with `render()`.
@@ -129,5 +130,5 @@ Settings, then "Copier le diagnostic" (copy diagnostics): `diagnose()` copies as
 ## Publishing
 
 - **Site**: GitHub Pages serves the root of `main`. A push to `main` is live in about a minute.
-- **CI**: `.github/workflows/ci.yml` (code, tests on four browsers, workflow security) and `.github/workflows/codeql.yml`.
+- **CI**: `.github/workflows/ci.yml` (code, tests on four browsers, detection benchmark, workflow security) and `.github/workflows/codeql.yml`.
 - **Search engines**: tags and sitemap in `scripts/head.mjs`, summary for assistants in `llms.txt`. The `.txt` file with a hexadecimal name is the public IndexNow key: do not delete it.
