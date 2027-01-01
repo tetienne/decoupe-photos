@@ -11,7 +11,7 @@
 - Il reprend aussi les photos déjà mal découpées, à vérifier une par une.
 - Il ne pilote pas le scanner, ne restaure pas les photos et ne retrouve pas un morceau déjà coupé.
 - Cas difficiles : papier aussi blanc que le fond du scanner, photos qui se touchent, ciel très clair sans bord blanc.
-- Dans les fichiers : résolution, année et mots-clés (« déchirée », « abîmée », « à réparer »), prévus pour être lus par LightCraft. Les photos ordinaires sont copiées sans changement.
+- Dans les fichiers : résolution, année, légende et mots-clés (« déchirée », « abîmée », « à réparer »), prévus pour être lus par LightCraft. Les photos ordinaires sont copiées sans changement.
 - Toujours garder les scans d'origine.
 
 ## Liens

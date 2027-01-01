@@ -20,6 +20,7 @@ Tout se passe dans le navigateur. La page n'envoie aucune photo et aucune donné
 - Enregistre les photos dans un dossier, au même format que le scan (PNG ou JPEG), sans écraser les fichiers existants.
 - Peut enregistrer automatiquement les scans parfaits, pour ne laisser que les scans à regarder.
 - Inscrit dans chaque fichier la résolution, l'année et des mots-clés (« déchirée », « abîmée », « à réparer »), lisibles par LightCraft.
+- Permet d'écrire une légende sous chaque photo (qui, où, ce qui est écrit au dos), inscrite dans le fichier.
 - Garde la date, la légende, les mots-clés et les visages repérés d'une photo JPEG ou PNG déjà découpée qu'on redécoupe.
 
 ## Démarrer
