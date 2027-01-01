@@ -1,8 +1,22 @@
 import { $, mk, pen } from "./dom.ts";
-import { alone, analyse, framed, isGray, plain, profile, type Rect, single, toGray } from "./detection/index.ts";
+import {
+  alone,
+  analyse,
+  framed,
+  isGray,
+  type Note,
+  plain,
+  profile,
+  type Reason,
+  type Rect,
+  single,
+  toGray,
+} from "./detection/index.ts";
 import { errorName, firstFree, idb, isImg, mtime, remember, watchDir, write } from "./folders.ts";
+import { languages, T } from "./i18n/index.ts";
 import { density, inherit, readCaption, readMeta, stamp, xmp } from "./metadata.ts";
-import type { Area, Box, Lot, Point, Scan } from "./types.ts";
+import type { Area, Box, Lot, Point, Scan, Tag } from "./types.ts";
+import { recall, store } from "./store.ts";
 import { crc, zip, type ZipEntry } from "./zip.ts";
 
 /* ---------- État ---------- */
@@ -13,29 +27,7 @@ let cur: Scan | null = null,
   dir: FileSystemDirectoryHandle | null = null,
   ids = 0,
   zipNext = 1;
-const store = {
-  get: (k: string) => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k: string, v: string) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {}
-  },
-};
 zipNext = Number(store.get("decoupe-zip")) || 1;
-// relit une valeur retenue par le navigateur ; null si elle manque ou si elle est abîmée
-const recall = (k: string): unknown => {
-  try {
-    return JSON.parse(store.get(k) ?? "null");
-  } catch {
-    return null;
-  }
-};
 const past = recall("decoupe-vus"),
   seen = new Set<unknown>(Array.isArray(past) ? past : []),
   mark = (f: File) => {
@@ -113,7 +105,7 @@ function runDetect(s: Scan) {
   const A = analyse(I, { bg: $("bg").value, sens: Number($("sens").value) }),
     asis = plain(I, A),
     lone = !asis && $("edge").value === "cut" ? alone(I, A) : null;
-  let found: { full: Rect; inn: Rect | null; torn: boolean; why: string[] }[] = A.boxes,
+  let found: { full: Rect; inn: Rect | null; torn: boolean; why: Reason[] }[] = A.boxes,
     { page } = A;
   if (lone) {
     const { cx, cy, w, h, a, sides } = lone,
@@ -124,7 +116,7 @@ function runDetect(s: Scan) {
         full: b,
         inn: { ...b },
         torn: false,
-        why: ["photo déjà découpée"].concat(Math.min(...sides) < 0.3 ? ["un bord est peu visible"] : []),
+        why: Math.min(...sides) < 0.3 ? ["photo déjà découpée", "un bord est peu visible"] : ["photo déjà découpée"],
       },
     ];
   }
@@ -145,18 +137,18 @@ function runDetect(s: Scan) {
       inn,
       why: f.why,
       asis,
-      tags: f.torn ? [TORN] : [],
+      tags: f.torn ? ["torn"] : [],
     };
   });
   // un fichier rempli par une seule photo n'est pas un scan de la vitre : il gardera son nom
   s.lone = lone !== null || asis || (s.boxes.length === 1 && s.boxes.every((b) => b.w * b.h > 0.8 * s.W * s.H));
   if (!asis && $("bg").value === "light") {
     if (isGray(I.data)) {
-      s.page.push("scan en niveaux de gris : à refaire en couleur");
+      s.page.push("scan en niveaux de gris");
     }
   }
   if (!asis && s.ppi && s.ppi < 250) {
-    s.page.push(`scan à ${s.ppi} ppp seulement`);
+    s.page.push("résolution faible");
   }
   for (const b of s.boxes) {
     const o = was.find((o) => !used.has(o.id) && Math.hypot(o.cx - b.cx, o.cy - b.cy) < 0.25 * Math.min(b.w, b.h));
@@ -188,9 +180,9 @@ function capField(b: Box, i: number) {
   let fresh = true;
   e.rows = 1;
   e.maxLength = 1000;
-  e.placeholder = "Légende : qui, où, quand…";
+  e.placeholder = T.captionExample;
   e.value = capOf(s, b);
-  e.setAttribute("aria-label", `Légende, photo ${i + 1}`);
+  e.setAttribute("aria-label", T.caption(i + 1));
   e.onfocus = () => {
     fresh = true;
   };
@@ -212,66 +204,34 @@ function capField(b: Box, i: number) {
   };
   return e;
 }
-const TORN = "déchirée",
-  WORN = "abîmée",
-  TAGS = [TORN, WORN],
-  tag = (i: number, t: string) => {
+const TAGS: Tag[] = ["torn", "worn"],
+  tag = (i: number, t: Tag) => {
     snap(true);
     const b = frame(i),
       g = b.tags;
     b.tags = g.includes(t) ? g.filter((x) => x !== t) : [...g, t];
     render();
   };
-function doubts(s: Scan) {
-  if (s.ok) {
-    return [];
-  }
-  const g: Record<string, number[]> = {};
-  for (const [i, b] of s.boxes.entries()) {
-    for (const w of whys(b)) {
-      (g[w] ??= []).push(i + 1);
-    }
-  }
-  return [
-    ...s.page,
-    ...(s.boxes.length || s.page.length ? [] : ["aucune photo trouvée"]),
-    ...Object.entries(g).map(([w, n]) => `photo${n.length > 1 ? "s" : ""} ${n.join(", ")} : ${w}`),
-  ];
-}
+const doubtful = (s: Scan) =>
+  !s.ok && (!s.boxes.length || s.page.length > 0 || s.boxes.some((b) => whys(b).length > 0));
 // photo gardée entière, sans retouche : rien à découper
 const SIDES = ["cx", "cy", "w", "h", "a"] as const,
   intact = ({ full, ...b }: Box) => full !== null && b.asis && !b.rot && SIDES.every((k) => b[k] === full[k]);
-const HINT: Record<string, string | undefined> = {
-  "photo entière ou tirage": "Photo à garder entière, ou vieux tirage sur une table ? Valider, ou tracer un cadre.",
-  "photo déjà découpée": "Photo déjà découpée : vérifier les quatre bords.",
-  "un bord est peu visible": "Un bord se confond avec le papier : le cadre est peut-être un peu large.",
-  "contour incertain": "Le cadre suit-il bien les bords ? Sinon, tirer les ronds blancs.",
-  "bord blanc incertain": "Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?",
-  "trop près d'une autre photo": "Une autre photo est tout près : vérifier que le cadre n'en prend pas un bout.",
-  "bord blanc très inégal": "Le bord blanc est inégal : vérifier que l'image est entière.",
-  "bord blanc trouvé sur 3 côtés seulement": "Un des quatre côtés est incertain : vérifier les quatre.",
-  "coin manquant ou déchiré": "Un coin semble manquer : photo abîmée, ou cadre trop grand ?",
-  "forme inhabituelle": "Photo très allongée : y en a-t-il deux dans le cadre ?",
-  "touche le bord du scan": "La photo touche le bord du scan : elle est peut-être coupée.",
-  "le papier dépasse du scan": "Le papier dépasse du scan : son bord est coupé.",
-  "aucun fond visible autour": "Pas de fond visible autour : vérifier les quatre bords.",
-  "une autre photo semble posée dessus": "Une autre photo semble posée dessus.",
-};
-const perfect = (s: Scan) => s.boxes.length > 0 && (s.ok || (!s.touched && !doubts(s).length)),
+const perfect = (s: Scan) => s.boxes.length > 0 && (s.ok || (!s.touched && !doubtful(s))),
   sure = (s: Scan) => perfect(s) && !s.gone && (s.ok || (!s.hold && s.boxes.every((b) => b.full)));
 // ce qui attend un geste de l'utilisateur
 const need = (s: Scan) => s.gone || !perfect(s) || ($("auto").checked && !sure(s)),
   cls = (b: Box) => (here().ok ? "sure" : whys(b).length ? "doubt" : b.full ? "sure" : "mod");
 const status = (s: Scan): [string, string] =>
   s.gone
-    ? ["flag", "Fichier perdu"]
+    ? ["flag", T.lost]
     : s.ok
-      ? ["good", "Vérifié"]
-      : !s.boxes.length || doubts(s).length
-        ? ["flag", "À vérifier"]
+      ? ["good", T.checked]
+      : !s.boxes.length || doubtful(s)
+        ? ["flag", T.toCheck]
         : s.touched
-          ? ["modif", "Modifié"]
-          : ["good", s.boxes.every(intact) ? "Entière" : "Parfait"];
+          ? ["modif", T.edited]
+          : ["good", s.boxes.every(intact) ? T.whole : T.perfect];
 let tally = 0,
   kept = 0,
   ac: AudioContext | null = null,
@@ -297,56 +257,47 @@ function beep(good: boolean) {
     });
   } catch {}
 }
-const TITLE = document.title;
 function verdict() {
   const s = cur,
     v = $("verdict");
   v.hidden = !s;
-  document.title = s ? `${perfect(s) ? "✓ " : "⚠ "}Découpe photos` : TITLE;
+  document.title = s ? `${perfect(s) ? "✓ " : "⚠ "}Découpe photos` : T.page.title;
   if (!s) {
     return;
   }
-  const d = doubts(s),
-    n = s.boxes.length,
+  const n = s.boxes.length,
     p = perfect(s);
   v.className = p ? "" : "warn";
-  const m = !p && !d.length,
+  const m = !p && !doubtful(s),
     t = $("vt"),
     e = document.createElement("small"),
     bad = s.boxes.map((b, i) => (whys(b).length ? i + 1 : 0)).filter(Boolean),
     others = scans.some((q) => q !== s && need(q));
   if (s.gone) {
     v.className = "warn";
-    t.textContent = "⚠ Fichier du scan modifié ou supprimé : retirer ce scan de la liste, puis l'ajouter de nouveau.";
+    t.textContent = T.lostLong;
   } else {
     if (m) {
       v.className = "mod";
     }
-    t.textContent =
-      p && s.boxes.every(intact)
-        ? "✓ Rien à découper : photo gardée telle quelle"
-        : p
-          ? `✓ ${s.ok ? "Vérifié" : "Découpage parfait"} : ${n} photo${n > 1 ? "s" : ""}`
-          : m
-            ? "✎ Modifié"
-            : `⚠ À vérifier${bad.length ? ` : photo${bad.length > 1 ? "s" : ""} ${bad.join(", ")}` : ""}`;
-    e.textContent = p
-      ? need(s)
-        ? "À valider pour l'enregistrer."
-        : ""
-      : m
-        ? "Si le cadre convient, valider."
-        : ((s.page
-            .concat(n || s.page.length ? [] : ["Aucune photo trouvée : tracer un cadre à la souris."])
-            .join(" · ") ||
-            HINT[s.boxes.flatMap(whys)[0] ?? ""]) ??
-          "");
+    if (p) {
+      t.textContent = s.boxes.every(intact) ? T.nothingToCut : s.ok ? T.checkedLong(n) : T.perfectLong(n);
+      e.textContent = need(s) ? T.approveToSave : "";
+    } else if (m) {
+      t.textContent = T.editedLong;
+      e.textContent = T.approveIfRight;
+    } else {
+      const [why] = s.boxes.flatMap(whys),
+        notes: Note[] = n || s.page.length ? s.page : ["aucune photo trouvée"];
+      t.textContent = T.toCheckLong(bad);
+      e.textContent = notes.length ? notes.map((w) => T.notes[w]).join(" · ") : why ? T.reasons[why] : "";
+    }
     t.append(e);
   }
   t.title = t.textContent;
   $("okb").hidden = s.gone || (!need(s) && !others);
   $("okb").textContent =
-    `${need(s) ? (s.boxes.length > 0 ? (others ? "C'est bon, scan suivant" : "C'est bon") : "Aucune photo ici, continuer") : "Prochain scan à vérifier"} ↵`;
+    `${need(s) ? (s.boxes.length > 0 ? (others ? T.okNext : T.okLast) : T.okNone) : T.nextToCheck} ↵`;
   $("back").hidden = !backs.length;
 }
 function validate() {
@@ -356,7 +307,7 @@ function validate() {
     return;
   }
   if (!s.boxes.length) {
-    if (!confirm("Aucune photo sur ce scan. Le retirer de la liste ?")) {
+    if (!confirm(T.askEmpty)) {
       return;
     }
     scans.splice(i, 1);
@@ -402,7 +353,6 @@ function goBack() {
 // Nom, année et mots-clés sont notés à l'arrivée du scan : les changer ensuite vaut pour la série suivante
 const LOT: Lot = { name: "photo", year: "", kw: "" },
   KEYS = ["name", "year", "kw"] as const,
-  WORD = { name: "le nom", year: "l'année", kw: "les mots-clés" },
   typed = { ...LOT };
 let resumed = false;
 const lotNow = (): Lot => {
@@ -436,12 +386,7 @@ function relot(k: keyof Lot) {
   const old = w.filter((s) => s.lot[k] !== v),
     was = [...new Set(old.map((s) => s.lot[k]))].join(", "),
     n = old.length;
-  if (
-    n &&
-    confirm(
-      `${n} scan${n > 1 ? "s" : ""} en attente : ${WORD[k]} est « ${was} ».\n\nOK : ${n > 1 ? "ils passent" : "il passe"} à « ${v || "rien"} ».\nAnnuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} » servira aux prochains scans.`,
-    )
-  ) {
+  if (n && confirm(T.askSeries(n, k, was, v))) {
     for (const s of old) {
       s.lot[k] = v;
     }
@@ -530,10 +475,7 @@ async function sweep() {
 }
 const reuse = () => {
   const d = scans.filter(done);
-  if (
-    d.length &&
-    confirm(`Appliquer aussi ce réglage aux ${d.length} scans déjà enregistrés ? Leurs fichiers seront remplacés.`)
-  ) {
+  if (d.length && confirm(T.askReuse(d.length))) {
     for (const s of d) {
       s.saved = null;
     }
@@ -557,14 +499,11 @@ async function add(files: File[], live = false) {
   let nb = 0;
   files = files.filter((f) => !scans.some((s) => key(s.file) === key(f)));
   const again = files.filter((f) => seen.has(key(f)));
-  if (
-    again.length &&
-    !confirm(`${again.length} scan(s) déjà enregistré(s). Les ajouter encore créera des doublons. Continuer ?`)
-  ) {
+  if (again.length && !confirm(T.askTwice(again.length))) {
     files = files.filter((f) => !again.includes(f));
   }
   for (const f of files) {
-    say(`Analyse ${++nb} sur ${files.length} : ${f.name}…`);
+    say(T.analysing(++nb, files.length, f.name));
     await new Promise((r) => {
       setTimeout(r);
     });
@@ -629,7 +568,7 @@ async function add(files: File[], live = false) {
     render();
   }
   if (bad.length) {
-    say(`Impossible de lire : ${bad.join(", ")}. Enregistrer ce scan en PNG ou en JPEG, puis réessayer.`, true);
+    say(T.cannotRead(bad), true);
   } else {
     count();
   }
@@ -647,45 +586,36 @@ function bar() {
     n = l.reduce((k, s) => k + s.boxes.length, 0),
     t = l.length;
   $("save").disabled = busy || !t;
-  $("save").textContent = n
-    ? `Enregistrer ${n} photo${n > 1 ? "s" : ""}`
-    : t
-      ? "Mettre à jour le dossier"
-      : "Enregistrer";
-  $("save").title =
-    !t && todo().length
-      ? "Vérifier d'abord les scans orange."
-      : "Enregistrer les scans parfaits et les scans vérifiés.";
+  $("save").textContent = n ? T.saveN(n) : t ? T.saveUpdate : T.page.save;
+  $("save").title = !t && todo().length ? T.saveTipCheck : T.saveTip;
   $("saveall").disabled = busy || !todo().length;
   $("clear").hidden = !scans.some(done);
   $("clear").disabled = $("dir").disabled = busy;
 }
 function count() {
-  const n = total(),
-    k = scans.length,
-    t = tally ? ` ${tally} photo${tally > 1 ? "s" : ""} enregistrée${tally > 1 ? "s" : ""} automatiquement.` : "",
+  const k = scans.length,
     w = scans.filter(need).length,
     l = lotText(lotNow()),
-    q = l ? ` ${resumed ? "Repris de la dernière fois" : "Série en cours"} : ${l}.` : "",
-    u = unread.length
-      ? ` Illisible dans le dossier surveillé : ${unread.join(", ")}. À refaire en PNG ou en JPEG.`
-      : "";
-  if (!k) {
-    say(
-      (stopWatch ? `En attente de scans dans « ${inDir?.name} ».` : "Les photos restent sur cet ordinateur.") +
-        t +
-        q +
-        (resumed ? " À changer pour une autre série." : "") +
-        (wantAuto ? " L'enregistrement automatique reprendra avec la surveillance du dossier." : "") +
-        u,
-      Boolean(u),
-    );
-    return;
+    bad = unread.length > 0,
+    parts = k
+      ? [T.position(cur ? scans.indexOf(cur) + 1 : 0, k, total()), w ? T.leftToCheck(w) : T.allGood]
+      : [stopWatch && inDir ? T.waitingIn(inDir.name) : T.stayHere];
+  if (tally) {
+    parts.push(T.savedAlone(tally));
   }
-  say(
-    `Scan ${cur ? scans.indexOf(cur) + 1 : 0} sur ${k}, ${n} photo${n > 1 ? "s" : ""}. ${w ? `${w} scan${w > 1 ? "s" : ""} à vérifier.` : "Tout est bon, prêt à enregistrer."}${t}${q}${u}`,
-    Boolean(u),
-  );
+  if (l) {
+    parts.push(resumed ? T.seriesAgain(l) : T.series(l));
+  }
+  if (!k && resumed) {
+    parts.push(T.changeSeries);
+  }
+  if (!k && wantAuto) {
+    parts.push(T.autoLater);
+  }
+  if (bad) {
+    parts.push(T.unreadable(unread));
+  }
+  say(parts.join(" "), bad);
 }
 const go = (i: number) => {
   const s = scans[i];
@@ -824,14 +754,12 @@ function render() {
   $("intro").hidden = end;
   $("back2").hidden = !backs.length;
   if (end) {
-    $("fin1").textContent =
-      `✓ ${stopWatch ? "" : "Terminé : "}${kept} photo${kept > 1 ? "s" : ""} enregistrée${kept > 1 ? "s" : ""}`;
-    $("fin2").textContent =
-      (dir ? `Dans le dossier « ${dir.name} ».` : "") + (stopWatch ? " En attente du prochain scan." : "");
+    $("fin1").textContent = T.finished(kept, stopWatch !== null);
+    $("fin2").textContent = [...(dir ? [T.inFolder(dir.name)] : []), ...(stopWatch ? [T.waitingNext] : [])].join(" ");
   }
   const nw = scans.filter(need).length;
   $("qh").hidden = !scans.length;
-  $("qn").textContent = `${nw} à vérifier · ${scans.length - nw} bon${scans.length - nw > 1 ? "s" : ""}`;
+  $("qn").textContent = T.tally(nw, scans.length - nw);
   bar();
   $("undo").disabled = !(now && now.hist.length > 0) && !(lastVal && backs.length);
   $("redo").disabled = $("redoall").disabled = !now;
@@ -845,13 +773,12 @@ function render() {
           const nm = document.createElement("span"),
             f = document.createElement("span"),
             q = document.createElement("span"),
-            k = s.boxes.length,
             series = lotText(s.lot);
           nm.className = q.className = "nm";
           nm.textContent = `${done(s) ? "✓ " : ""}${s.file.name}`;
           [f.className, f.textContent] = status(s);
           // la série n'est rappelée que si elle diffère de celle affichée en haut
-          q.textContent = `${k} photo${k > 1 ? "s" : ""}${series === lotText(lotNow()) ? "" : ` · ${series || "sans nom ni année"}`}`;
+          q.textContent = `${T.photos(s.boxes.length)}${series === lotText(lotNow()) ? "" : ` · ${series || T.noName}`}`;
           b.append(s.thumb, nm, f, q);
           if (s === now) {
             b.setAttribute("aria-current", "true");
@@ -878,14 +805,14 @@ function render() {
     st.className = zoom ? "zoomed" : "";
     scale = Math.min(R.width / z.w, R.height / z.h);
     const L = R.width / 2 - (z.x + z.w / 2) * scale,
-      T = R.height / 2 - (z.y + z.h / 2) * scale,
+      top = R.height / 2 - (z.y + z.h / 2) * scale,
       at4 = (x: number, y: number, w: number, h: number) =>
-        `left:${L + x * scale}px;top:${T + y * scale}px;width:${w * scale}px;height:${h * scale}px`,
+        `left:${L + x * scale}px;top:${top + y * scale}px;width:${w * scale}px;height:${h * scale}px`,
       css = at4(0, 0, now.W, now.H);
     now.view.style.cssText = css;
     const v = (svg = document.createElementNS(NS, "svg"));
     v.setAttribute("viewBox", `0 0 ${now.W} ${now.H}`);
-    v.setAttribute("aria-label", `Scan ${now.file.name}`);
+    v.setAttribute("aria-label", T.scanLabel(now.file.name));
     v.style.cssText = css;
     st.append(now.view);
     if (z.sharp) {
@@ -1090,7 +1017,7 @@ function cards() {
       const d = document.createElement("div");
       d.className = `crop${i === sel ? " on" : ""}`;
       const c = cut(s.view, s.view.width / s.W, b, Math.min(220 / Math.max(b.w, b.h), 1));
-      c.title = "Double-clic : agrandir";
+      c.title = T.doubleClick;
       c.onclick = () => {
         if (twice(i)) {
           zoomTo(i);
@@ -1102,8 +1029,8 @@ function cards() {
       };
       const r = document.createElement("div"),
         n = document.createElement("span");
-      n.textContent = `Photo ${i + 1}`;
-      n.title = `${Math.round(b.w)} × ${Math.round(b.h)} pixels`;
+      n.textContent = T.photo(i + 1);
+      n.title = T.pixels(Math.round(b.w), Math.round(b.h));
       const g = document.createElement("div");
       g.className = "tags";
       const btn = (t: string, l: string, f: () => void) => {
@@ -1116,17 +1043,17 @@ function cards() {
       };
       r.append(
         n,
-        btn("⤢", `Agrandir, photo ${i + 1}`, () => {
+        btn("⤢", T.enlarge(i + 1), () => {
           if (zoom && sel === i) {
             unzoom();
           } else {
             zoomTo(i);
           }
         }),
-        btn("↻", `Pivoter d'un quart de tour, photo ${i + 1}`, () => {
+        btn("↻", T.rotate(i + 1), () => {
           turn(i);
         }),
-        btn("✕", `Supprimer le cadre, photo ${i + 1}`, () => {
+        btn("✕", T.remove(i + 1), () => {
           del(i);
         }),
       );
@@ -1135,24 +1062,25 @@ function cards() {
         f = document.createElement("span");
       if (s.ok || !y.length) {
         f.className = "good";
-        f.textContent = s.ok ? "Vérifié" : intact(b) ? "✓ Entière" : "✓ Parfait";
+        f.textContent = s.ok ? T.checked : `✓ ${intact(b) ? T.whole : T.perfect}`;
         if (cls(b) === "mod") {
           f.className = "modif";
-          f.textContent = "Modifié";
+          f.textContent = T.edited;
         }
         q.append(f);
       } else {
         f.className = "flag";
-        f.textContent = "À vérifier";
-        q.append(f, `\n${y.map((w) => HINT[w] ?? w).join("\n")}`);
+        f.textContent = T.toCheck;
+        q.append(f, `\n${y.map((w) => T.reasons[w]).join("\n")}`);
       }
       for (const t of TAGS) {
-        const title = t.charAt(0).toUpperCase() + t.slice(1),
-          e = btn(title, "Étiquette lue par LightCraft", () => {
+        const word = T.tags[t],
+          title = word.charAt(0).toUpperCase() + word.slice(1),
+          e = btn(title, T.tagTip, () => {
             tag(i, t);
           });
         e.setAttribute("aria-pressed", String(b.tags.includes(t)));
-        e.setAttribute("aria-label", `${title}, photo ${i + 1}`);
+        e.setAttribute("aria-label", T.ofPhoto(title, i + 1));
         g.append(e);
       }
       d.append(r, c, q, capField(b, i), g);
@@ -1161,15 +1089,9 @@ function cards() {
   );
   if (now) {
     const e = document.createElement("button");
-    e.textContent = "Retirer ce scan de la liste";
+    e.textContent = T.removeScan;
     e.onclick = () => {
-      if (
-        !done(now) &&
-        now.boxes.length &&
-        !confirm(
-          "Ce scan a des photos non enregistrées. Le retirer quand même ? Le fichier du scan n'est pas supprimé.",
-        )
-      ) {
+      if (!done(now) && now.boxes.length && !confirm(T.askRemove)) {
         return;
       }
       const i = scans.indexOf(now);
@@ -1329,7 +1251,6 @@ let inDir: FileSystemDirectoryHandle | null = null,
 // le même dossier ne peut pas servir à la fois d'entrée et de sortie
 const same = async (d: FileSystemDirectoryHandle, q: FileSystemDirectoryHandle | null) =>
   q !== null && (await d.isSameEntry(q));
-const SAME = "Il faut deux dossiers différents : un pour les scans, un pour les photos découpées.";
 async function pick() {
   if (!window.showDirectoryPicker) {
     return false;
@@ -1337,30 +1258,31 @@ async function pick() {
   try {
     const d = await window.showDirectoryPicker({ id: "photos", mode: "readwrite" });
     if (stopWatch && (await same(d, inDir))) {
-      say(SAME, true);
+      say(T.sameFolder, true);
       return false;
     }
     dir = d;
     oldOut = null;
-    $("dir").textContent = `Photos : ${d.name}`;
+    dirLabel();
     void remember("out", d);
     render();
     return true;
   } catch (e) {
     if (errorName(e) !== "AbortError") {
       console.error(e);
-      say("Impossible d'ouvrir ce dossier. En choisir un autre, par exemple dans Images.", true);
+      say(T.cannotOpen, true);
     }
     return false;
   }
 }
 
+const dirLabel = () => {
+  const d = dir ?? oldOut;
+  $("dir").textContent = d ? T.savedIn(d.name) : T.page.dir;
+};
 const watchLabel = () => {
-  $("watch").textContent = stopWatch
-    ? `Ne plus surveiller « ${inDir?.name} »`
-    : oldIn
-      ? `Reprendre la surveillance de « ${oldIn.name} »`
-      : "Surveiller un dossier de scans";
+  $("watch").textContent =
+    stopWatch && inDir ? T.stopWatching(inDir.name) : oldIn ? T.resumeWatching(oldIn.name) : T.page.watch;
   $("watch").classList.toggle("live", stopWatch !== null);
 };
 async function toggleWatch() {
@@ -1387,7 +1309,7 @@ async function toggleWatch() {
     d ??= await window.showDirectoryPicker({ id: "scans", mode: "read" });
     if ((await same(d, dir)) || (await same(d, oldOut))) {
       watchLabel();
-      say(SAME, true);
+      say(T.sameFolder, true);
       return;
     }
     let n = 0;
@@ -1397,11 +1319,7 @@ async function toggleWatch() {
       }
     }
     unread = [];
-    const skipExisting =
-      n > 0 &&
-      !confirm(
-        `« ${d.name} » contient ${n} image${n > 1 ? "s" : ""} pas encore enregistrée${n > 1 ? "s" : ""}. OK pour les charger, Annuler pour attendre seulement les nouveaux scans.`,
-      );
+    const skipExisting = n > 0 && !confirm(T.askLoad(d.name, n));
     inDir = d;
     stopWatch = await watchDir(d, {
       skipExisting,
@@ -1420,10 +1338,7 @@ async function toggleWatch() {
         oldIn = inDir;
         watchLabel();
         beep(false);
-        say(
-          "La surveillance s'est arrêtée : le dossier n'est plus accessible. Cliquer sur « Reprendre » pour relancer.",
-          true,
-        );
+        say(T.watchStopped, true);
       },
     });
     void remember("in", d);
@@ -1439,7 +1354,7 @@ async function toggleWatch() {
     watchLabel();
     if (errorName(e) !== "AbortError") {
       console.error(e);
-      say("Impossible de surveiller ce dossier. En choisir un autre, par exemple Documents/Scans.", true);
+      say(T.cannotWatch, true);
     }
   }
 }
@@ -1455,7 +1370,7 @@ async function restoreOut() {
     !(stopWatch && (await same(h, inDir)))
   ) {
     dir = h;
-    $("dir").textContent = `Photos : ${h.name}`;
+    dirLabel();
     return true;
   }
   return false;
@@ -1467,7 +1382,7 @@ async function save(only: Scan[]) {
   }
   if (!yearOk()) {
     $("year").focus();
-    say("L'année doit avoir 4 chiffres, par exemple 1945. La case peut aussi rester vide.", true);
+    say(T.badYear, true);
     return false;
   }
   if (canDir && !dir) {
@@ -1483,7 +1398,7 @@ async function save(only: Scan[]) {
       if (l) {
         await saveNow(only);
       } else {
-        say("Un autre onglet est en train d'enregistrer. Attendre qu'il ait fini, puis relancer.", true);
+        say(T.otherTab, true);
       }
     });
   } finally {
@@ -1549,7 +1464,7 @@ async function saveNow(list: Scan[]) {
           }
         }
         for (const b of s.boxes) {
-          say(`Enregistrement ${++k} sur ${n}…`);
+          say(T.saving(++k, n));
           const own = b.tags;
           let blob: Blob | null = null,
             again = 0;
@@ -1566,8 +1481,8 @@ async function saveNow(list: Scan[]) {
             }
             const tags = [
               ...new Set([
-                ...own,
-                ...(own.length ? ["à réparer"] : []),
+                ...own.map((t) => T.tags[t]),
+                ...(own.length ? [T.toRepair] : []),
                 ...s.lot.kw
                   .split(",")
                   .map((t) => t.trim().slice(0, 60))
@@ -1659,23 +1574,22 @@ async function saveNow(list: Scan[]) {
     busy = false;
     render();
     if (lost.length) {
-      say(
-        `${ok} photo(s) enregistrée(s). Scans introuvables ou modifiés depuis leur ajout : ${lost.join(", ")}. À ajouter de nouveau.`,
-        true,
-      );
+      say(T.someLost(ok, lost), true);
     } else {
+      const folders = [...next.keys()].map((d) => d.name),
+        left = scans.filter(need).length;
       say(
-        `${ok} photo${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} dans ${dir ? `le dossier « ${[...next.keys()].map((d) => d.name).join(" » et « ") || dir.name} »` : `${name}s.zip, dans les téléchargements. Pour écrire directement dans un dossier, ouvrir cette page avec Chrome ou Edge`}.${((w) => (w ? ` ${w} scan${w > 1 ? "s restent" : " reste"} à vérifier.` : ""))(scans.filter(need).length)}`,
+        [
+          dir ? T.savedTo(ok, folders.length ? folders : [dir.name]) : T.savedZip(ok, `${name}s.zip`),
+          ...(left ? [T.remaining(left)] : []),
+        ].join(" "),
       );
     }
   } catch (e) {
     console.error(e);
     busy = false;
     render();
-    say(
-      "L'enregistrement s'est arrêté. Vérifier que le dossier existe toujours et qu'il reste de la place, puis relancer : les scans marqués ✓ ne seront pas refaits.",
-      true,
-    );
+    say(T.saveFailed, true);
   }
   document.body.inert = false;
 }
@@ -1757,6 +1671,7 @@ function diagnose() {
     });
   const o = {
     outil: "decoupe-photos",
+    langue: document.documentElement.lang,
     page: document.lastModified,
     nav: navigator.userAgent,
     ecran: [innerWidth, innerHeight, devicePixelRatio],
@@ -1838,7 +1753,7 @@ $("diag").onclick = async () => {
   const t = JSON.stringify(diagnose());
   try {
     await navigator.clipboard.writeText(t);
-    say("Diagnostic copié, sans photo ni nom. À coller dans un message, en précisant ce qui ne va pas.");
+    say(T.diagCopied);
   } catch {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
@@ -1847,12 +1762,18 @@ $("diag").onclick = async () => {
     setTimeout(() => {
       URL.revokeObjectURL(a.href);
     }, 60000);
-    say("Diagnostic enregistré dans les téléchargements : diagnostic.txt. Il ne contient ni photo ni nom.");
+    say(T.diagSaved);
   }
 };
 
 /* ---------- Commandes ---------- */
 $("year").max = String(new Date().getFullYear());
+languages($("lang"), () => {
+  dirLabel();
+  watchLabel();
+  render();
+  count();
+});
 loadPrefs();
 $("open").onclick = () => {
   $("file").click();
@@ -1877,7 +1798,7 @@ $("redoall").onclick = async () => {
   document.body.inert = true;
   try {
     for (const s of l) {
-      say(`Détection ${++i} sur ${l.length}…`);
+      say(T.detecting(++i, l.length));
       await new Promise((r) => {
         setTimeout(r);
       });
@@ -1918,7 +1839,7 @@ if (canDir) {
       }
       if (!dir && b) {
         oldOut = b;
-        $("dir").textContent = `Photos : ${b.name}`;
+        dirLabel();
       }
     })
     .catch(() => {});
@@ -1995,7 +1916,7 @@ $("auto").onchange = async () => {
   }
   if (!canDir) {
     $("auto").checked = false;
-    say("L'enregistrement automatique demande Chrome ou Edge.", true);
+    say(T.autoNeeds, true);
     return;
   }
   if (!dir && !(await restoreOut()) && !(await pick())) {
@@ -2173,9 +2094,9 @@ addEventListener("keydown", (e) => {
   } else if (sel >= 0 && k.toLowerCase() === "r") {
     turn(sel);
   } else if (sel >= 0 && k.toLowerCase() === "d") {
-    tag(sel, TORN);
+    tag(sel, "torn");
   } else if (sel >= 0 && k.toLowerCase() === "a") {
-    tag(sel, WORN);
+    tag(sel, "worn");
   }
 });
 render();

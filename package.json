@@ -12,7 +12,7 @@
     "types": "tsc -b",
     "lint": "eslint . --max-warnings 0",
     "lint:css": "stylelint \"src/**/*.css\" --max-warnings 0",
-    "lint:html": "html-validate index.html",
+    "lint:html": "html-validate index.html fr/index.html en/index.html",
     "lint:unused": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

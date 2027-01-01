@@ -21,6 +21,7 @@ interface Elements {
   help2: HTMLButtonElement;
   intro: HTMLDivElement;
   kw: HTMLInputElement;
+  lang: HTMLSelectElement;
   list: HTMLDivElement;
   loupe: HTMLCanvasElement;
   more: HTMLButtonElement;

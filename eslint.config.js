@@ -53,7 +53,7 @@ const style = Object.fromEntries(
 );
 
 export default [
-  { ignores: ["index.html", "node_modules/", "test-results/", "playwright-report/"] },
+  { ignores: ["index.html", "fr/", "en/", "node_modules/", "test-results/", "playwright-report/"] },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   js.configs.all,
   {

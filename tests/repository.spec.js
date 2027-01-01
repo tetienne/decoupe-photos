@@ -6,7 +6,7 @@ const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], {
 
 test("aucune photo ni aucun scan dans le dépôt public", () => {
   const images = tracked.filter((f) => /\.(png|jpe?g|webp|tiff?|heic|gif|bmp|pdf|zip|ged)$/i.test(f));
-  expect(images.sort()).toEqual(["docs/apercu.png", "docs/demo.png"]);
+  expect(images.sort()).toEqual(["docs/apercu.en.png", "docs/apercu.png", "docs/demo.en.png", "docs/demo.png"]);
 });
 
 test("aucune adresse e-mail dans les fichiers", () => {
@@ -16,13 +16,33 @@ test("aucune adresse e-mail dans les fichiers", () => {
   expect(found).toEqual([]);
 });
 
-test("la fiche pour les moteurs de recherche est lisible", () => {
-  const page = readFileSync("index.html", "utf8");
-  const card = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(page)[1]);
-  expect(card["@type"]).toBe("WebApplication");
-  expect(page).toContain(`<link rel="canonical" href="${card.url}">`);
-  expect(readFileSync("sitemap.xml", "utf8")).toContain(`<loc>${card.url}</loc>`);
-});
+for (const [file, url, language] of [
+  ["index.html", "", "fr"],
+  ["fr/index.html", "fr/", "fr"],
+  ["en/index.html", "en/", "en"],
+]) {
+  test(`moteurs de recherche : ${file}`, () => {
+    const page = readFileSync(file, "utf8"),
+      site = "https://tetienne.github.io/decoupe-photos/",
+      map = readFileSync("sitemap.xml", "utf8"),
+      card = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(page)[1]);
+    expect(card["@type"]).toBe("WebApplication");
+    expect(card.url).toBe(site + url);
+    expect(page).toContain(`<html lang="${language}"`);
+    expect(page).toContain(`<link rel="canonical" href="${site}${url}">`);
+    expect(map).toContain(`<loc>${site}${url}</loc>`);
+    // chaque page annonce toutes les langues, elle comprise
+    for (const l of ["fr", "en"]) {
+      expect(page).toContain(`<link rel="alternate" hreflang="${l}" href="${site}${l}/">`);
+    }
+    expect(page).toContain(`<link rel="alternate" hreflang="x-default" href="${site}">`);
+    // la licence MIT demande que cette mention suive chaque copie
+    expect(page).toContain("Copyright (c) 2026 tetienne");
+    for (const image of [card.image, card.screenshot]) {
+      expect(tracked).toContain(image.replace(site, ""));
+    }
+  });
+}
 
 test("les textes ne tutoient pas et ne vouvoient pas", () => {
   // pronoms, et impératifs des verbes employés dans l'outil
@@ -41,7 +61,7 @@ test("les textes ne tutoient pas et ne vouvoient pas", () => {
             .join("\n")
         : all.replace(/<script[\s\S]*?<\/script>/g, "");
     };
-  for (const f of ["src/page.html", "src/app.ts", "README.md", "llms.txt"]) {
+  for (const f of ["src/i18n/fr.ts", "src/i18n/guide.fr.html", "README.md"]) {
     const t = texts(f);
     expect([...(t.match(pronoun) ?? []), ...(t.match(order) ?? [])], f).toEqual([]);
   }

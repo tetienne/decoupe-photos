@@ -5,7 +5,7 @@
     "outDir": "../node_modules/.cache/tsc/app",
     "rootDir": "."
   },
-  "include": ["*.ts"],
+  "include": ["*.ts", "i18n/*.ts"],
   "references": [
     {
       "path": "detection"

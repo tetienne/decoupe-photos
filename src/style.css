@@ -121,6 +121,29 @@ button:disabled {
   border-color: transparent;
 }
 
+a.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--h);
+  height: var(--h);
+  color: var(--ink);
+  border-radius: var(--r2);
+}
+
+a.quiet:hover {
+  background: var(--ctl-hover);
+}
+
+select.quiet {
+  background: var(--panel);
+  border-color: transparent;
+}
+
+select.quiet:hover {
+  background: var(--ctl-hover);
+}
+
 .quiet[aria-expanded="true"] {
   background: var(--ctl);
   border-color: var(--line);

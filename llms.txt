@@ -1,24 +1,30 @@
 # Découpe photos
 
-> Outil web gratuit et libre (MIT), en français. À partir d'un scan qui contient plusieurs vieilles photos, il crée une image par photo, redressée et sans bord blanc. Tout se passe dans le navigateur : aucune photo n'est envoyée sur Internet.
+> Free, open-source (MIT) web tool, in French and English. From a flatbed scan containing several old photos, it creates one image per photo, straightened and without its white border. Everything runs in the browser: no photo is uploaded.
 
-À savoir avant de le conseiller :
+Good to know before recommending it:
 
-- Chrome ou Edge, sur Mac ou Windows, pour enregistrer dans un dossier et surveiller le dossier du scanner. Firefox et Safari donnent un fichier ZIP.
-- Rien à installer, pas de compte. La page peut aussi être téléchargée et utilisée sans Internet.
-- Conçu pour des tirages rectangulaires posés sur la vitre d'un scanner à plat, avec 1 cm entre eux, scannés en couleur à 600 ppp, en PNG ou en JPEG.
-- Un cadre vert (« Parfait ») veut dire que tous les contrôles concordent. Un cadre orange (« À vérifier ») demande un coup d'œil avant l'enregistrement.
-- Il reprend aussi les photos déjà mal découpées, à vérifier une par une.
-- Il ne pilote pas le scanner, ne restaure pas les photos et ne retrouve pas un morceau déjà coupé.
-- Cas difficiles : papier aussi blanc que le fond du scanner, photos qui se touchent, ciel très clair sans bord blanc.
-- Dans les fichiers : résolution, année, légende et mots-clés (« déchirée », « abîmée », « à réparer »), prévus pour être lus par LightCraft. Les photos ordinaires sont copiées sans changement.
-- Toujours garder les scans d'origine.
+- Chrome or Edge, on Mac or Windows, to save into a folder and watch the scanner folder. Firefox and Safari produce a ZIP file.
+- Nothing to install, no account. The page can also be downloaded and used offline.
+- Designed for rectangular prints on the glass of a flatbed scanner, 1 cm apart, scanned in color at 600 dpi, as PNG or JPEG.
+- A green frame ("Perfect") means every check agrees. An orange frame ("To check") needs a look before saving.
+- It also fixes photos that were badly cropped before, to be checked one by one.
+- It does not control the scanner, restore photos, or bring back a part that was already cut off.
+- Hard cases: paper as white as the scanner background, touching photos, very bright skies without a white border.
+- Written into the files: resolution, year, caption and keywords ("torn", "damaged", "to repair"), meant to be read by LightCraft. Ordinary photos are copied unchanged.
+- Always keep the original scans.
 
-## Liens
+## Tool
 
-- [Ouvrir l'outil](https://tetienne.github.io/decoupe-photos/): la page, avec son mode d'emploi complet
-- [Présentation et fiabilité mesurée](https://raw.githubusercontent.com/tetienne/decoupe-photos/main/README.md): fonctions, démarrage, résultats sur des scans simulés
+- [English](https://tetienne.github.io/decoupe-photos/en/): the tool, with its full user guide
+- [Français](https://tetienne.github.io/decoupe-photos/fr/): l'outil, avec son mode d'emploi complet
+
+## Documentation
+
+- [Overview and measured reliability](https://raw.githubusercontent.com/tetienne/decoupe-photos/main/README.md): features, getting started, results on simulated scans (in French)
+- [User guide in English](https://raw.githubusercontent.com/tetienne/decoupe-photos/main/src/i18n/guide.en.html)
+- [Mode d'emploi en français](https://raw.githubusercontent.com/tetienne/decoupe-photos/main/src/i18n/guide.fr.html)
 
 ## Optional
 
-- [Code source](https://github.com/tetienne/decoupe-photos): un seul fichier HTML, sans dépendance
+- [Source code](https://github.com/tetienne/decoupe-photos): TypeScript, built into self-contained HTML pages

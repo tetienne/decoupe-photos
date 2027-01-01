@@ -1,8 +1,11 @@
-import type { Rect } from "./detection/index.ts";
+import type { Note, Reason, Rect } from "./detection/index.ts";
 
 export type Point = [number, number];
 /** Gauche, haut, largeur, hauteur. */
 export type Area = [number, number, number, number];
+
+/** Étiquette d'état : déchirée, abîmée. */
+export type Tag = "torn" | "worn";
 
 /** Cadre d'une photo dans un scan. */
 export interface Box extends Rect {
@@ -14,10 +17,10 @@ export interface Box extends Rect {
   /** bord de l'image, sans le blanc */
   inn: Rect | null;
   /** raisons de douter */
-  why: string[];
+  why: Reason[];
   /** photo ordinaire, rien à découper */
   asis: boolean;
-  tags: string[];
+  tags: Tag[];
   /** légende tapée ; absente si l'utilisateur n'y a pas touché */
   cap?: string;
 }
@@ -44,7 +47,7 @@ export interface Scan {
   thumb: HTMLCanvasElement;
   boxes: Box[];
   /** doutes sur le scan entier */
-  page: string[];
+  page: Note[];
   /** états précédents, pour annuler */
   hist: string[];
   lot: Lot;

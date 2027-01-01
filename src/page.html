@@ -1,93 +1,36 @@
-<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Découpe photos : découper automatiquement les photos d'un scan</title>
-<meta name="description" content="Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.">
-<link rel="canonical" href="https://tetienne.github.io/decoupe-photos/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2323262a'/%3E%3Crect x='8' y='7' width='16' height='18' fill='%23eceae5' transform='rotate(-7 16 16)'/%3E%3Crect x='6' y='5' width='20' height='22' fill='none' stroke='%23ffb84d' stroke-width='2.5'/%3E%3C/svg%3E"><link rel="sitemap" type="application/xml" href="sitemap.xml"><link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
-<meta name="theme-color" content="#23262a">
-<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Découpe photos"><meta property="og:title" content="Découpe photos : découper automatiquement les photos d'un scan"><meta property="og:description" content="Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet."><meta property="og:url" content="https://tetienne.github.io/decoupe-photos/">
-<meta property="og:image" content="https://tetienne.github.io/decoupe-photos/docs/apercu.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dessin d'un scan de quatre vieilles photos, chacune entourée d'un cadre vert"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Découpe photos", "url": "https://tetienne.github.io/decoupe-photos/", "description": "Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.", "inLanguage": "fr", "image": "https://tetienne.github.io/decoupe-photos/docs/apercu.png", "screenshot": "https://tetienne.github.io/decoupe-photos/docs/demo.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Windows, Linux", "browserRequirements": "Chrome ou Edge pour enregistrer dans un dossier ; Firefox et Safari avec un fichier ZIP", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://github.com/tetienne/decoupe-photos/blob/main/LICENSE", "sameAs": "https://github.com/tetienne/decoupe-photos", "featureList": ["Détecte chaque photo d'un scan", "Redresse les photos penchées", "Retire le bord blanc", "Signale les cadres à vérifier", "Surveille le dossier du scanner", "Reprend les photos déjà mal découpées"]}</script>
+<!-- head -->
 <!-- style --></head><body>
 <header><div class="bar"><h1>Découpe photos</h1>
-<button type="button" id="open">Ajouter des scans</button><input id="file" type="file" accept="image/*" multiple hidden>
-<button type="button" id="watch">Surveiller un dossier de scans</button>
-<div class="end"><button type="button" id="undo" class="quiet" title="Annuler la dernière modification (Ctrl+Z, ou Cmd+Z sur Mac)">Annuler</button><button type="button" id="more" class="quiet" aria-expanded="false" aria-controls="opts">Réglages</button><button type="button" id="help" class="quiet">Mode d'emploi</button></div></div>
-<div class="bar"><label>Nom <input id="name" type="text" value="photo"></label>
-<label title="Facultatif. Sert à classer les photos par date dans LightCraft.">Année <input id="year" type="number" min="1840" placeholder="1945"></label>
-<button type="button" id="dir" title="Choisir le dossier où enregistrer les photos découpées">Choisir où enregistrer les photos</button>
-<label title="Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder."><input id="auto" type="checkbox"> Enregistrer automatiquement les scans parfaits</label>
-<div class="end"><button type="button" id="clear" hidden>Retirer les scans enregistrés</button><button type="button" id="save" class="main" disabled>Enregistrer</button></div></div>
+<button type="button" id="open" data-t="open"></button><input id="file" type="file" accept="image/*" multiple hidden>
+<button type="button" id="watch" data-t="watch"></button>
+<div class="end"><button type="button" id="undo" class="quiet" data-t="undo" data-t-title="undoTip"></button><button type="button" id="more" class="quiet" aria-expanded="false" aria-controls="opts" data-t="more"></button><button type="button" id="help" class="quiet" data-t="help"></button>
+<select id="lang" class="quiet" data-t-aria-label="lang"></select>
+<a id="source" class="quiet" href="https://github.com/tetienne/decoupe-photos" target="_blank" rel="noopener" data-t-title="source" data-t-aria-label="source"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a></div></div>
+<div class="bar"><label><span data-t="name"></span> <input id="name" type="text" value="photo"></label>
+<label data-t-title="yearTip"><span data-t="year"></span> <input id="year" type="number" min="1840" placeholder="1945"></label>
+<button type="button" id="dir" data-t="dir" data-t-title="dirTip"></button>
+<label data-t-title="autoTip"><input id="auto" type="checkbox"> <span data-t="auto"></span></label>
+<div class="end"><button type="button" id="clear" hidden data-t="clear"></button><button type="button" id="save" class="main" disabled data-t="save"></button></div></div>
 <div id="opts" hidden>
-<fieldset><legend>Photos enregistrées</legend>
-<label>Bord blanc <select id="edge"><option value="cut">retirer</option><option value="keep">garder</option></select></label>
-<label>Teinte <select id="tone"><option value="orig">d'origine</option><option value="bw">noir et blanc</option></select></label>
-<label>Format <select id="fmt"><option value="same">comme le scan</option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
-<label title="Séparés par des virgules. Ajoutés à toutes les photos enregistrées.">Mots-clés <input id="kw" type="text" placeholder="famille, Bretagne"></label>
-<button type="button" id="saveall">Enregistrer aussi les scans à vérifier</button></fieldset>
-<fieldset><legend>Détection des photos</legend>
-<label>Fond du scanner <select id="bg"><option value="light">blanc</option><option value="dark">noir</option></select></label>
-<label>Détection <select id="sens"><option value="6">automatique</option><option value="9">papier très blanc</option><option value="3">trop de fond gardé</option></select></label>
-<button type="button" id="redo">Relancer la détection de ce scan</button><button type="button" id="redoall">Relancer pour tous les scans non enregistrés</button></fieldset>
-<fieldset><legend>Divers</legend>
-<label><input id="snd" type="checkbox" checked> Son à chaque scan surveillé</label>
-<button type="button" id="diag" title="Copie des mesures à coller dans un message. Ni photo, ni nom de fichier, ni légende.">Copier le diagnostic</button></fieldset></div>
+<fieldset><legend data-t="optSaved"></legend>
+<label><span data-t="edge"></span> <select id="edge"><option value="cut" data-t="edgeCut"></option><option value="keep" data-t="edgeKeep"></option></select></label>
+<label><span data-t="tone"></span> <select id="tone"><option value="orig" data-t="toneOrig"></option><option value="bw" data-t="toneBw"></option></select></label>
+<label><span data-t="fmt"></span> <select id="fmt"><option value="same" data-t="fmtSame"></option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
+<label data-t-title="kwTip"><span data-t="kw"></span> <input id="kw" type="text" data-t-placeholder="kwExample"></label>
+<button type="button" id="saveall" data-t="saveall"></button></fieldset>
+<fieldset><legend data-t="optDetect"></legend>
+<label><span data-t="bg"></span> <select id="bg"><option value="light" data-t="bgLight"></option><option value="dark" data-t="bgDark"></option></select></label>
+<label><span data-t="sens"></span> <select id="sens"><option value="6" data-t="sensAuto"></option><option value="9" data-t="sensWhite"></option><option value="3" data-t="sensLoose"></option></select></label>
+<button type="button" id="redo" data-t="redo"></button><button type="button" id="redoall" data-t="redoall"></button></fieldset>
+<fieldset><legend data-t="optMisc"></legend>
+<label><input id="snd" type="checkbox" checked> <span data-t="snd"></span></label>
+<button type="button" id="diag" data-t="diag" data-t-title="diagTip"></button></fieldset></div>
 <div id="msg" role="status"></div></header>
-<aside id="scans" aria-label="Scans"><div id="qh" hidden><span id="qn"></span><label><input id="only" type="checkbox"> À vérifier seulement</label></div><div id="list"></div></aside>
-<main><div id="verdict" hidden><span id="vt" role="status"></span><button type="button" id="back" hidden>↩ Scan précédent</button><button type="button" id="okb"></button></div><button type="button" id="unzoom" hidden>Vue entière (Échap)</button><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><div id="fin" role="status" hidden><strong id="fin1"></strong><span id="fin2"></span><div class="row"><button type="button" id="open3" class="main">Ajouter d'autres scans</button><button type="button" id="back2">↩ Revenir au dernier scan validé</button></div></div><div id="intro"><strong>Déposer les scans ici</strong>
-<p>Les vieilles photos d'un scan sont découpées, redressées et débarrassées de leur bord blanc automatiquement.</p>
-<ol class="steps"><li>Poser plusieurs photos sur la vitre, face vers le bas. Laisser 1 cm entre elles et avec les bords.</li>
-<li>Scanner en couleur, à 600 ppp, en PNG ou en JPEG.</li><li>Déposer les fichiers ici, ou surveiller le dossier où le scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut vérifier.</li>
-<li>Vérifier les cadres orange, puis cliquer sur Enregistrer.</li></ol>
-<div class="row"><button type="button" id="open2" class="main">Choisir des scans</button><button type="button" id="help2">Mode d'emploi</button></div></div></div></main>
-<aside id="crops" aria-label="Photos du scan affiché"></aside>
-<dialog id="guide" aria-labelledby="gt"><div class="head"><h2 id="gt">Mode d'emploi</h2><button type="button" id="gclose">Fermer</button></div><article>
-<h3>Une seule fois : préparer les dossiers</h3>
-<ol><li>Créer deux dossiers, par exemple <b>Documents/Scans</b> et <b>Images/Photos famille</b>. Chrome n'accepte pas Documents, Bureau ou Téléchargements eux-mêmes : il faut un dossier à l'intérieur.</li>
-<li>Dans Epson Scan 2, choisir <b>Scans</b> comme dossier.</li>
-<li>Ici, cliquer sur <b>Surveiller un dossier de scans</b> et choisir <b>Scans</b>. Cliquer ensuite sur <b>Choisir où enregistrer les photos</b> et choisir <b>Photos famille</b>.</li></ol>
-<p>Utiliser Chrome ou Edge. À chaque ouverture de la page, le navigateur redemande l'autorisation.</p>
-<h3>1. Placer les photos</h3>
-<p>Essuyer la vitre. Poser les photos face vers le bas, avec 1 cm entre elles et avec les bords. Elles peuvent être un peu de travers : la page les redresse.</p>
-<h3>2. Régler Epson Scan 2</h3>
-<ul><li>Mode : <b>Photo</b></li><li>Type d'image : <b>Couleur</b>, même pour du noir et blanc. La page repère les photos grâce à la teinte du papier.</li><li>Résolution : <b>600 ppp</b></li><li>Format : <b>PNG</b>, ou JPEG</li>
-<li>Cliquer sur Aperçu, puis décocher <b>Miniature</b> : il faut une seule image de toute la vitre.</li><li>Désactiver l'icône <b>AUTO</b> de l'aperçu et toutes les corrections des paramètres avancés.</li></ul>
-<p>En Mode Document, choisir A4 et désactiver « Retirer arrière-plan ».</p>
-<p>Cliquer sur Numériser. Si le dossier est surveillé, le scan arrive ici tout seul en quelques secondes.</p>
-<h3>3. Vérifier les cadres</h3>
-<p>La partie claire sera gardée, la partie assombrie sera coupée. Au passage de la souris sur un bord, une loupe montre si le trait suit bien la photo.</p>
-<ul><li>Voir de près : double-cliquer sur la photo. <kbd>Échap</kbd> revient au scan entier.</li><li>Cadre mal placé : tirer un côté, ou cliquer dessus et tirer les ronds blancs.</li><li>Cadre penché : tirer le rond à l'intérieur, en haut.</li><li>Photo oubliée : tracer un cadre autour, à la souris.</li><li>Cadre en trop : cliquer sur ✕ à droite.</li><li>Photo couchée : cliquer sur ↻.</li></ul>
-<p>Cadre vert, <span class="good">Parfait</span> : tous les contrôles concordent. Cadre orange en pointillés, <span class="flag">À vérifier</span> : la page dit quelle photo regarder. Cadre blanc, <span class="modif">Modifié</span> : le cadre a été changé à la main, la page ne le juge plus.</p>
-<p>Une fois le scan vérifié, cliquer sur <b>C'est bon, scan suivant</b>, ou appuyer sur <kbd>Entrée</kbd>. Une erreur ? <b>Scan précédent</b> y revient, même s'il est déjà enregistré.</p>
-<h3>Que veulent dire les alertes ?</h3>
-<ul><li>Le cadre suit-il bien les bords : les mesures ne sont pas toutes d'accord. Regarder les quatre côtés.</li><li>Bord blanc : la page hésite entre le papier et une zone claire de la photo, comme un ciel.</li><li>Un coin semble manquer : la photo est abîmée, ou le cadre déborde.</li><li>Une autre photo est tout près : les deux se touchent ou se chevauchent.</li><li>La photo touche le bord du scan : elle dépassait peut-être de la vitre. Dans ce cas, la rescanner.</li><li>Quelque chose reste hors des cadres : une photo a peut-être été oubliée.</li></ul>
-<p>La page mesure, elle ne comprend pas l'image. Au début, contrôler aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
-<p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à vérifier.</p>
-<h3>Une photo ordinaire dans le lot ?</h3>
-<p>Quand il n'y a clairement rien à découper, la page affiche <b>Entière</b> et copie le fichier à l'identique, sans année ni mots-clés. Dans le doute, elle demande, car un vieux tirage photographié sur une table ressemble à une photo ordinaire. Elle repère surtout les tirages en noir et blanc ou sépia : les vieilles photos en couleurs photographiées sur une table sont à vérifier une par une.</p>
-<h3>Reprendre des photos déjà mal découpées</h3>
-<p>Retrouver les fichiers dans le Finder ou l'Explorateur, puis les déposer ici, sans limite de nombre. Dans LightCraft : sélectionner les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire le bord blanc qui reste. Ces photos sont toujours à vérifier : un coup d'œil, puis <kbd>Entrée</kbd>. Mais la page ne peut pas retrouver un morceau déjà coupé : pour ces photos, repartir du scan complet.</p>
-<p>La date, la légende, les mots-clés et les visages repérés déjà inscrits dans une photo JPEG ou PNG sont repris dans la nouvelle. <b>Laisser la case Année vide</b> pour garder leurs dates : une année tapée les remplace, sauf si c'est déjà la même.</p>
-<p>Ces photos gardent leur nom de fichier, pour retrouver facilement l'ancienne version. Presque toutes seront « À vérifier », car il manque du fond autour. Choisir un autre dossier d'enregistrement évite de les mélanger avec les anciennes.</p>
-<h3>Écrire une légende</h3>
-<p>Sous chaque photo, taper qui est dessus, le lieu, ou ce qui est écrit au dos. <kbd>Entrée</kbd> termine la saisie. La légende est inscrite dans le fichier et LightCraft la retrouve dans sa recherche. Si la photo en avait déjà une, elle s'affiche et reste modifiable.</p>
-<p>Un scan parfait enregistré automatiquement part avant toute saisie : décocher cette case pour mettre des légendes.</p>
-<h3>Repérer les photos à réparer</h3>
-<p>Sous chaque photo, cliquer sur <b>Déchirée</b> ou <b>Abîmée</b>. La page coche elle-même « Déchirée » quand elle voit le fond du scanner dans le tirage ; elle ne voit ni les taches, ni les plis, ni les rayures.</p>
-<p>Ces photos reçoivent dans LightCraft une étiquette rouge et les mots-clés « déchirée » ou « abîmée », plus « à réparer ». D'autres mots-clés peuvent être ajoutés à toute une série dans Réglages.</p>
-<h3>4. Enregistrer</h3>
-<p>Indiquer un nom et, au besoin, une année. Cliquer sur Enregistrer : seuls les scans parfaits ou vérifiés partent, et un ✓ marque les scans terminés. Cliquer ensuite sur « Retirer les scans enregistrés » et continuer. Avancer par séries de 25 scans environ, pour ne pas ralentir l'ordinateur.</p>
-<p>Chaque photo garde le format du scan : PNG sans perte, ou JPEG. Pour des fichiers environ 4 fois plus légers, choisir « Format : JPEG » dans Réglages.</p>
-<p><b>Pour aller vite</b>, cocher « Enregistrer automatiquement les scans parfaits » : ils sont enregistrés puis retirés de la liste, et il ne reste que les scans à vérifier. Indiquer le nom, l'année et les mots-clés avant de scanner. Un scan parfait part tout de suite : pour marquer des photos « Abîmée » à la main, laisser la case décochée. Un scan retouché à la main n'est enregistré qu'après validation. Après une fermeture de la page, cliquer sur « Reprendre la surveillance » : les réglages reviennent, et les scans déjà enregistrés ne sont pas repris.</p>
-<p>L'année est enregistrée comme le 1<sup>er</sup> juillet, car un fichier photo ne sait pas dire « vers 1945 ». Penser à la changer ou à la vider pour la série suivante.</p>
-<p>Chaque scan garde le nom, l'année et les mots-clés affichés à son arrivée. S'ils changent alors que des scans attendent encore, la page demande s'il faut les changer aussi pour eux.</p>
-<h3>5. Retrouver les photos dans LightCraft</h3>
-<p>Réglages ▸ Importation ▸ Importation automatique ▸ Dossier surveillé. Choisir exactement le dossier des photos découpées, pas celui des scans. Laisser les fichiers à leur place, sans les copier. Faire d'abord un essai avec un seul scan.</p>
-<p>Corriger les cadres <b>avant</b> d'enregistrer. Une photo supprimée ici après coup apparaîtra comme manquante dans LightCraft.</p>
-<h3>En cas de problème</h3>
-<ul><li>Photo non trouvée ou bord coupé : choisir « Détection : papier très blanc » dans Réglages.</li><li>Cadre trop grand : choisir « Détection : trop de fond gardé », ou tirer les ronds.</li><li>Deux photos dans un cadre : le supprimer et tracer deux cadres.</li><li>L'image est rognée : choisir « Bord blanc : garder » dans Réglages.</li><li>Papier très blanc : poser une feuille noire par-dessus les photos, puis choisir « Fond du scanner : noir ».</li><li>Fichier illisible : enregistrer le scan en PNG ou en JPEG, pas en TIFF ni en PDF.</li><li>Le scanner ralentit après une longue série : le laisser allumé sans l'utiliser pendant 30 minutes.</li></ul>
-<p>Pour signaler un mauvais résultat : afficher le scan en question, cliquer sur <b>Copier le diagnostic</b> dans Réglages et le coller dans un message. Il contient des mesures et les réglages, mais ni photo, ni nom de fichier, ni légende. Préciser aussi ce qui ne va pas, par exemple « photo 2, trop coupée à gauche ».</p>
-<p>Toujours garder les scans d'origine.</p>
-<h3>Raccourcis</h3>
-<ul><li><kbd>←</kbd> <kbd>→</kbd> : scan précédent ou suivant</li><li><kbd>Entrée</kbd> : scan vérifié, passer au prochain scan douteux</li><li><kbd>↑</kbd> <kbd>↓</kbd> : choisir une photo du scan</li><li><kbd>Maj</kbd> + flèches : déplacer le cadre choisi · <kbd>Maj</kbd> + <kbd>Alt</kbd> + flèches : changer sa taille · <kbd>,</kbd> <kbd>.</kbd> : le pencher un peu</li><li><kbd>Z</kbd> : agrandir la photo</li><li><kbd>R</kbd> : pivoter · <kbd>D</kbd> : déchirée · <kbd>A</kbd> : abîmée · <kbd>Suppr</kbd> : supprimer · <kbd>Échap</kbd> : désélectionner</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, ou <kbd>Cmd</kbd>+<kbd>Z</kbd> sur Mac : annuler</li></ul>
-</article></dialog>
+<aside id="scans" data-t-aria-label="scans"><div id="qh" hidden><span id="qn"></span><label><input id="only" type="checkbox"> <span data-t="only"></span></label></div><div id="list"></div></aside>
+<main><div id="verdict" hidden><span id="vt" role="status"></span><button type="button" id="back" hidden data-t="back"></button><button type="button" id="okb"></button></div><button type="button" id="unzoom" hidden data-t="unzoom"></button><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><div id="fin" role="status" hidden><strong id="fin1"></strong><span id="fin2"></span><div class="row"><button type="button" id="open3" class="main" data-t="addMore"></button><button type="button" id="back2" data-t="backLast"></button></div></div><div id="intro"><strong data-t="drop"></strong>
+<p data-t="intro"></p>
+<ol class="steps" data-t-html="steps"></ol>
+<div class="row"><button type="button" id="open2" class="main" data-t="pick"></button><button type="button" id="help2" data-t="help"></button></div></div></div></main>
+<aside id="crops" data-t-aria-label="crops"></aside>
+<dialog id="guide" aria-labelledby="gt"><div class="head"><h2 id="gt" data-t="help"></h2><button type="button" id="gclose" data-t="close"></button></div><article data-t-html="guide"></article></dialog>
 <!-- script --></body></html>

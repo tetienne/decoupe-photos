@@ -2,7 +2,7 @@
 import { inner } from "./border.ts";
 import { corners, gap, med } from "./geometry.ts";
 import { detect } from "./paper.ts";
-import type { Analysis, Img, Options, Piece, Rect } from "./types.ts";
+import type { Analysis, Img, Note, Options, Piece, Rect } from "./types.ts";
 
 // Mesure si le découpage est sûr. Rien n'est « vu » : on vérifie que plusieurs indices concordent.
 // Bandes claires, fines et droites à l'intérieur d'un cadre : le bord blanc d'un autre tirage posé dessus. Renvoie le nombre de lignes de lecture touchées, dans chaque sens.
@@ -70,7 +70,7 @@ export function analyse(img: Img, opt: Options): Analysis {
     M = Math.max(W, H),
     out = detect(img, opt),
     alts = [-3, 3].map((d) => detect(img, { ...opt, sens: Math.max(1, Math.min(10, opt.sens + d)) })),
-    page: string[] = [];
+    page: Note[] = [];
   const boxes = out.map((b): Piece => ({ full: b, inn: inner(img, b), torn: false, own: false, why: [] }));
   // couleur du fond : médiane hors des cadres
   const inside = (x: number, y: number, b: Rect, g: number) => {

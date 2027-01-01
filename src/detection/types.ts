@@ -17,6 +17,31 @@ export interface Options {
   sens: number;
 }
 
+/** Raisons de douter d'une photo. Ce sont des codes : le texte affiché est dans src/i18n. */
+export type Reason =
+  | "photo entière ou tirage"
+  | "photo déjà découpée"
+  | "un bord est peu visible"
+  | "contour incertain"
+  | "bord blanc incertain"
+  | "trop près d'une autre photo"
+  | "bord blanc très inégal"
+  | "bord blanc trouvé sur 3 côtés seulement"
+  | "coin manquant ou déchiré"
+  | "forme inhabituelle"
+  | "touche le bord du scan"
+  | "le papier dépasse du scan"
+  | "aucun fond visible autour"
+  | "une autre photo semble posée dessus";
+
+/** Raisons de douter du scan entier. */
+export type Note =
+  | "quelque chose reste hors des cadres"
+  | "aucune photo trouvée"
+  | "le nombre de photos est incertain"
+  | "scan en niveaux de gris"
+  | "résolution faible";
+
 /** Contour de papier trouvé dans le scan. */
 export interface Found extends Rect {
   rot: number;
@@ -39,13 +64,13 @@ export interface Piece {
   /** bien délimitée, même si une voisine est proche */
   own: boolean;
   /** raisons de douter */
-  why: string[];
+  why: Reason[];
 }
 
 export interface Analysis {
   boxes: Piece[];
   /** doutes sur le scan entier */
-  page: string[];
+  page: Note[];
 }
 
 /** Un côté du bord blanc : profondeur, clarté du papier, régularité, netteté. */

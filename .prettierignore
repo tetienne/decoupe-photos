@@ -1,6 +1,8 @@
 # page assemblée, et texte dont les espaces se voient à l'écran
 index.html
-src/page.html
+fr/
+en/
+src/**/*.html
 package-lock.json
 *.md
 test-results/

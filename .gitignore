@@ -8,7 +8,9 @@
 *.pdf
 *.zip
 !docs/demo.png
+!docs/demo.en.png
 !docs/apercu.png
+!docs/apercu.en.png
 .DS_Store
 node_modules/
 test-results/

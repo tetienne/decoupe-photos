@@ -5,7 +5,9 @@
 
 Découpe automatiquement les vieilles photos d'un scan : une page de scanner avec plusieurs tirages donne une image par photo, redressée et sans bord blanc.
 
-**[Ouvrir l'outil](https://tetienne.github.io/decoupe-photos/)** (Chrome ou Edge, sur Mac ou Windows)
+**[Ouvrir l'outil](https://tetienne.github.io/decoupe-photos/)** (Chrome ou Edge, sur Mac ou Windows ; en français ou en anglais)
+
+> **In English:** a free web page that finds each old photo in a flatbed scan, straightens it, removes its white border and saves one image per photo. Everything runs in the browser; nothing is uploaded. **[Open the tool in English](https://tetienne.github.io/decoupe-photos/en/)**
 
 ![Un scan de six tirages, chacun entouré d'un cadre vert](docs/demo.png)
 
@@ -51,12 +53,12 @@ Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujour
 
 ## Développement
 
-Il faut Node.js 22. La page publiée, `index.html`, est un seul fichier sans dépendance. Elle est assemblée à partir de `src/` : elle ne se modifie pas à la main.
+Il faut Node.js 22. Chaque page publiée est un seul fichier sans dépendance. Les pages `index.html`, `fr/index.html` et `en/index.html`, ainsi que `sitemap.xml`, sont assemblées à partir de `src/` : elles ne se modifient pas à la main.
 
 ```sh
 npm ci
 npx playwright install chromium
-npm run build   # assemble index.html
+npm run build   # assemble les pages
 npm run check   # tout ce que vérifie la CI, en local
 ```
 
@@ -67,12 +69,22 @@ npm run check   # tout ce que vérifie la CI, en local
 | `src/metadata.ts` | Date, légende, mots-clés et visages dans les JPEG et PNG |
 | `src/folders.ts`, `src/zip.ts` | Dossiers surveillés et fichier ZIP |
 | `src/page.html`, `src/style.css` | Page et apparence |
+| `src/i18n/` | Textes et mode d'emploi, un fichier par langue |
+| `scripts/head.mjs` | Balises pour les moteurs de recherche, plan du site |
 | `tests/` | Tests dans un vrai navigateur, avec des scans fabriqués sur place |
 
 À chaque modification, la CI contrôle les types, le code, les styles, la page, le code inutilisé, les failles connues des dépendances et l'accessibilité. Elle lance les tests dans Chromium sous Linux, Chrome sous Mac et Windows, et Edge sous Windows.
 
 TypeScript est réglé au plus strict, avec une exception : dans `src/detection/`, les lectures de pixels ne sont pas contrôlées une par une (`noUncheckedIndexedAccess`).
 
+### Ajouter une langue
+
+1. Copier `src/i18n/en.ts` et `src/i18n/guide.en.html`, puis les traduire.
+2. Ajouter la langue dans `LANGUAGES`, dans `src/i18n/index.ts`.
+3. Ajouter `docs/apercu.xx.png` et `docs/demo.xx.png`, puis lancer `npm run build`.
+
+TypeScript refuse une langue à laquelle il manque un texte. Le menu, l'adresse `/xx/` et le plan du site suivent tout seuls.
+
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE) : l'outil peut être copié, modifié, redistribué et même vendu. La seule condition est de conserver la mention « Copyright (c) 2026 tetienne » et le texte de la licence dans toute copie.

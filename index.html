@@ -1,12 +1,19 @@
 <!DOCTYPE html>
+<!-- Découpe photos. Copyright (c) 2026 tetienne. Licence MIT, à conserver dans toute copie : https://github.com/tetienne/decoupe-photos/blob/main/LICENSE -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Découpe photos : découper automatiquement les photos d'un scan</title>
 <meta name="description" content="Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.">
-<link rel="canonical" href="https://tetienne.github.io/decoupe-photos/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2323262a'/%3E%3Crect x='8' y='7' width='16' height='18' fill='%23eceae5' transform='rotate(-7 16 16)'/%3E%3Crect x='6' y='5' width='20' height='22' fill='none' stroke='%23ffb84d' stroke-width='2.5'/%3E%3C/svg%3E"><link rel="sitemap" type="application/xml" href="sitemap.xml"><link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="tetienne">
+<link rel="canonical" href="https://tetienne.github.io/decoupe-photos/">
+<link rel="alternate" hreflang="fr" href="https://tetienne.github.io/decoupe-photos/fr/">
+<link rel="alternate" hreflang="en" href="https://tetienne.github.io/decoupe-photos/en/">
+<link rel="alternate" hreflang="x-default" href="https://tetienne.github.io/decoupe-photos/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2323262a'/%3E%3Crect x='8' y='7' width='16' height='18' fill='%23eceae5' transform='rotate(-7 16 16)'/%3E%3Crect x='6' y='5' width='20' height='22' fill='none' stroke='%23ffb84d' stroke-width='2.5'/%3E%3C/svg%3E"><link rel="license" href="https://github.com/tetienne/decoupe-photos/blob/main/LICENSE"><link rel="sitemap" type="application/xml" href="https://tetienne.github.io/decoupe-photos/sitemap.xml"><link rel="alternate" type="text/plain" href="https://tetienne.github.io/decoupe-photos/llms.txt" title="llms.txt">
 <meta name="theme-color" content="#23262a">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Découpe photos"><meta property="og:title" content="Découpe photos : découper automatiquement les photos d'un scan"><meta property="og:description" content="Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet."><meta property="og:url" content="https://tetienne.github.io/decoupe-photos/">
 <meta property="og:image" content="https://tetienne.github.io/decoupe-photos/docs/apercu.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dessin d'un scan de quatre vieilles photos, chacune entourée d'un cadre vert"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Découpe photos", "url": "https://tetienne.github.io/decoupe-photos/", "description": "Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.", "inLanguage": "fr", "image": "https://tetienne.github.io/decoupe-photos/docs/apercu.png", "screenshot": "https://tetienne.github.io/decoupe-photos/docs/demo.png", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Windows, Linux", "browserRequirements": "Chrome ou Edge pour enregistrer dans un dossier ; Firefox et Safari avec un fichier ZIP", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://github.com/tetienne/decoupe-photos/blob/main/LICENSE", "sameAs": "https://github.com/tetienne/decoupe-photos", "featureList": ["Détecte chaque photo d'un scan", "Redresse les photos penchées", "Retire le bord blanc", "Signale les cadres à vérifier", "Surveille le dossier du scanner", "Reprend les photos déjà mal découpées"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Découpe photos","url":"https://tetienne.github.io/decoupe-photos/","description":"Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.","inLanguage":["fr","en"],"image":"https://tetienne.github.io/decoupe-photos/docs/apercu.png","screenshot":"https://tetienne.github.io/decoupe-photos/docs/demo.png","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Windows, Linux","browserRequirements":"Chrome ou Edge pour enregistrer dans un dossier ; Firefox et Safari avec un fichier ZIP","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://github.com/tetienne/decoupe-photos/blob/main/LICENSE","author":{"@type":"Person","name":"tetienne","url":"https://github.com/tetienne"},"sameAs":"https://github.com/tetienne/decoupe-photos","featureList":["Détecte chaque photo d'un scan","Redresse les photos penchées","Retire le bord blanc","Signale les cadres à vérifier","Surveille le dossier du scanner","Reprend les photos déjà mal découpées","Inscrit la date, la légende et les mots-clés dans les fichiers"]}</script>
 <style>
 /* ---------- Système : couleurs, espacements, rayons, tailles de texte ---------- */
 :root {
@@ -129,6 +136,29 @@ button:disabled {
 .quiet {
   background: none;
   border-color: transparent;
+}
+
+a.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--h);
+  height: var(--h);
+  color: var(--ink);
+  border-radius: var(--r2);
+}
+
+a.quiet:hover {
+  background: var(--ctl-hover);
+}
+
+select.quiet {
+  background: var(--panel);
+  border-color: transparent;
+}
+
+select.quiet:hover {
+  background: var(--ctl-hover);
 }
 
 .quiet[aria-expanded="true"] {
@@ -890,39 +920,41 @@ kbd {
 }
 </style></head><body>
 <header><div class="bar"><h1>Découpe photos</h1>
-<button type="button" id="open">Ajouter des scans</button><input id="file" type="file" accept="image/*" multiple hidden>
-<button type="button" id="watch">Surveiller un dossier de scans</button>
-<div class="end"><button type="button" id="undo" class="quiet" title="Annuler la dernière modification (Ctrl+Z, ou Cmd+Z sur Mac)">Annuler</button><button type="button" id="more" class="quiet" aria-expanded="false" aria-controls="opts">Réglages</button><button type="button" id="help" class="quiet">Mode d'emploi</button></div></div>
-<div class="bar"><label>Nom <input id="name" type="text" value="photo"></label>
-<label title="Facultatif. Sert à classer les photos par date dans LightCraft.">Année <input id="year" type="number" min="1840" placeholder="1945"></label>
-<button type="button" id="dir" title="Choisir le dossier où enregistrer les photos découpées">Choisir où enregistrer les photos</button>
-<label title="Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder."><input id="auto" type="checkbox"> Enregistrer automatiquement les scans parfaits</label>
-<div class="end"><button type="button" id="clear" hidden>Retirer les scans enregistrés</button><button type="button" id="save" class="main" disabled>Enregistrer</button></div></div>
+<button type="button" id="open" data-t="open">Ajouter des scans</button><input id="file" type="file" accept="image/*" multiple hidden>
+<button type="button" id="watch" data-t="watch">Surveiller un dossier de scans</button>
+<div class="end"><button type="button" id="undo" class="quiet" data-t="undo" data-t-title="undoTip" title="Annuler la dernière modification (Ctrl+Z, ou Cmd+Z sur Mac)">Annuler</button><button type="button" id="more" class="quiet" aria-expanded="false" aria-controls="opts" data-t="more">Réglages</button><button type="button" id="help" class="quiet" data-t="help">Mode d'emploi</button>
+<select id="lang" class="quiet" data-t-aria-label="lang" aria-label="Langue"></select>
+<a id="source" class="quiet" href="https://github.com/tetienne/decoupe-photos" target="_blank" rel="noopener" data-t-title="source" title="Code source sur GitHub" data-t-aria-label="source" aria-label="Code source sur GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg></a></div></div>
+<div class="bar"><label><span data-t="name">Nom</span> <input id="name" type="text" value="photo"></label>
+<label data-t-title="yearTip" title="Facultatif. Sert à classer les photos par date dans LightCraft."><span data-t="year">Année</span> <input id="year" type="number" min="1840" placeholder="1945"></label>
+<button type="button" id="dir" data-t="dir" data-t-title="dirTip" title="Choisir le dossier où enregistrer les photos découpées">Choisir où enregistrer les photos</button>
+<label data-t-title="autoTip" title="Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder."><input id="auto" type="checkbox"> <span data-t="auto">Enregistrer automatiquement les scans parfaits</span></label>
+<div class="end"><button type="button" id="clear" hidden data-t="clear">Retirer les scans enregistrés</button><button type="button" id="save" class="main" disabled data-t="save">Enregistrer</button></div></div>
 <div id="opts" hidden>
-<fieldset><legend>Photos enregistrées</legend>
-<label>Bord blanc <select id="edge"><option value="cut">retirer</option><option value="keep">garder</option></select></label>
-<label>Teinte <select id="tone"><option value="orig">d'origine</option><option value="bw">noir et blanc</option></select></label>
-<label>Format <select id="fmt"><option value="same">comme le scan</option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
-<label title="Séparés par des virgules. Ajoutés à toutes les photos enregistrées.">Mots-clés <input id="kw" type="text" placeholder="famille, Bretagne"></label>
-<button type="button" id="saveall">Enregistrer aussi les scans à vérifier</button></fieldset>
-<fieldset><legend>Détection des photos</legend>
-<label>Fond du scanner <select id="bg"><option value="light">blanc</option><option value="dark">noir</option></select></label>
-<label>Détection <select id="sens"><option value="6">automatique</option><option value="9">papier très blanc</option><option value="3">trop de fond gardé</option></select></label>
-<button type="button" id="redo">Relancer la détection de ce scan</button><button type="button" id="redoall">Relancer pour tous les scans non enregistrés</button></fieldset>
-<fieldset><legend>Divers</legend>
-<label><input id="snd" type="checkbox" checked> Son à chaque scan surveillé</label>
-<button type="button" id="diag" title="Copie des mesures à coller dans un message. Ni photo, ni nom de fichier, ni légende.">Copier le diagnostic</button></fieldset></div>
+<fieldset><legend data-t="optSaved">Photos enregistrées</legend>
+<label><span data-t="edge">Bord blanc</span> <select id="edge"><option value="cut" data-t="edgeCut">retirer</option><option value="keep" data-t="edgeKeep">garder</option></select></label>
+<label><span data-t="tone">Teinte</span> <select id="tone"><option value="orig" data-t="toneOrig">d'origine</option><option value="bw" data-t="toneBw">noir et blanc</option></select></label>
+<label><span data-t="fmt">Format</span> <select id="fmt"><option value="same" data-t="fmtSame">comme le scan</option><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
+<label data-t-title="kwTip" title="Séparés par des virgules. Ajoutés à toutes les photos enregistrées."><span data-t="kw">Mots-clés</span> <input id="kw" type="text" data-t-placeholder="kwExample" placeholder="famille, Bretagne"></label>
+<button type="button" id="saveall" data-t="saveall">Enregistrer aussi les scans à vérifier</button></fieldset>
+<fieldset><legend data-t="optDetect">Détection des photos</legend>
+<label><span data-t="bg">Fond du scanner</span> <select id="bg"><option value="light" data-t="bgLight">blanc</option><option value="dark" data-t="bgDark">noir</option></select></label>
+<label><span data-t="sens">Détection</span> <select id="sens"><option value="6" data-t="sensAuto">automatique</option><option value="9" data-t="sensWhite">papier très blanc</option><option value="3" data-t="sensLoose">trop de fond gardé</option></select></label>
+<button type="button" id="redo" data-t="redo">Relancer la détection de ce scan</button><button type="button" id="redoall" data-t="redoall">Relancer pour tous les scans non enregistrés</button></fieldset>
+<fieldset><legend data-t="optMisc">Divers</legend>
+<label><input id="snd" type="checkbox" checked> <span data-t="snd">Son à chaque scan surveillé</span></label>
+<button type="button" id="diag" data-t="diag" data-t-title="diagTip" title="Copie des mesures à coller dans un message. Ni photo, ni nom de fichier, ni légende.">Copier le diagnostic</button></fieldset></div>
 <div id="msg" role="status"></div></header>
-<aside id="scans" aria-label="Scans"><div id="qh" hidden><span id="qn"></span><label><input id="only" type="checkbox"> À vérifier seulement</label></div><div id="list"></div></aside>
-<main><div id="verdict" hidden><span id="vt" role="status"></span><button type="button" id="back" hidden>↩ Scan précédent</button><button type="button" id="okb"></button></div><button type="button" id="unzoom" hidden>Vue entière (Échap)</button><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><div id="fin" role="status" hidden><strong id="fin1"></strong><span id="fin2"></span><div class="row"><button type="button" id="open3" class="main">Ajouter d'autres scans</button><button type="button" id="back2">↩ Revenir au dernier scan validé</button></div></div><div id="intro"><strong>Déposer les scans ici</strong>
-<p>Les vieilles photos d'un scan sont découpées, redressées et débarrassées de leur bord blanc automatiquement.</p>
-<ol class="steps"><li>Poser plusieurs photos sur la vitre, face vers le bas. Laisser 1 cm entre elles et avec les bords.</li>
-<li>Scanner en couleur, à 600 ppp, en PNG ou en JPEG.</li><li>Déposer les fichiers ici, ou surveiller le dossier où le scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut vérifier.</li>
+<aside id="scans" data-t-aria-label="scans" aria-label="Scans"><div id="qh" hidden><span id="qn"></span><label><input id="only" type="checkbox"> <span data-t="only">À vérifier seulement</span></label></div><div id="list"></div></aside>
+<main><div id="verdict" hidden><span id="vt" role="status"></span><button type="button" id="back" hidden data-t="back">↩ Scan précédent</button><button type="button" id="okb"></button></div><button type="button" id="unzoom" hidden data-t="unzoom">Vue entière (Échap)</button><div id="stage"></div><canvas id="loupe" width="400" height="400" hidden></canvas><div id="drop"><div id="fin" role="status" hidden><strong id="fin1"></strong><span id="fin2"></span><div class="row"><button type="button" id="open3" class="main" data-t="addMore">Ajouter d'autres scans</button><button type="button" id="back2" data-t="backLast">↩ Revenir au dernier scan validé</button></div></div><div id="intro"><strong data-t="drop">Déposer les scans ici</strong>
+<p data-t="intro">Les vieilles photos d'un scan sont découpées, redressées et débarrassées de leur bord blanc automatiquement.</p>
+<ol class="steps" data-t-html="steps"><li>Poser plusieurs photos sur la vitre, face vers le bas. Laisser 1 cm entre elles et avec les bords.</li>
+<li>Scanner en couleur, à 600 ppp, en PNG ou en JPEG.</li>
+<li>Déposer les fichiers ici, ou surveiller le dossier où le scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut vérifier.</li>
 <li>Vérifier les cadres orange, puis cliquer sur Enregistrer.</li></ol>
-<div class="row"><button type="button" id="open2" class="main">Choisir des scans</button><button type="button" id="help2">Mode d'emploi</button></div></div></div></main>
-<aside id="crops" aria-label="Photos du scan affiché"></aside>
-<dialog id="guide" aria-labelledby="gt"><div class="head"><h2 id="gt">Mode d'emploi</h2><button type="button" id="gclose">Fermer</button></div><article>
-<h3>Une seule fois : préparer les dossiers</h3>
+<div class="row"><button type="button" id="open2" class="main" data-t="pick">Choisir des scans</button><button type="button" id="help2" data-t="help">Mode d'emploi</button></div></div></div></main>
+<aside id="crops" data-t-aria-label="crops" aria-label="Photos du scan affiché"></aside>
+<dialog id="guide" aria-labelledby="gt"><div class="head"><h2 id="gt" data-t="help">Mode d'emploi</h2><button type="button" id="gclose" data-t="close">Fermer</button></div><article data-t-html="guide"><h3>Une seule fois : préparer les dossiers</h3>
 <ol><li>Créer deux dossiers, par exemple <b>Documents/Scans</b> et <b>Images/Photos famille</b>. Chrome n'accepte pas Documents, Bureau ou Téléchargements eux-mêmes : il faut un dossier à l'intérieur.</li>
 <li>Dans Epson Scan 2, choisir <b>Scans</b> comme dossier.</li>
 <li>Ici, cliquer sur <b>Surveiller un dossier de scans</b> et choisir <b>Scans</b>. Cliquer ensuite sur <b>Choisir où enregistrer les photos</b> et choisir <b>Photos famille</b>.</li></ol>
@@ -970,6 +1002,8 @@ kbd {
 <p>Toujours garder les scans d'origine.</p>
 <h3>Raccourcis</h3>
 <ul><li><kbd>←</kbd> <kbd>→</kbd> : scan précédent ou suivant</li><li><kbd>Entrée</kbd> : scan vérifié, passer au prochain scan douteux</li><li><kbd>↑</kbd> <kbd>↓</kbd> : choisir une photo du scan</li><li><kbd>Maj</kbd> + flèches : déplacer le cadre choisi · <kbd>Maj</kbd> + <kbd>Alt</kbd> + flèches : changer sa taille · <kbd>,</kbd> <kbd>.</kbd> : le pencher un peu</li><li><kbd>Z</kbd> : agrandir la photo</li><li><kbd>R</kbd> : pivoter · <kbd>D</kbd> : déchirée · <kbd>A</kbd> : abîmée · <kbd>Suppr</kbd> : supprimer · <kbd>Échap</kbd> : désélectionner</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, ou <kbd>Cmd</kbd>+<kbd>Z</kbd> sur Mac : annuler</li></ul>
+<h3>Code source et licence</h3>
+<p>L'outil est libre et gratuit, sous licence MIT. Il peut être copié, modifié et redistribué, à condition de garder la mention de l'auteur et de la licence. Le code est sur <a href="https://github.com/tetienne/decoupe-photos" target="_blank" rel="noopener">GitHub</a>.</p>
 </article></dialog>
 <script>
 "use strict";
@@ -998,11 +1032,11 @@ kbd {
 
   // src/detection/geometry.ts
   function fitAt(P, a) {
-    const c = Math.cos(a), s = Math.sin(a), n = P.length / 2, O = 4e3, U = new Int32Array(8e3), V = new Int32Array(8e3);
+    const c = Math.cos(a), s3 = Math.sin(a), n = P.length / 2, O = 4e3, U = new Int32Array(8e3), V = new Int32Array(8e3);
     for (let i = 0; i < n; i++) {
       const x = P[2 * i], y = P[2 * i + 1];
-      U[Math.round(x * c + y * s) + O]++;
-      V[Math.round(-x * s + y * c) + O]++;
+      U[Math.round(x * c + y * s3) + O]++;
+      V[Math.round(-x * s3 + y * c) + O]++;
     }
     const lim = (A) => {
       const v2 = A.filter((k) => k > 0).sort(), t = 0.15 * v2[v2.length >> 1];
@@ -1016,7 +1050,7 @@ kbd {
       return [i - O - 0.5, j - O + 0.5];
     };
     const [u0, u1] = lim(U), [v0, v1] = lim(V), u = (u0 + u1) / 2, v = (v0 + v1) / 2;
-    return { cx: u * c - v * s, cy: u * s + v * c, w: u1 - u0, h: v1 - v0, a };
+    return { cx: u * c - v * s3, cy: u * s3 + v * c, w: u1 - u0, h: v1 - v0, a };
   }
   function fit(P) {
     const none = { cx: 0, cy: 0, w: Infinity, h: 1, a: 0, d: 0 };
@@ -1057,19 +1091,19 @@ kbd {
   };
   var med = (v) => v.sort((p, q) => p - q)[v.length >> 1];
   var pxAt = (b, W, H, u, v) => {
-    const c = Math.cos(b.a), s = Math.sin(b.a), x = Math.round(b.cx + u * c - v * s), y = Math.round(b.cy + u * s + v * c);
+    const c = Math.cos(b.a), s3 = Math.sin(b.a), x = Math.round(b.cx + u * c - v * s3), y = Math.round(b.cy + u * s3 + v * c);
     return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x;
   };
   var corners = (b) => {
-    const c = Math.cos(b.a), s = Math.sin(b.a);
+    const c = Math.cos(b.a), s3 = Math.sin(b.a);
     return [
       [-1, -1],
       [1, -1],
       [1, 1],
       [-1, 1]
     ].map(([i, j]) => [
-      b.cx + i * b.w / 2 * c - j * b.h / 2 * s,
-      b.cy + i * b.w / 2 * s + j * b.h / 2 * c
+      b.cx + i * b.w / 2 * c - j * b.h / 2 * s3,
+      b.cy + i * b.w / 2 * s3 + j * b.h / 2 * c
     ]);
   };
   var gap = (p, q) => {
@@ -1101,11 +1135,11 @@ kbd {
     const prof = (R, K) => {
       const S = new Float32Array(R[0].length);
       for (let d = skip; d < S.length - 4; d++) {
-        let s = 0;
+        let s3 = 0;
         for (const l2 of R) {
-          s += clip(step(l2, d), K);
+          s3 += clip(step(l2, d), K);
         }
-        S[d] = s / R.length / K;
+        S[d] = s3 / R.length / K;
       }
       return S;
     };
@@ -1118,9 +1152,9 @@ kbd {
       return [-L / 2 + p + L * 0.04, L / 2 - r2 - L * 0.04];
     };
     let { a } = b;
-    const turn2 = (c, w, s, st, K) => {
+    const turn2 = (c, w, s3, st, K) => {
       let best = -1;
-      for (let e = c - w; e <= c + w + 1e-9; e += s) {
+      for (let e = c - w; e <= c + w + 1e-9; e += s3) {
         let z = 0;
         for (let k = 0; k < 4; k++) {
           z += Math.max(...prof(read(k, e, span(k, 0.33), st), K)) * K;
@@ -1167,13 +1201,13 @@ kbd {
           for (let j = 0; j < 12; j++) {
             const Q = part(12, j), A = [];
             for (let i = -6; i <= 6; i++) {
-              let s = 0;
+              let s3 = 0;
               if (d + i > 3 && d + i < R[0].length - 3) {
                 for (const l2 of Q) {
-                  s += step(l2, d + i) / Q.length;
+                  s3 += step(l2, d + i) / Q.length;
                 }
               }
-              A.push(s);
+              A.push(s3);
             }
             const e = A.reduce((x, v2, i) => v2 > A[x] ? i : x, 6);
             if (A[e] < min) {
@@ -1198,7 +1232,7 @@ kbd {
             let c2 = 0;
             for (let j = 0; j < 10; j++) {
               const Q = part(10, j);
-              if (Q.reduce((s, l2) => s + clip(step(l2, d), 20), 0) / Q.length > 0.9) {
+              if (Q.reduce((s3, l2) => s3 + clip(step(l2, d), 20), 0) / Q.length > 0.9) {
                 c2++;
               }
             }
@@ -1253,13 +1287,13 @@ kbd {
   function boxBlur(a, W, H, r) {
     const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1;
     for (let y = 0; y < H; y++) {
-      let s = 0;
+      let s3 = 0;
       for (let x = -r; x <= r; x++) {
-        s += a[y * W + Math.min(W - 1, Math.max(0, x))];
+        s3 += a[y * W + Math.min(W - 1, Math.max(0, x))];
       }
       for (let x = 0; x < W; x++) {
-        t[y * W + x] = s / n;
-        s += a[y * W + Math.min(W - 1, x + r + 1)] - a[y * W + Math.max(0, x - r)];
+        t[y * W + x] = s3 / n;
+        s3 += a[y * W + Math.min(W - 1, x + r + 1)] - a[y * W + Math.max(0, x - r)];
       }
     }
     const S = new Float64Array(W);
@@ -1281,13 +1315,13 @@ kbd {
   function morph(m, W, H, r, erode) {
     const t = new Uint8Array(W * H), o = new Uint8Array(W * H), v = erode ? 1 : 0;
     for (let y = 0, p = 0; y < H; y++, p += W) {
-      let s = 0;
+      let s3 = 0;
       for (let x = -r; x <= r; x++) {
-        s += m[p + Math.min(W - 1, Math.max(0, x))] ^ v;
+        s3 += m[p + Math.min(W - 1, Math.max(0, x))] ^ v;
       }
       for (let x = 0; x < W; x++) {
-        t[p + x] = s > 0 ? 1 : 0;
-        s += (m[p + (x + r + 1 < W ? x + r + 1 : W - 1)] ^ v) - (m[p + (x - r > 0 ? x - r : 0)] ^ v);
+        t[p + x] = s3 > 0 ? 1 : 0;
+        s3 += (m[p + (x + r + 1 < W ? x + r + 1 : W - 1)] ^ v) - (m[p + (x - r > 0 ? x - r : 0)] ^ v);
       }
     }
     const S = new Int32Array(W);
@@ -1397,7 +1431,7 @@ kbd {
         }
       }
       const run = (d) => {
-        let a = 1e9, b = -1e9, s = 0;
+        let a = 1e9, b = -1e9, s3 = 0;
         const o = [];
         for (let k = 0; k < L; k++) {
           const i = d ? L - 1 - k : k;
@@ -1405,8 +1439,8 @@ kbd {
             a = Math.min(a, lo[i]);
             b = Math.max(b, hi[i]);
           }
-          s += n[i];
-          o.push([s, b - a + 1]);
+          s3 += n[i];
+          o.push([s3, b - a + 1]);
         }
         return o;
       }, l = run(0), r = run(1);
@@ -1472,34 +1506,34 @@ kbd {
           if (i >= z2) {
             return [0, 0];
           }
-          const s = i;
+          const s3 = i;
           while (i < n && g(i)) {
             i++;
           }
-          return [i - s, i];
+          return [i - s3, i];
         };
         S.push({ L, ok, n, a: gap2(0), z: gap2(1) });
       }
-      const B = S.flatMap((s) => [s.a[0], s.z[0]]);
+      const B = S.flatMap((s3) => [s3.a[0], s3.z[0]]);
       if (Math.min(...B) < 3) {
         continue;
       }
       const bw = Math.min(...B), top = 2 * Math.min(Math.max(...B), 2 * bw + 4) + 10;
-      for (const [ax, s] of S.entries()) {
-        if (s.L < m * 0.9) {
+      for (const [ax, s3] of S.entries()) {
+        if (s3.L < m * 0.9) {
           continue;
         }
-        for (let i = s.a[1]; i < s.n - s.z[1]; i++) {
-          if (!s.ok[i]) {
+        for (let i = s3.a[1]; i < s3.n - s3.z[1]; i++) {
+          if (!s3.ok[i]) {
             continue;
           }
           let j = i;
-          while (s.ok[j]) {
+          while (s3.ok[j]) {
             j++;
           }
           const r = j - i, c = (i + j) / 2;
-          if (r >= 1.8 * bw && r <= top && Math.min(c, s.n - c) > 0.4 * (ax ? f.w : f.h) && c > s.n * 0.18 && c < s.n * 0.82 && (!best || r > best.r)) {
-            best = { r, ax, c: c - s.L / 2 + 2 };
+          if (r >= 1.8 * bw && r <= top && Math.min(c, s3.n - c) > 0.4 * (ax ? f.w : f.h) && c > s3.n * 0.18 && c < s3.n * 0.82 && (!best || r > best.r)) {
+            best = { r, ax, c: c - s3.L / 2 + 2 };
           }
           i = j;
         }
@@ -1541,7 +1575,7 @@ kbd {
         hl[Math.min(255, Math.round(l[i]))]++;
       }
     }
-    const bl = hl.indexOf(Math.max(...hl)), T = (i, j) => {
+    const bl = hl.indexOf(Math.max(...hl)), T2 = (i, j) => {
       const x = 2 * i / W - 1, y = 2 * j / H - 1;
       return [1, x, y, x * x, x * y, y * y];
     };
@@ -1550,14 +1584,14 @@ kbd {
     for (let y = 3; y < H; y += 6) {
       for (let x = 3; x < W; x += 6) {
         if (l[y * W + x] > lo - 20) {
-          S.push([T(x, y), w[y * W + x], l[y * W + x]]);
+          S.push([T2(x, y), w[y * W + x], l[y * W + x]]);
         }
       }
     }
     const tot = W * H / 36;
     for (let it = 0; it < 10; it++) {
-      const q = it < 7 ? 1 : 0, I = S.filter((s) => {
-        const a = s[1] - ev(A, s[0]), b = s[2] - ev(B, s[0]);
+      const q = it < 7 ? 1 : 0, I = S.filter((s3) => {
+        const a = s3[1] - ev(A, s3[0]), b = s3[2] - ev(B, s3[0]);
         return a > -4 - q && a < 2.5 + q && b > -6 - 5 * q && b < 8 + 6 * q;
       });
       if (I.length < tot * 0.02) {
@@ -1594,7 +1628,7 @@ kbd {
     const dw = new Float32Array(N), dl = new Float32Array(N);
     for (let y = 0, i = 0; y < H; y++) {
       for (let x = 0; x < W; x++, i++) {
-        const t = T(x, y);
+        const t = T2(x, y);
         dw[i] = w[i] - ev(A, t);
         dl[i] = ev(B, t) - l[i];
       }
@@ -1615,7 +1649,7 @@ kbd {
         }
         const x = i % W, y = (i - x) / W;
         if (o.some(
-          ([q2, c2, s2]) => Math.abs((x - q2.cx) * c2 + (y - q2.cy) * s2) < q2.w / 2 && Math.abs(-(x - q2.cx) * s2 + (y - q2.cy) * c2) < q2.h / 2
+          ([q2, c2, s4]) => Math.abs((x - q2.cx) * c2 + (y - q2.cy) * s4) < q2.w / 2 && Math.abs(-(x - q2.cx) * s4 + (y - q2.cy) * c2) < q2.h / 2
         )) {
           hit++;
           continue;
@@ -1633,8 +1667,8 @@ kbd {
       return { w, l };
     };
     for (let k = 0; k < 4; k++) {
-      const s2 = line(k, -6);
-      if (typeof s2 === "string") {
+      const s4 = line(k, -6);
+      if (typeof s4 === "string") {
         continue;
       }
       const P = [], max = (k % 2 ? b.w : b.h) * 0.9;
@@ -1701,10 +1735,10 @@ kbd {
         return e;
       }, fw = (v2) => v2.w, fl = (v2) => v2.l;
       const g2 = run(fw, TW + 0.8, 0.45, 0) - O;
-      out[k] = g2 > 2.5 ? g2 : s2.w < tw ? Math.max(0, run(fl, TL + 0.4, 1.5, O) - O) : 0;
+      out[k] = g2 > 2.5 ? g2 : s4.w < tw ? Math.max(0, run(fl, TL + 0.4, 1.5, O) - O) : 0;
     }
-    const [t, r, q, g] = out, u = (r - g) / 2, v = (q - t) / 2, c = Math.cos(b.a), s = Math.sin(b.a);
-    return { ...b, cx: b.cx + u * c - v * s, cy: b.cy + u * s + v * c, w: b.w + r + g, h: b.h + t + q };
+    const [t, r, q, g] = out, u = (r - g) / 2, v = (q - t) / 2, c = Math.cos(b.a), s3 = Math.sin(b.a);
+    return { ...b, cx: b.cx + u * c - v * s3, cy: b.cy + u * s3 + v * c, w: b.w + r + g, h: b.h + t + q };
   }
   var memo = /* @__PURE__ */ new WeakMap();
   function detect(img, opt) {
@@ -1720,7 +1754,7 @@ kbd {
     ({ w, l } = C);
     let m = new Uint8Array(N), F = null, tw = 13 - opt.sens;
     if (dark) {
-      const s = Float32Array.from(l).sort(), b = s[Math.floor(N * 0.03)], t = b + 75 - opt.sens * 6;
+      const s3 = Float32Array.from(l).sort(), b = s3[Math.floor(N * 0.03)], t = b + 75 - opt.sens * 6;
       for (let i = 0; i < N; i++) {
         m[i] = l[i] > t ? 1 : 0;
       }
@@ -1760,11 +1794,11 @@ kbd {
         }
       }
       const near = (t) => {
-        let s = 0;
+        let s3 = 0;
         for (let i = -3; i < 4; i++) {
-          s += q[Math.round(t * 4) + i] || 0;
+          s3 += q[Math.round(t * 4) + i] || 0;
         }
-        return s;
+        return s3;
       }, at0 = near(tw);
       let bt = tw, bn = at0;
       for (let t = Math.max(3, tw - 2.5); t <= tw + 1.5; t += 0.5) {
@@ -1823,8 +1857,8 @@ kbd {
 
   // src/detection/analyse.ts
   function bands(img, f) {
-    const { width: W, height: H, data: D } = img, c = Math.cos(f.a), s = Math.sin(f.a), m = Math.min(f.w, f.h), res = [0, 0], lum = (u, v) => {
-      const x = Math.round(f.cx + u * c - v * s), y = Math.round(f.cy + u * s + v * c);
+    const { width: W, height: H, data: D } = img, c = Math.cos(f.a), s3 = Math.sin(f.a), m = Math.min(f.w, f.h), res = [0, 0], lum = (u, v) => {
+      const x = Math.round(f.cx + u * c - v * s3), y = Math.round(f.cy + u * s3 + v * c);
       if (x < 0 || y < 0 || x >= W || y >= H) {
         return -99;
       }
@@ -1871,11 +1905,11 @@ kbd {
     return res;
   }
   function analyse(img, opt) {
-    const { width: W, height: H, data: D } = img, M = Math.max(W, H), out = detect(img, opt), alts = [-3, 3].map((d) => detect(img, { ...opt, sens: Math.max(1, Math.min(10, opt.sens + d)) })), page = [];
+    const { width: W, height: H, data: D } = img, M = Math.max(W, H), out = detect(img, opt), alts = [-3, 3].map((d) => detect(img, { ...opt, sens: Math.max(1, Math.min(10, opt.sens + d)) })), page2 = [];
     const boxes = out.map((b) => ({ full: b, inn: inner(img, b), torn: false, own: false, why: [] }));
     const inside = (x, y, b, g) => {
-      const c = Math.cos(b.a), s = Math.sin(b.a), X = x - b.cx, Y = y - b.cy;
-      return Math.abs(X * c + Y * s) < b.w / 2 + g && Math.abs(-X * s + Y * c) < b.h / 2 + g;
+      const c = Math.cos(b.a), s3 = Math.sin(b.a), X = x - b.cx, Y = y - b.cy;
+      return Math.abs(X * c + Y * s3) < b.w / 2 + g && Math.abs(-X * s3 + Y * c) < b.h / 2 + g;
     };
     const free = [];
     for (let y = 4; y < H - 4; y += 5) {
@@ -1890,14 +1924,14 @@ kbd {
     if (bg) {
       const bl = 0.3 * bg[0] + 0.59 * bg[1] + 0.11 * bg[2], bw = bg[0] - bg[2], n = free.filter((i) => Math.abs(lum(i) - bl) > 35 || Math.abs(D[i] - D[i + 2] - bw) > 14).length;
       if (n * 25 > W * H * 4e-3) {
-        page.push("quelque chose reste hors des cadres");
+        page2.push("quelque chose reste hors des cadres");
       }
     }
     if (!out.length) {
-      page.push("aucune photo trouvée");
+      page2.push("aucune photo trouvée");
     }
     if (alts.some((a) => a.length !== out.length)) {
-      page.push("le nombre de photos est incertain");
+      page2.push("le nombre de photos est incertain");
     }
     boxes.forEach((o, k) => {
       const b = o.full, f = o.inn ?? b, why = o.why, m = Math.min(b.w, b.h);
@@ -1911,13 +1945,13 @@ kbd {
         why.push("le papier dépasse du scan");
       }
       if (bg) {
-        const c = Math.cos(b.a), s = Math.sin(b.a), bl = 0.3 * bg[0] + 0.59 * bg[1] + 0.11 * bg[2], bw = bg[0] - bg[2], d = Math.max(5, m * 0.022), runs = [];
+        const c = Math.cos(b.a), s3 = Math.sin(b.a), bl = 0.3 * bg[0] + 0.59 * bg[1] + 0.11 * bg[2], bw = bg[0] - bg[2], d = Math.max(5, m * 0.022), runs = [];
         let all = 0, hit2 = 0;
         for (let k2 = 0; k2 < 4; k2++) {
           const L = (k2 % 2 ? b.h : b.w) / 2 - d;
           let run = 0, top = 0, gapN = 0;
           for (let t = -L; t < L; t += 1.5) {
-            const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (b.w / 2 - d) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (b.h / 2 - d), x = Math.round(b.cx + U * c - V * s), y = Math.round(b.cy + U * s + V * c);
+            const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (b.w / 2 - d) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (b.h / 2 - d), x = Math.round(b.cx + U * c - V * s3), y = Math.round(b.cy + U * s3 + V * c);
             if (x < 0 || y < 0 || x >= W || y >= H) {
               continue;
             }
@@ -1938,12 +1972,12 @@ kbd {
         o.torn = hit2 < all * 0.4 && Math.max(...runs) > m * 0.07;
         if (o.torn && o.inn) {
           let n = 0;
-          const c2 = Math.cos(f.a), s2 = Math.sin(f.a);
+          const c2 = Math.cos(f.a), s4 = Math.sin(f.a);
           for (let k2 = 0; k2 < 4; k2++) {
             const L = (k2 % 2 ? f.h : f.w) / 2 - 3;
             let run = 0;
             for (let t = -L; t < L; t += 1.5) {
-              const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (f.w / 2 - 3) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (f.h / 2 - 3), x = Math.round(f.cx + U * c2 - V * s2), y = Math.round(f.cy + U * s2 + V * c2);
+              const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (f.w / 2 - 3) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (f.h / 2 - 3), x = Math.round(f.cx + U * c2 - V * s4), y = Math.round(f.cy + U * s4 + V * c2);
               if (x < 0 || y < 0 || x >= W || y >= H) {
                 continue;
               }
@@ -1977,14 +2011,14 @@ kbd {
         why.push("trop près d'une autre photo");
       }
       if (bg) {
-        const c = Math.cos(f.a), s = Math.sin(f.a), z = Math.min(f.w, f.h) * 0.05;
+        const c = Math.cos(f.a), s3 = Math.sin(f.a), z = Math.min(f.w, f.h) * 0.05;
         let bad = 0;
         for (const i of [-1, 1]) {
           for (const j of [-1, 1]) {
             let n = 0, t = 0;
             for (let u = 1; u < z; u += 1.5) {
               for (let v = 1; v < z; v += 1.5) {
-                const U = i * (f.w / 2 - u - 1), V = j * (f.h / 2 - v - 1), x = Math.round(f.cx + U * c - V * s), y = Math.round(f.cy + U * s + V * c);
+                const U = i * (f.w / 2 - u - 1), V = j * (f.h / 2 - v - 1), x = Math.round(f.cx + U * c - V * s3), y = Math.round(f.cy + U * s3 + V * c);
                 t++;
                 if (x < 0 || y < 0 || x >= W || y >= H) {
                   n++;
@@ -2009,17 +2043,17 @@ kbd {
         if (o.inn.n < 4) {
           why.push("bord blanc trouvé sur 3 côtés seulement");
         }
-        const i = o.inn, c = Math.cos(b.a), s = Math.sin(b.a), u = (i.cx - b.cx) * c + (i.cy - b.cy) * s, v = -(i.cx - b.cx) * s + (i.cy - b.cy) * c, mg = [(b.h - i.h) / 2 + v, (b.w - i.w) / 2 - u, (b.h - i.h) / 2 - v, (b.w - i.w) / 2 + u], big = Math.max(...mg);
+        const i = o.inn, c = Math.cos(b.a), s3 = Math.sin(b.a), u = (i.cx - b.cx) * c + (i.cy - b.cy) * s3, v = -(i.cx - b.cx) * s3 + (i.cy - b.cy) * c, mg = [(b.h - i.h) / 2 + v, (b.w - i.w) / 2 - u, (b.h - i.h) / 2 - v, (b.w - i.w) / 2 + u], big = Math.max(...mg);
         if (big > m * 0.15 && Math.min(...mg) < big * 0.8) {
           why.push("bord blanc très inégal");
         }
       } else {
-        const c = Math.cos(b.a), s = Math.sin(b.a), around = [];
+        const c = Math.cos(b.a), s3 = Math.sin(b.a), around = [];
         for (const d of [m * 0.03 + 3, 4]) {
           for (let k2 = 0; k2 < 4; k2++) {
             const L = (k2 % 2 ? b.h : b.w) * 0.42, v = [];
             for (let t = -L; t < L; t += 2) {
-              const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (b.w / 2 - d) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (b.h / 2 - d), x = Math.round(b.cx + U * c - V * s), y = Math.round(b.cy + U * s + V * c);
+              const U = k2 % 2 ? (k2 === 1 ? 1 : -1) * (b.w / 2 - d) : t, V = k2 % 2 ? t : (k2 ? 1 : -1) * (b.h / 2 - d), x = Math.round(b.cx + U * c - V * s3), y = Math.round(b.cy + U * s3 + V * c);
               if (x >= 0 && y >= 0 && x < W && y < H) {
                 v.push(lum(4 * (y * W + x)));
               }
@@ -2040,7 +2074,7 @@ kbd {
         o.why.push("trop près d'une autre photo");
       }
     }
-    return { boxes, page };
+    return { boxes, page: page2 };
   }
 
   // src/detection/leftover.ts
@@ -2108,16 +2142,16 @@ kbd {
       return null;
     }
     const cx = W / 2, cy = H / 2, scan = (a, step, loose = false) => {
-      const c2 = Math.cos(a), s2 = Math.sin(a), out = [];
+      const c2 = Math.cos(a), s4 = Math.sin(a), out = [];
       for (let k = 0; k < 4; k++) {
         const ax = k % 2, A2 = ax ? W : H, B = ax ? H : W, sg = k < 2 ? -1 : 1;
-        const N = Math.floor(A2 * 0.6), V = new Float32Array(N), O = new Float32Array(N), T = Math.floor(B / step);
+        const N = Math.floor(A2 * 0.6), V = new Float32Array(N), O = new Float32Array(N), T2 = Math.floor(B / step);
         let tot = 0;
         const col = new Float32Array(N + 24);
-        for (let q = 0; q < T; q++) {
+        for (let q = 0; q < T2; q++) {
           const t = q * step - B / 2;
           for (let d = 0; d < N + 24; d++) {
-            const r = sg * (A2 / 2 - (d - 8)), u2 = ax ? r : t, v2 = ax ? t : r, x = Math.round(cx + u2 * c2 - v2 * s2), y = Math.round(cy + u2 * s2 + v2 * c2);
+            const r = sg * (A2 / 2 - (d - 8)), u2 = ax ? r : t, v2 = ax ? t : r, x = Math.round(cx + u2 * c2 - v2 * s4), y = Math.round(cy + u2 * s4 + v2 * c2);
             col[d] = x < 0 || y < 0 || x >= W || y >= H ? -1 : L[y * W + x];
           }
           tot++;
@@ -2222,7 +2256,7 @@ kbd {
         return b < 0 ? o : { ...o, d: b, v: Math.min(0.29, F[k].S[b]) };
       });
     }
-    const lim = (k) => R[k].d < 0 ? 0 : R[k].d + 1, top = -H / 2 + lim(0), left = -W / 2 + lim(1), bot = H / 2 - lim(2), right = W / 2 - lim(3), u = (left + right) / 2, v = (top + bot) / 2, c = Math.cos(A), s = Math.sin(A);
+    const lim = (k) => R[k].d < 0 ? 0 : R[k].d + 1, top = -H / 2 + lim(0), left = -W / 2 + lim(1), bot = H / 2 - lim(2), right = W / 2 - lim(3), u = (left + right) / 2, v = (top + bot) / 2, c = Math.cos(A), s3 = Math.sin(A);
     if (right - left < W * 0.3 || bot - top < H * 0.3) {
       return null;
     }
@@ -2236,7 +2270,7 @@ kbd {
       for (let i = 0; i < n2; i++) {
         let w = 0, t = 0;
         for (let j = 2; j < m - 2; j += 2) {
-          const [p, q] = at2(i, j), x = Math.round(cx + p * c - q * s), y = Math.round(cy + p * s + q * c);
+          const [p, q] = at2(i, j), x = Math.round(cx + p * c - q * s3), y = Math.round(cy + p * s3 + q * c);
           if (x < 0 || y < 0 || x >= W || y >= H) {
             continue;
           }
@@ -2256,8 +2290,8 @@ kbd {
       }
     }
     return {
-      cx: (cx + u * c - v * s) / K,
-      cy: (cy + u * s + v * c) / K,
+      cx: (cx + u * c - v * s3) / K,
+      cy: (cy + u * s3 + v * c) / K,
       w: (right - left) / K,
       h: (bot - top) / K,
       a: A,
@@ -2277,13 +2311,13 @@ kbd {
       return 0.3 * D[i] + 0.59 * D[i + 1] + 0.11 * D[i + 2];
     };
     const edge = (k) => {
-      const c2 = Math.cos(r.a), s2 = Math.sin(r.a), v2 = k % 2, A = v2 ? r.w : r.h, B = v2 ? r.h : r.w, sg = k < 2 ? -1 : 1, out = [], N = 16;
+      const c2 = Math.cos(r.a), s4 = Math.sin(r.a), v2 = k % 2, A = v2 ? r.w : r.h, B = v2 ? r.h : r.w, sg = k < 2 ? -1 : 1, out = [], N = 16;
       for (let q = 0; q < N; q++) {
         const t0 = B * (-0.48 + 0.96 * q / N), t1 = B * (-0.48 + 0.96 * (q + 1) / N), p = [];
         for (let d = -far; d <= far; d++) {
           const a = [];
           for (let t = t0; t < t1; t += 1.5) {
-            const n = sg * (A / 2 - d), u2 = v2 ? n : t, w = v2 ? t : n, l = lum(r.cx + u2 * c2 - w * s2, r.cy + u2 * s2 + w * c2);
+            const n = sg * (A / 2 - d), u2 = v2 ? n : t, w = v2 ? t : n, l = lum(r.cx + u2 * c2 - w * s4, r.cy + u2 * s4 + w * c2);
             if (l >= 0) {
               a.push(l);
             }
@@ -2336,9 +2370,9 @@ kbd {
         mv[k] = Math.max(-lim, Math.min(lim, e[Math.floor(e.length * 0.85)]));
       }
     }
-    const u = (mv[1] - mv[3]) / 2, v = (mv[0] - mv[2]) / 2, c = Math.cos(r.a), s = Math.sin(r.a);
-    r.cx += u * c - v * s;
-    r.cy += u * s + v * c;
+    const u = (mv[1] - mv[3]) / 2, v = (mv[0] - mv[2]) / 2, c = Math.cos(r.a), s3 = Math.sin(r.a);
+    r.cx += u * c - v * s3;
+    r.cy += u * s3 + v * c;
     r.w -= mv[1] + mv[3];
     r.h -= mv[0] + mv[2];
     return r;
@@ -2349,10 +2383,10 @@ kbd {
       if (sides[k] >= 0.45) {
         continue;
       }
-      const c = Math.cos(r.a), s = Math.sin(r.a), v = k % 2, A = v ? r.w : r.h, B = v ? r.h : r.w, sg = k < 2 ? -1 : 1, far = Math.round(A * 0.03), need2 = Math.max(18, B * 0.035);
+      const c = Math.cos(r.a), s3 = Math.sin(r.a), v = k % 2, A = v ? r.w : r.h, B = v ? r.h : r.w, sg = k < 2 ? -1 : 1, far = Math.round(A * 0.03), need2 = Math.max(18, B * 0.035);
       let best = null;
       const at2 = (d, t) => {
-        const n = sg * (A / 2 - d), u = v ? n : t, w = v ? t : n, X = Math.round(r.cx + u * c - w * s), Y = Math.round(r.cy + u * s + w * c);
+        const n = sg * (A / 2 - d), u = v ? n : t, w = v ? t : n, X = Math.round(r.cx + u * c - w * s3), Y = Math.round(r.cy + u * s3 + w * c);
         if (X < 0 || Y < 0 || X >= W || Y >= H) {
           return -1;
         }
@@ -2382,8 +2416,8 @@ kbd {
         continue;
       }
       const m = best.d + 1, g = sg * -m / 2;
-      r.cx += v ? g * c : -g * s;
-      r.cy += v ? g * s : g * c;
+      r.cx += v ? g * c : -g * s3;
+      r.cy += v ? g * s3 : g * c;
       if (v) {
         r.w -= m;
       } else {
@@ -2398,8 +2432,8 @@ kbd {
     }
     const F = A.boxes.map((b) => b.full), free = A.boxes.filter(
       (_, i) => !F.some((q, k) => {
-        const o = F[i], dx = o.cx - q.cx, dy = o.cy - q.cy, c = Math.cos(q.a), s = Math.sin(q.a);
-        return k !== i && q.w * q.h > o.w * o.h && Math.abs(dx * c + dy * s) < q.w / 2 && Math.abs(dy * c - dx * s) < q.h / 2;
+        const o = F[i], dx = o.cx - q.cx, dy = o.cy - q.cy, c = Math.cos(q.a), s3 = Math.sin(q.a);
+        return k !== i && q.w * q.h > o.w * o.h && Math.abs(dx * c + dy * s3) < q.w / 2 && Math.abs(dy * c - dx * s3) < q.h / 2;
       })
     );
     if (free.filter((b) => !b.why.includes("contour incertain")).length > 1) {
@@ -2428,10 +2462,10 @@ kbd {
           r += D[i];
           b += D[i + 2];
         }
-        let s = 0, top = 0;
+        let s3 = 0, top = 0;
         for (let i = 0; i < 256; i++) {
-          s += h[i] - (i > 27 ? h[i - 28] : 0);
-          top = Math.max(top, s);
+          s3 += h[i] - (i > 27 ? h[i - 28] : 0);
+          top = Math.max(top, s3);
         }
         const u = top / v.length, l = v.sort((p, q) => p - q)[v.length >> 1], c = (r - b) / v.length;
         flat = Math.max(flat, u);
@@ -2445,7 +2479,7 @@ kbd {
     }
     return free >= 1;
   }
-  function framed(img, LEN = 0.3, T = 12) {
+  function framed(img, LEN = 0.3, T2 = 12) {
     const K = 360 / Math.max(img.width, img.height), W = Math.round(img.width * K), H = Math.round(img.height * K), D = img.data, C = [0, 1, 2].map(() => new Float32Array(W * H)), n = new Uint16Array(W * H);
     for (let y = 0; y < img.height; y += 2) {
       const Y = Math.min(H - 1, Math.floor(y * K));
@@ -2465,10 +2499,10 @@ kbd {
     const S = Math.ceil(Math.hypot(W, H)), min = LEN * Math.min(W, H), tol = 0.035 * Math.max(W, H) + 2;
     const lo = [999, 999];
     for (let g = -15; g <= 15; g++) {
-      const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = new Int32Array(S * S).fill(-1);
+      const a = g * Math.PI / 180, c = Math.cos(a), s3 = Math.sin(a), R = new Int32Array(S * S).fill(-1);
       for (let y = 0; y < S; y++) {
         for (let x = 0; x < S; x++) {
-          const u = x - S / 2, v = y - S / 2, X = Math.round(W / 2 + u * c - v * s), Y = Math.round(H / 2 + u * s + v * c);
+          const u = x - S / 2, v = y - S / 2, X = Math.round(W / 2 + u * c - v * s3), Y = Math.round(H / 2 + u * s3 + v * c);
           if (X >= 0 && Y >= 0 && X < W && Y < H) {
             R[y * S + x] = Y * W + X;
           }
@@ -2495,7 +2529,7 @@ kbd {
               continue;
             }
             const d = [C[0][A] - C[0][B], C[1][A] - C[1][B], C[2][A] - C[2][B]], m = Math.hypot(...d) / 1.73;
-            if (m > T && (st < 0 || d[0] * sum[0] + d[1] * sum[1] + d[2] * sum[2] >= 0)) {
+            if (m > T2 && (st < 0 || d[0] * sum[0] + d[1] * sum[1] + d[2] * sum[2] >= 0)) {
               if (st < 0) {
                 st = t;
               }
@@ -2625,12 +2659,12 @@ kbd {
       };
     };
   });
-  var remember = async (k, h) => idb("readwrite", (s) => s.put(h, k)).catch(() => {
+  var remember = async (k, h) => idb("readwrite", (s3) => s3.put(h, k)).catch(() => {
   });
   var isImg = (n) => /^[^.~].*\.(jpe?g|png|bmp|webp)$/i.test(n);
   async function watchDir(d, { onScan, onBad, skipExisting, every = 1500, onLost }) {
     const seenF = /* @__PURE__ */ new Map(), last = /* @__PURE__ */ new Map(), tries = /* @__PURE__ */ new Map();
-    let stop = false, running = false, timer = 0, first = true;
+    let stop = false, running = false, timer = 0, first2 = true;
     const stopped = () => stop;
     const list = async () => {
       const out = [];
@@ -2669,7 +2703,7 @@ kbd {
           if (stopped()) {
             break;
           }
-          if (first && skipExisting) {
+          if (first2 && skipExisting) {
             seenF.set(n, sig);
             continue;
           }
@@ -2694,7 +2728,7 @@ kbd {
           seenF.set(n, sig);
           await onScan(f);
         }
-        first = false;
+        first2 = false;
       } catch (e) {
         if (errorName(e) === "NotAllowedError" || errorName(e) === "NotFoundError") {
           end();
@@ -2762,6 +2796,582 @@ kbd {
     return n;
   }
 
+  // src/store.ts
+  var store = {
+    get: (k) => {
+      try {
+        return localStorage.getItem(k);
+      } catch {
+        return null;
+      }
+    },
+    set: (k, v) => {
+      try {
+        localStorage.setItem(k, v);
+      } catch {
+      }
+    }
+  };
+  var recall = (k) => {
+    try {
+      return JSON.parse(store.get(k) ?? "null");
+    } catch {
+      return null;
+    }
+  };
+
+  // src/i18n/guide.en.html
+  var guide_en_default = `<h3>Just once: set up the folders</h3>
+<ol><li>Create two folders, for example <b>Documents/Scans</b> and <b>Pictures/Family photos</b>. Chrome does not accept Documents, Desktop or Downloads themselves: it has to be a folder inside them.</li>
+<li>In Epson Scan 2, choose <b>Scans</b> as the folder.</li>
+<li>Here, click <b>Watch a scan folder</b> and choose <b>Scans</b>. Then click <b>Choose where to save photos</b> and choose <b>Family photos</b>.</li></ol>
+<p>Use Chrome or Edge. The browser asks for permission again each time the page is opened.</p>
+<h3>1. Place the photos</h3>
+<p>Wipe the glass. Lay the photos face down, 1 cm (½ inch) apart and away from the edges. They can be slightly crooked: the page straightens them.</p>
+<h3>2. Set up Epson Scan 2</h3>
+<ul><li>Mode: <b>Photo</b></li><li>Image type: <b>Color</b>, even for black and white. The page finds the photos by the tint of their paper.</li><li>Resolution: <b>600 dpi</b></li><li>Format: <b>PNG</b>, or JPEG</li>
+<li>Click Preview, then untick <b>Thumbnail</b>: a single image of the whole glass is needed.</li><li>Turn off the <b>AUTO</b> icon in the preview and every correction in the advanced settings.</li></ul>
+<p>In Document Mode, choose A4 or Letter and turn off “Remove Background”.</p>
+<p>Click Scan. If the folder is being watched, the scan shows up here by itself within seconds.</p>
+<h3>3. Check the frames</h3>
+<p>The bright part is kept, the darkened part is cut off. Move the mouse over an edge: a magnifier shows whether the line follows the photo.</p>
+<ul><li>Look closer: double-click the photo. <kbd>Esc</kbd> goes back to the whole scan.</li><li>Frame in the wrong place: drag a side, or click the frame and drag the white dots.</li><li>Crooked frame: drag the dot inside, at the top.</li><li>Missed photo: draw a frame around it with the mouse.</li><li>Unwanted frame: click ✕ on the right.</li><li>Sideways photo: click ↻.</li></ul>
+<p>Green frame, <span class="good">Perfect</span>: every check agrees. Dashed orange frame, <span class="flag">To check</span>: the page says which photo to look at. White frame, <span class="modif">Edited</span>: the frame was changed by hand, so the page no longer judges it.</p>
+<p>Once the scan looks right, click <b>Looks good, next scan</b>, or press <kbd>Enter</kbd>. Made a mistake? <b>Previous scan</b> goes back to it, even if it has already been saved.</p>
+<h3>What do the warnings mean?</h3>
+<ul><li>Does the frame follow the edges: the measurements do not all agree. Look at all four sides.</li><li>White border: the page cannot tell the paper from a bright area of the photo, such as a sky.</li><li>A corner seems to be missing: the photo is damaged, or the frame is too large.</li><li>Another photo is very close: the two touch or overlap.</li><li>The photo touches the edge of the scan: it may have been partly off the glass. If so, scan it again.</li><li>Something is left outside the frames: a photo may have been missed.</li></ul>
+<p>The page measures; it does not understand the picture. To begin with, check a few “Perfect” scans too. A photo without a white border may be flagged even though it is fine.</p>
+<p>With a watched folder, a high sound means a perfect scan and a low sound means a scan to check.</p>
+<h3>An ordinary photo in the batch?</h3>
+<p>When there is clearly nothing to crop, the page shows <b>Whole</b> and copies the file unchanged, without year or keywords. When in doubt, it asks, because an old print photographed on a table looks like an ordinary photo. It mostly recognizes black and white or sepia prints: old color photos photographed on a table need to be checked one by one.</p>
+<h3>Redo photos that were badly cropped</h3>
+<p>Find the files in Finder or File Explorer, then drop them here, as many as needed. In LightCraft: select the photos, then Photo ▸ Show in Finder. The page straightens them and removes what is left of the white border. These photos always need checking: a quick look, then <kbd>Enter</kbd>. The page cannot bring back a part that was already cut off: for those photos, start again from the full scan.</p>
+<p>The date, caption, keywords and tagged faces already stored in a JPEG or PNG photo are carried over to the new one. <b>Leave the Year box empty</b> to keep their dates: a year typed there replaces them, unless it is already the same.</p>
+<p>These photos keep their file name, so the old version is easy to find. Nearly all of them will be “To check”, because there is no background around them. Choosing another save folder avoids mixing them with the old ones.</p>
+<h3>Write a caption</h3>
+<p>Under each photo, type who is in it, the place, or what is written on the back. <kbd>Enter</kbd> finishes typing. The caption is stored in the file and LightCraft finds it when searching. If the photo already had one, it is shown and can be edited.</p>
+<p>A perfect scan that is saved automatically leaves before anything can be typed: untick that box to add captions.</p>
+<h3>Mark the photos to repair</h3>
+<p>Under each photo, click <b>Torn</b> or <b>Damaged</b>. The page ticks “Torn” by itself when it sees the scanner background inside the print; it does not see stains, creases or scratches.</p>
+<p>In LightCraft these photos get a red label and the keywords “torn” or “damaged”, plus “to repair”. Other keywords can be added to a whole batch in Settings.</p>
+<h3>4. Save</h3>
+<p>Enter a name and, if useful, a year. Click Save: only perfect or checked scans are saved, and a ✓ marks the finished ones. Then click “Remove saved scans” and carry on. Work in batches of about 25 scans so the computer does not slow down.</p>
+<p>Each photo keeps the format of the scan: lossless PNG, or JPEG. For files about 4 times smaller, choose “Format: JPEG” in Settings.</p>
+<p><b>To go faster</b>, tick “Save perfect scans automatically”: they are saved and removed from the list, leaving only the scans to check. Enter the name, year and keywords before scanning. A perfect scan is saved right away: to mark photos as “Damaged” by hand, leave the box unticked. A scan edited by hand is saved only once approved. After closing the page, click “Resume watching”: the settings come back, and scans already saved are not loaded again.</p>
+<p>The year is stored as July 1, because a photo file has no way to say “around 1945”. Remember to change or clear it for the next batch.</p>
+<p>Each scan keeps the name, year and keywords shown when it arrived. If they change while scans are still waiting, the page asks whether to change them for those scans too.</p>
+<h3>5. Find the photos in LightCraft</h3>
+<p>In LightCraft's import settings, turn on auto import and set the watched folder. Choose exactly the folder of cropped photos, not the folder of scans. Leave the files where they are, without copying them. Try it with a single scan first.</p>
+<p>Correct the frames <b>before</b> saving. A photo deleted here afterwards will show as missing in LightCraft.</p>
+<h3>If something goes wrong</h3>
+<ul><li>Photo not found or edge cut off: choose “Detection: very white paper” in Settings.</li><li>Frame too large: choose “Detection: too much background kept”, or drag the dots.</li><li>Two photos in one frame: delete it and draw two frames.</li><li>The picture is cut into: choose “White border: keep” in Settings.</li><li>Very white paper: lay a black sheet over the photos, then choose “Scanner background: black”.</li><li>Unreadable file: save the scan as PNG or JPEG, not TIFF or PDF.</li><li>The scanner slows down after a long run: leave it on, unused, for 30 minutes.</li></ul>
+<p>To report a bad result: show the scan, click <b>Copy diagnostics</b> in Settings and paste it into a message. It contains measurements and settings, but no photo, file name or caption. Also say what is wrong, for example “photo 2, cut too much on the left”.</p>
+<p>Always keep the original scans.</p>
+<h3>Shortcuts</h3>
+<ul><li><kbd>←</kbd> <kbd>→</kbd>: previous or next scan</li><li><kbd>Enter</kbd>: scan checked, go to the next one in doubt</li><li><kbd>↑</kbd> <kbd>↓</kbd>: select a photo in the scan</li><li><kbd>Shift</kbd> + arrows: move the selected frame · <kbd>Shift</kbd> + <kbd>Alt</kbd> + arrows: resize it · <kbd>,</kbd> <kbd>.</kbd>: tilt it slightly</li><li><kbd>Z</kbd>: enlarge the photo</li><li><kbd>R</kbd>: rotate · <kbd>D</kbd>: torn · <kbd>A</kbd>: damaged · <kbd>Delete</kbd>: delete · <kbd>Esc</kbd>: deselect</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, or <kbd>Cmd</kbd>+<kbd>Z</kbd> on Mac: undo</li></ul>
+<h3>Source code and license</h3>
+<p>The tool is free and open source, under the MIT license. It can be copied, modified and redistributed, as long as the author and license notice is kept. The code is on <a href="https://github.com/tetienne/decoupe-photos" target="_blank" rel="noopener">GitHub</a>.</p>
+`;
+
+  // src/i18n/en.ts
+  var s = (n) => n === 1 ? "" : "s";
+  var nPhotos = (n) => `${n} photo${s(n)}`;
+  var nScans = (n) => `${n} scan${s(n)}`;
+  var nSaved = (n) => `${nPhotos(n)} saved`;
+  var WORD = { name: "the name", year: "the year", kw: "the keywords" };
+  var en = {
+    seo: {
+      description: "Free tool to crop, straighten and remove the white border from old photos scanned several at a time. Runs in the browser, without uploading the photos.",
+      imageAlt: "Drawing of a scan with four old photos, each surrounded by a green frame",
+      browsers: "Chrome or Edge to save into a folder; Firefox and Safari with a ZIP file",
+      features: [
+        "Detects every photo in a scan",
+        "Straightens crooked photos",
+        "Removes the white border",
+        "Flags the frames that need checking",
+        "Watches the scanner folder",
+        "Fixes photos that were badly cropped",
+        "Writes date, caption and keywords into the files"
+      ]
+    },
+    page: {
+      title: "Découpe photos: automatically crop the photos in a scan",
+      open: "Add scans",
+      watch: "Watch a scan folder",
+      undo: "Undo",
+      undoTip: "Undo the last change (Ctrl+Z, or Cmd+Z on Mac)",
+      more: "Settings",
+      help: "User guide",
+      source: "Source code on GitHub",
+      lang: "Language",
+      name: "Name",
+      year: "Year",
+      yearTip: "Optional. Used to sort the photos by date in LightCraft.",
+      dir: "Choose where to save photos",
+      dirTip: "Choose the folder where cropped photos are saved",
+      auto: "Save perfect scans automatically",
+      autoTip: "Scans without any doubt are saved, then removed from the list. Only the ones to look at remain.",
+      clear: "Remove saved scans",
+      save: "Save",
+      optSaved: "Saved photos",
+      edge: "White border",
+      edgeCut: "remove",
+      edgeKeep: "keep",
+      tone: "Tone",
+      toneOrig: "original",
+      toneBw: "black and white",
+      fmt: "Format",
+      fmtSame: "same as the scan",
+      kw: "Keywords",
+      kwTip: "Separated by commas. Added to every saved photo.",
+      kwExample: "family, Brittany",
+      saveall: "Also save scans to check",
+      optDetect: "Photo detection",
+      bg: "Scanner background",
+      bgLight: "white",
+      bgDark: "black",
+      sens: "Detection",
+      sensAuto: "automatic",
+      sensWhite: "very white paper",
+      sensLoose: "too much background kept",
+      redo: "Detect again on this scan",
+      redoall: "Detect again on all unsaved scans",
+      optMisc: "Other",
+      snd: "Sound for each watched scan",
+      diag: "Copy diagnostics",
+      diagTip: "Copies measurements to paste into a message. No photo, file name or caption.",
+      scans: "Scans",
+      only: "To check only",
+      back: "↩ Previous scan",
+      unzoom: "Full view (Esc)",
+      addMore: "Add more scans",
+      backLast: "↩ Back to the last approved scan",
+      drop: "Drop scans here",
+      intro: "The old photos in a scan are cropped, straightened and freed of their white border automatically.",
+      steps: `<li>Lay several photos on the glass, face down. Leave 1 cm (½ inch) between them and around the edges.</li>
+<li>Scan in color, at 600 dpi, as PNG or JPEG.</li>
+<li>Drop the files here, or watch the folder where the scanner puts them. Each photo gets a frame: green if all is well, orange if it needs checking.</li>
+<li>Check the orange frames, then click Save.</li>`,
+      pick: "Choose scans",
+      crops: "Photos in the current scan",
+      close: "Close",
+      guide: guide_en_default
+    },
+    reasons: {
+      "photo entière ou tirage": "A photo to keep whole, or an old print on a table? Approve, or draw a frame.",
+      "photo déjà découpée": "Photo already cropped: check all four edges.",
+      "un bord est peu visible": "One edge blends into the paper: the frame may be slightly too wide.",
+      "contour incertain": "Does the frame follow the edges? If not, drag the white dots.",
+      "bord blanc incertain": "Is there some white border left, or is part of the picture missing?",
+      "trop près d'une autre photo": "Another photo is very close: check that the frame does not include part of it.",
+      "bord blanc très inégal": "The white border is uneven: check that the picture is complete.",
+      "bord blanc trouvé sur 3 côtés seulement": "One of the four sides is uncertain: check all four.",
+      "coin manquant ou déchiré": "A corner seems to be missing: damaged photo, or frame too large?",
+      "forme inhabituelle": "Very long photo: are there two in the frame?",
+      "touche le bord du scan": "The photo touches the edge of the scan: it may be cut off.",
+      "le papier dépasse du scan": "The paper extends past the scan: its edge is cut off.",
+      "aucun fond visible autour": "No background visible around it: check all four edges.",
+      "une autre photo semble posée dessus": "Another photo seems to be lying on top."
+    },
+    notes: {
+      "quelque chose reste hors des cadres": "Something is left outside the frames",
+      "aucune photo trouvée": "No photo found: draw a frame with the mouse",
+      "le nombre de photos est incertain": "The number of photos is uncertain",
+      "scan en niveaux de gris": "Grayscale scan: scan again in color",
+      "résolution faible": "Low-detail scan: scan again at 600 dpi"
+    },
+    tags: { torn: "torn", worn: "damaged" },
+    toRepair: "to repair",
+    lost: "File missing",
+    checked: "Checked",
+    toCheck: "To check",
+    edited: "Edited",
+    whole: "Whole",
+    perfect: "Perfect",
+    photos: nPhotos,
+    noName: "no name or year",
+    tally: (bad, good) => `${bad} to check · ${good} good`,
+    lostLong: "⚠ Scan file changed or deleted: remove this scan from the list, then add it again.",
+    nothingToCut: "✓ Nothing to crop: photo kept as is",
+    checkedLong: (n) => `✓ Checked: ${nPhotos(n)}`,
+    perfectLong: (n) => `✓ Perfect crop: ${nPhotos(n)}`,
+    editedLong: "✎ Edited",
+    toCheckLong: (l) => `⚠ To check${l.length ? `: photo${s(l.length)} ${l.join(", ")}` : ""}`,
+    approveToSave: "Approve it to save it.",
+    approveIfRight: "If the frame looks right, approve it.",
+    okNext: "Looks good, next scan",
+    okLast: "Looks good",
+    okNone: "No photo here, continue",
+    nextToCheck: "Next scan to check",
+    photo: (i) => `Photo ${i}`,
+    pixels: (w, h) => `${w} × ${h} pixels`,
+    doubleClick: "Double-click: enlarge",
+    enlarge: (i) => `Enlarge, photo ${i}`,
+    rotate: (i) => `Rotate a quarter turn, photo ${i}`,
+    remove: (i) => `Delete the frame, photo ${i}`,
+    ofPhoto: (t, i) => `${t}, photo ${i}`,
+    tagTip: "Label read by LightCraft",
+    caption: (i) => `Caption, photo ${i}`,
+    captionExample: "Caption: who, where, when…",
+    removeScan: "Remove this scan from the list",
+    scanLabel: (f) => `Scan ${f}`,
+    saveN: (n) => `Save ${nPhotos(n)}`,
+    saveUpdate: "Update the folder",
+    saveTip: "Save the perfect scans and the checked scans.",
+    saveTipCheck: "Check the orange scans first.",
+    savedIn: (d) => `Photos: ${d}`,
+    stopWatching: (d) => `Stop watching “${d}”`,
+    resumeWatching: (d) => `Resume watching “${d}”`,
+    finished: (n, watching) => `✓ ${watching ? "" : "Finished: "}${nSaved(n)}`,
+    inFolder: (d) => `In the folder “${d}”.`,
+    waitingNext: "Waiting for the next scan.",
+    stayHere: "The photos stay on this computer.",
+    waitingIn: (d) => `Waiting for scans in “${d}”.`,
+    position: (i, k, n) => `Scan ${i} of ${k}, ${nPhotos(n)}.`,
+    leftToCheck: (n) => `${nScans(n)} to check.`,
+    allGood: "All good, ready to save.",
+    savedAlone: (n) => `${nSaved(n)} automatically.`,
+    series: (l) => `Current batch: ${l}.`,
+    seriesAgain: (l) => `Restored from last time: ${l}.`,
+    changeSeries: "Change it for a new batch.",
+    autoLater: "Automatic saving will resume when the folder is watched again.",
+    unreadable: (l) => `Unreadable in the watched folder: ${l.join(", ")}. Scan again as PNG or JPEG.`,
+    analysing: (i, n, f) => `Analyzing ${i} of ${n}: ${f}…`,
+    detecting: (i, n) => `Detecting ${i} of ${n}…`,
+    saving: (i, n) => `Saving ${i} of ${n}…`,
+    savedTo: (n, l) => `${nSaved(n)} in the folder “${l.join("” and “")}”.`,
+    savedZip: (n, f) => `${nSaved(n)} in ${f}, in the downloads. To write straight into a folder, open this page in Chrome or Edge.`,
+    remaining: (n) => `${nScans(n)} still to check.`,
+    diagCopied: "Diagnostics copied, without photos or names. Paste them into a message and say what is wrong.",
+    diagSaved: "Diagnostics saved in the downloads: diagnostic.txt. The file contains no photos or names.",
+    cannotRead: (l) => `Cannot read: ${l.join(", ")}. Save this scan as PNG or JPEG, then try again.`,
+    sameFolder: "Two different folders are needed: one for the scans, one for the cropped photos.",
+    cannotOpen: "This folder cannot be opened. Choose another one, for example inside Pictures.",
+    cannotWatch: "This folder cannot be watched. Choose another one, for example Documents/Scans.",
+    watchStopped: "Watching has stopped: the folder is no longer available. Click “Resume” to start again.",
+    badYear: "The year must have 4 digits, for example 1945. The box can also stay empty.",
+    otherTab: "Another tab is saving. Wait for it to finish, then try again.",
+    someLost: (n, l) => `${nSaved(n)}. Scans missing or changed since they were added: ${l.join(", ")}. Add them again.`,
+    saveFailed: "Saving has stopped. Check that the folder still exists and that there is enough space, then try again: scans marked ✓ will not be redone.",
+    autoNeeds: "Automatic saving needs Chrome or Edge.",
+    askEmpty: "No photo in this scan. Remove it from the list?",
+    askRemove: "This scan has unsaved photos. Remove it anyway? The scan file is not deleted.",
+    askReuse: (n) => `Also apply this setting to the scans already saved (${n})? Their files will be replaced.`,
+    askTwice: (n) => `${nScans(n)} already saved. Adding again will create duplicates. Continue?`,
+    askLoad: (d, n) => `“${d}” contains ${n} image${s(n)} not saved yet. OK to load, Cancel to wait for new scans only.`,
+    askSeries: (n, k, was, now) => `${nScans(n)} waiting: ${WORD[k]} is “${was}”.
+
+OK: change to “${now || "nothing"}”.
+Cancel: keep “${was}”. “${now || "nothing"}” will be used for the next scans.`
+  };
+
+  // src/i18n/guide.fr.html
+  var guide_fr_default = `<h3>Une seule fois : préparer les dossiers</h3>
+<ol><li>Créer deux dossiers, par exemple <b>Documents/Scans</b> et <b>Images/Photos famille</b>. Chrome n'accepte pas Documents, Bureau ou Téléchargements eux-mêmes : il faut un dossier à l'intérieur.</li>
+<li>Dans Epson Scan 2, choisir <b>Scans</b> comme dossier.</li>
+<li>Ici, cliquer sur <b>Surveiller un dossier de scans</b> et choisir <b>Scans</b>. Cliquer ensuite sur <b>Choisir où enregistrer les photos</b> et choisir <b>Photos famille</b>.</li></ol>
+<p>Utiliser Chrome ou Edge. À chaque ouverture de la page, le navigateur redemande l'autorisation.</p>
+<h3>1. Placer les photos</h3>
+<p>Essuyer la vitre. Poser les photos face vers le bas, avec 1 cm entre elles et avec les bords. Elles peuvent être un peu de travers : la page les redresse.</p>
+<h3>2. Régler Epson Scan 2</h3>
+<ul><li>Mode : <b>Photo</b></li><li>Type d'image : <b>Couleur</b>, même pour du noir et blanc. La page repère les photos grâce à la teinte du papier.</li><li>Résolution : <b>600 ppp</b></li><li>Format : <b>PNG</b>, ou JPEG</li>
+<li>Cliquer sur Aperçu, puis décocher <b>Miniature</b> : il faut une seule image de toute la vitre.</li><li>Désactiver l'icône <b>AUTO</b> de l'aperçu et toutes les corrections des paramètres avancés.</li></ul>
+<p>En Mode Document, choisir A4 et désactiver « Retirer arrière-plan ».</p>
+<p>Cliquer sur Numériser. Si le dossier est surveillé, le scan arrive ici tout seul en quelques secondes.</p>
+<h3>3. Vérifier les cadres</h3>
+<p>La partie claire sera gardée, la partie assombrie sera coupée. Au passage de la souris sur un bord, une loupe montre si le trait suit bien la photo.</p>
+<ul><li>Voir de près : double-cliquer sur la photo. <kbd>Échap</kbd> revient au scan entier.</li><li>Cadre mal placé : tirer un côté, ou cliquer dessus et tirer les ronds blancs.</li><li>Cadre penché : tirer le rond à l'intérieur, en haut.</li><li>Photo oubliée : tracer un cadre autour, à la souris.</li><li>Cadre en trop : cliquer sur ✕ à droite.</li><li>Photo couchée : cliquer sur ↻.</li></ul>
+<p>Cadre vert, <span class="good">Parfait</span> : tous les contrôles concordent. Cadre orange en pointillés, <span class="flag">À vérifier</span> : la page dit quelle photo regarder. Cadre blanc, <span class="modif">Modifié</span> : le cadre a été changé à la main, la page ne le juge plus.</p>
+<p>Une fois le scan vérifié, cliquer sur <b>C'est bon, scan suivant</b>, ou appuyer sur <kbd>Entrée</kbd>. Une erreur ? <b>Scan précédent</b> y revient, même s'il est déjà enregistré.</p>
+<h3>Que veulent dire les alertes ?</h3>
+<ul><li>Le cadre suit-il bien les bords : les mesures ne sont pas toutes d'accord. Regarder les quatre côtés.</li><li>Bord blanc : la page hésite entre le papier et une zone claire de la photo, comme un ciel.</li><li>Un coin semble manquer : la photo est abîmée, ou le cadre déborde.</li><li>Une autre photo est tout près : les deux se touchent ou se chevauchent.</li><li>La photo touche le bord du scan : elle dépassait peut-être de la vitre. Dans ce cas, la rescanner.</li><li>Quelque chose reste hors des cadres : une photo a peut-être été oubliée.</li></ul>
+<p>La page mesure, elle ne comprend pas l'image. Au début, contrôler aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
+<p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à vérifier.</p>
+<h3>Une photo ordinaire dans le lot ?</h3>
+<p>Quand il n'y a clairement rien à découper, la page affiche <b>Entière</b> et copie le fichier à l'identique, sans année ni mots-clés. Dans le doute, elle demande, car un vieux tirage photographié sur une table ressemble à une photo ordinaire. Elle repère surtout les tirages en noir et blanc ou sépia : les vieilles photos en couleurs photographiées sur une table sont à vérifier une par une.</p>
+<h3>Reprendre des photos déjà mal découpées</h3>
+<p>Retrouver les fichiers dans le Finder ou l'Explorateur, puis les déposer ici, sans limite de nombre. Dans LightCraft : sélectionner les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire le bord blanc qui reste. Ces photos sont toujours à vérifier : un coup d'œil, puis <kbd>Entrée</kbd>. Mais la page ne peut pas retrouver un morceau déjà coupé : pour ces photos, repartir du scan complet.</p>
+<p>La date, la légende, les mots-clés et les visages repérés déjà inscrits dans une photo JPEG ou PNG sont repris dans la nouvelle. <b>Laisser la case Année vide</b> pour garder leurs dates : une année tapée les remplace, sauf si c'est déjà la même.</p>
+<p>Ces photos gardent leur nom de fichier, pour retrouver facilement l'ancienne version. Presque toutes seront « À vérifier », car il manque du fond autour. Choisir un autre dossier d'enregistrement évite de les mélanger avec les anciennes.</p>
+<h3>Écrire une légende</h3>
+<p>Sous chaque photo, taper qui est dessus, le lieu, ou ce qui est écrit au dos. <kbd>Entrée</kbd> termine la saisie. La légende est inscrite dans le fichier et LightCraft la retrouve dans sa recherche. Si la photo en avait déjà une, elle s'affiche et reste modifiable.</p>
+<p>Un scan parfait enregistré automatiquement part avant toute saisie : décocher cette case pour mettre des légendes.</p>
+<h3>Repérer les photos à réparer</h3>
+<p>Sous chaque photo, cliquer sur <b>Déchirée</b> ou <b>Abîmée</b>. La page coche elle-même « Déchirée » quand elle voit le fond du scanner dans le tirage ; elle ne voit ni les taches, ni les plis, ni les rayures.</p>
+<p>Ces photos reçoivent dans LightCraft une étiquette rouge et les mots-clés « déchirée » ou « abîmée », plus « à réparer ». D'autres mots-clés peuvent être ajoutés à toute une série dans Réglages.</p>
+<h3>4. Enregistrer</h3>
+<p>Indiquer un nom et, au besoin, une année. Cliquer sur Enregistrer : seuls les scans parfaits ou vérifiés partent, et un ✓ marque les scans terminés. Cliquer ensuite sur « Retirer les scans enregistrés » et continuer. Avancer par séries de 25 scans environ, pour ne pas ralentir l'ordinateur.</p>
+<p>Chaque photo garde le format du scan : PNG sans perte, ou JPEG. Pour des fichiers environ 4 fois plus légers, choisir « Format : JPEG » dans Réglages.</p>
+<p><b>Pour aller vite</b>, cocher « Enregistrer automatiquement les scans parfaits » : ils sont enregistrés puis retirés de la liste, et il ne reste que les scans à vérifier. Indiquer le nom, l'année et les mots-clés avant de scanner. Un scan parfait part tout de suite : pour marquer des photos « Abîmée » à la main, laisser la case décochée. Un scan retouché à la main n'est enregistré qu'après validation. Après une fermeture de la page, cliquer sur « Reprendre la surveillance » : les réglages reviennent, et les scans déjà enregistrés ne sont pas repris.</p>
+<p>L'année est enregistrée comme le 1<sup>er</sup> juillet, car un fichier photo ne sait pas dire « vers 1945 ». Penser à la changer ou à la vider pour la série suivante.</p>
+<p>Chaque scan garde le nom, l'année et les mots-clés affichés à son arrivée. S'ils changent alors que des scans attendent encore, la page demande s'il faut les changer aussi pour eux.</p>
+<h3>5. Retrouver les photos dans LightCraft</h3>
+<p>Réglages ▸ Importation ▸ Importation automatique ▸ Dossier surveillé. Choisir exactement le dossier des photos découpées, pas celui des scans. Laisser les fichiers à leur place, sans les copier. Faire d'abord un essai avec un seul scan.</p>
+<p>Corriger les cadres <b>avant</b> d'enregistrer. Une photo supprimée ici après coup apparaîtra comme manquante dans LightCraft.</p>
+<h3>En cas de problème</h3>
+<ul><li>Photo non trouvée ou bord coupé : choisir « Détection : papier très blanc » dans Réglages.</li><li>Cadre trop grand : choisir « Détection : trop de fond gardé », ou tirer les ronds.</li><li>Deux photos dans un cadre : le supprimer et tracer deux cadres.</li><li>L'image est rognée : choisir « Bord blanc : garder » dans Réglages.</li><li>Papier très blanc : poser une feuille noire par-dessus les photos, puis choisir « Fond du scanner : noir ».</li><li>Fichier illisible : enregistrer le scan en PNG ou en JPEG, pas en TIFF ni en PDF.</li><li>Le scanner ralentit après une longue série : le laisser allumé sans l'utiliser pendant 30 minutes.</li></ul>
+<p>Pour signaler un mauvais résultat : afficher le scan en question, cliquer sur <b>Copier le diagnostic</b> dans Réglages et le coller dans un message. Il contient des mesures et les réglages, mais ni photo, ni nom de fichier, ni légende. Préciser aussi ce qui ne va pas, par exemple « photo 2, trop coupée à gauche ».</p>
+<p>Toujours garder les scans d'origine.</p>
+<h3>Raccourcis</h3>
+<ul><li><kbd>←</kbd> <kbd>→</kbd> : scan précédent ou suivant</li><li><kbd>Entrée</kbd> : scan vérifié, passer au prochain scan douteux</li><li><kbd>↑</kbd> <kbd>↓</kbd> : choisir une photo du scan</li><li><kbd>Maj</kbd> + flèches : déplacer le cadre choisi · <kbd>Maj</kbd> + <kbd>Alt</kbd> + flèches : changer sa taille · <kbd>,</kbd> <kbd>.</kbd> : le pencher un peu</li><li><kbd>Z</kbd> : agrandir la photo</li><li><kbd>R</kbd> : pivoter · <kbd>D</kbd> : déchirée · <kbd>A</kbd> : abîmée · <kbd>Suppr</kbd> : supprimer · <kbd>Échap</kbd> : désélectionner</li><li><kbd>Ctrl</kbd>+<kbd>Z</kbd>, ou <kbd>Cmd</kbd>+<kbd>Z</kbd> sur Mac : annuler</li></ul>
+<h3>Code source et licence</h3>
+<p>L'outil est libre et gratuit, sous licence MIT. Il peut être copié, modifié et redistribué, à condition de garder la mention de l'auteur et de la licence. Le code est sur <a href="https://github.com/tetienne/decoupe-photos" target="_blank" rel="noopener">GitHub</a>.</p>
+`;
+
+  // src/i18n/fr.ts
+  var s2 = (n) => n > 1 ? "s" : "";
+  var nPhotos2 = (n) => `${n} photo${s2(n)}`;
+  var nScans2 = (n) => `${n} scan${s2(n)}`;
+  var nSaved2 = (n) => `${nPhotos2(n)} enregistrée${s2(n)}`;
+  var WORD2 = { name: "le nom", year: "l'année", kw: "les mots-clés" };
+  var page = {
+    title: "Découpe photos : découper automatiquement les photos d'un scan",
+    open: "Ajouter des scans",
+    watch: "Surveiller un dossier de scans",
+    undo: "Annuler",
+    undoTip: "Annuler la dernière modification (Ctrl+Z, ou Cmd+Z sur Mac)",
+    more: "Réglages",
+    help: "Mode d'emploi",
+    source: "Code source sur GitHub",
+    lang: "Langue",
+    name: "Nom",
+    year: "Année",
+    yearTip: "Facultatif. Sert à classer les photos par date dans LightCraft.",
+    dir: "Choisir où enregistrer les photos",
+    dirTip: "Choisir le dossier où enregistrer les photos découpées",
+    auto: "Enregistrer automatiquement les scans parfaits",
+    autoTip: "Les scans sans aucun doute sont enregistrés puis retirés de la liste. Il ne reste que ceux à regarder.",
+    clear: "Retirer les scans enregistrés",
+    save: "Enregistrer",
+    optSaved: "Photos enregistrées",
+    edge: "Bord blanc",
+    edgeCut: "retirer",
+    edgeKeep: "garder",
+    tone: "Teinte",
+    toneOrig: "d'origine",
+    toneBw: "noir et blanc",
+    fmt: "Format",
+    fmtSame: "comme le scan",
+    kw: "Mots-clés",
+    kwTip: "Séparés par des virgules. Ajoutés à toutes les photos enregistrées.",
+    kwExample: "famille, Bretagne",
+    saveall: "Enregistrer aussi les scans à vérifier",
+    optDetect: "Détection des photos",
+    bg: "Fond du scanner",
+    bgLight: "blanc",
+    bgDark: "noir",
+    sens: "Détection",
+    sensAuto: "automatique",
+    sensWhite: "papier très blanc",
+    sensLoose: "trop de fond gardé",
+    redo: "Relancer la détection de ce scan",
+    redoall: "Relancer pour tous les scans non enregistrés",
+    optMisc: "Divers",
+    snd: "Son à chaque scan surveillé",
+    diag: "Copier le diagnostic",
+    diagTip: "Copie des mesures à coller dans un message. Ni photo, ni nom de fichier, ni légende.",
+    scans: "Scans",
+    only: "À vérifier seulement",
+    back: "↩ Scan précédent",
+    unzoom: "Vue entière (Échap)",
+    addMore: "Ajouter d'autres scans",
+    backLast: "↩ Revenir au dernier scan validé",
+    drop: "Déposer les scans ici",
+    intro: "Les vieilles photos d'un scan sont découpées, redressées et débarrassées de leur bord blanc automatiquement.",
+    steps: `<li>Poser plusieurs photos sur la vitre, face vers le bas. Laisser 1 cm entre elles et avec les bords.</li>
+<li>Scanner en couleur, à 600 ppp, en PNG ou en JPEG.</li>
+<li>Déposer les fichiers ici, ou surveiller le dossier où le scanner les range. Chaque photo reçoit un cadre : vert si tout va bien, orange s'il faut vérifier.</li>
+<li>Vérifier les cadres orange, puis cliquer sur Enregistrer.</li>`,
+    pick: "Choisir des scans",
+    crops: "Photos du scan affiché",
+    close: "Fermer",
+    guide: guide_fr_default
+  };
+  var reasons = {
+    "photo entière ou tirage": "Photo à garder entière, ou vieux tirage sur une table ? Valider, ou tracer un cadre.",
+    "photo déjà découpée": "Photo déjà découpée : vérifier les quatre bords.",
+    "un bord est peu visible": "Un bord se confond avec le papier : le cadre est peut-être un peu large.",
+    "contour incertain": "Le cadre suit-il bien les bords ? Sinon, tirer les ronds blancs.",
+    "bord blanc incertain": "Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?",
+    "trop près d'une autre photo": "Une autre photo est tout près : vérifier que le cadre n'en prend pas un bout.",
+    "bord blanc très inégal": "Le bord blanc est inégal : vérifier que l'image est entière.",
+    "bord blanc trouvé sur 3 côtés seulement": "Un des quatre côtés est incertain : vérifier les quatre.",
+    "coin manquant ou déchiré": "Un coin semble manquer : photo abîmée, ou cadre trop grand ?",
+    "forme inhabituelle": "Photo très allongée : y en a-t-il deux dans le cadre ?",
+    "touche le bord du scan": "La photo touche le bord du scan : elle est peut-être coupée.",
+    "le papier dépasse du scan": "Le papier dépasse du scan : son bord est coupé.",
+    "aucun fond visible autour": "Pas de fond visible autour : vérifier les quatre bords.",
+    "une autre photo semble posée dessus": "Une autre photo semble posée dessus."
+  };
+  var notes = {
+    "quelque chose reste hors des cadres": "Quelque chose reste hors des cadres",
+    "aucune photo trouvée": "Aucune photo trouvée : tracer un cadre à la souris",
+    "le nombre de photos est incertain": "Le nombre de photos est incertain",
+    "scan en niveaux de gris": "Scan en niveaux de gris : à refaire en couleur",
+    "résolution faible": "Scan peu détaillé : à refaire à 600 ppp"
+  };
+  var tags = { torn: "déchirée", worn: "abîmée" };
+  var fr = {
+    /** Textes pour les moteurs de recherche et les liens partagés ; ils ne s'affichent pas dans la page. */
+    seo: {
+      description: "Outil gratuit pour découper, redresser et retirer le bord blanc des vieilles photos scannées à plusieurs. Dans le navigateur, sans envoyer les photos sur Internet.",
+      imageAlt: "Dessin d'un scan de quatre vieilles photos, chacune entourée d'un cadre vert",
+      browsers: "Chrome ou Edge pour enregistrer dans un dossier ; Firefox et Safari avec un fichier ZIP",
+      features: [
+        "Détecte chaque photo d'un scan",
+        "Redresse les photos penchées",
+        "Retire le bord blanc",
+        "Signale les cadres à vérifier",
+        "Surveille le dossier du scanner",
+        "Reprend les photos déjà mal découpées",
+        "Inscrit la date, la légende et les mots-clés dans les fichiers"
+      ]
+    },
+    page,
+    reasons,
+    notes,
+    tags,
+    toRepair: "à réparer",
+    // état d'un scan
+    lost: "Fichier perdu",
+    checked: "Vérifié",
+    toCheck: "À vérifier",
+    edited: "Modifié",
+    whole: "Entière",
+    perfect: "Parfait",
+    photos: nPhotos2,
+    noName: "sans nom ni année",
+    tally: (bad, good) => `${bad} à vérifier · ${good} bon${s2(good)}`,
+    // bandeau
+    lostLong: "⚠ Fichier du scan modifié ou supprimé : retirer ce scan de la liste, puis l'ajouter de nouveau.",
+    nothingToCut: "✓ Rien à découper : photo gardée telle quelle",
+    checkedLong: (n) => `✓ Vérifié : ${nPhotos2(n)}`,
+    perfectLong: (n) => `✓ Découpage parfait : ${nPhotos2(n)}`,
+    editedLong: "✎ Modifié",
+    toCheckLong: (l) => `⚠ À vérifier${l.length ? ` : photo${s2(l.length)} ${l.join(", ")}` : ""}`,
+    approveToSave: "À valider pour l'enregistrer.",
+    approveIfRight: "Si le cadre convient, valider.",
+    okNext: "C'est bon, scan suivant",
+    okLast: "C'est bon",
+    okNone: "Aucune photo ici, continuer",
+    nextToCheck: "Prochain scan à vérifier",
+    // carte d'une photo
+    photo: (i) => `Photo ${i}`,
+    pixels: (w, h) => `${w} × ${h} pixels`,
+    doubleClick: "Double-clic : agrandir",
+    enlarge: (i) => `Agrandir, photo ${i}`,
+    rotate: (i) => `Pivoter d'un quart de tour, photo ${i}`,
+    remove: (i) => `Supprimer le cadre, photo ${i}`,
+    ofPhoto: (t, i) => `${t}, photo ${i}`,
+    tagTip: "Étiquette lue par LightCraft",
+    caption: (i) => `Légende, photo ${i}`,
+    captionExample: "Légende : qui, où, quand…",
+    removeScan: "Retirer ce scan de la liste",
+    scanLabel: (f) => `Scan ${f}`,
+    // boutons qui changent
+    saveN: (n) => `Enregistrer ${nPhotos2(n)}`,
+    saveUpdate: "Mettre à jour le dossier",
+    saveTip: "Enregistrer les scans parfaits et les scans vérifiés.",
+    saveTipCheck: "Vérifier d'abord les scans orange.",
+    savedIn: (d) => `Photos : ${d}`,
+    stopWatching: (d) => `Ne plus surveiller « ${d} »`,
+    resumeWatching: (d) => `Reprendre la surveillance de « ${d} »`,
+    // écran de fin
+    finished: (n, watching) => `✓ ${watching ? "" : "Terminé : "}${nSaved2(n)}`,
+    inFolder: (d) => `Dans le dossier « ${d} ».`,
+    waitingNext: "En attente du prochain scan.",
+    // ligne de message : chaque texte est une phrase complète
+    stayHere: "Les photos restent sur cet ordinateur.",
+    waitingIn: (d) => `En attente de scans dans « ${d} ».`,
+    position: (i, k, n) => `Scan ${i} sur ${k}, ${nPhotos2(n)}.`,
+    leftToCheck: (n) => `${nScans2(n)} à vérifier.`,
+    allGood: "Tout est bon, prêt à enregistrer.",
+    savedAlone: (n) => `${nSaved2(n)} automatiquement.`,
+    series: (l) => `Série en cours : ${l}.`,
+    seriesAgain: (l) => `Repris de la dernière fois : ${l}.`,
+    changeSeries: "À changer pour une autre série.",
+    autoLater: "L'enregistrement automatique reprendra avec la surveillance du dossier.",
+    unreadable: (l) => `Illisible dans le dossier surveillé : ${l.join(", ")}. À refaire en PNG ou en JPEG.`,
+    analysing: (i, n, f) => `Analyse ${i} sur ${n} : ${f}…`,
+    detecting: (i, n) => `Détection ${i} sur ${n}…`,
+    saving: (i, n) => `Enregistrement ${i} sur ${n}…`,
+    savedTo: (n, l) => `${nSaved2(n)} dans le dossier « ${l.join(" » et « ")} ».`,
+    savedZip: (n, f) => `${nSaved2(n)} dans ${f}, dans les téléchargements. Pour écrire directement dans un dossier, ouvrir cette page avec Chrome ou Edge.`,
+    remaining: (n) => `${nScans2(n)} encore à vérifier.`,
+    diagCopied: "Diagnostic copié, sans photo ni nom. À coller dans un message, en précisant ce qui ne va pas.",
+    diagSaved: "Diagnostic enregistré dans les téléchargements : diagnostic.txt. Il ne contient ni photo ni nom.",
+    // problèmes
+    cannotRead: (l) => `Impossible de lire : ${l.join(", ")}. Enregistrer ce scan en PNG ou en JPEG, puis réessayer.`,
+    sameFolder: "Il faut deux dossiers différents : un pour les scans, un pour les photos découpées.",
+    cannotOpen: "Impossible d'ouvrir ce dossier. En choisir un autre, par exemple dans Images.",
+    cannotWatch: "Impossible de surveiller ce dossier. En choisir un autre, par exemple Documents/Scans.",
+    watchStopped: "La surveillance s'est arrêtée : le dossier n'est plus accessible. Cliquer sur « Reprendre » pour relancer.",
+    badYear: "L'année doit avoir 4 chiffres, par exemple 1945. La case peut aussi rester vide.",
+    otherTab: "Un autre onglet est en train d'enregistrer. Attendre qu'il ait fini, puis relancer.",
+    someLost: (n, l) => `${nSaved2(n)}. Scans introuvables ou modifiés depuis leur ajout : ${l.join(", ")}. À ajouter de nouveau.`,
+    saveFailed: "L'enregistrement s'est arrêté. Vérifier que le dossier existe toujours et qu'il reste de la place, puis relancer : les scans marqués ✓ ne seront pas refaits.",
+    autoNeeds: "L'enregistrement automatique demande Chrome ou Edge.",
+    // questions
+    askEmpty: "Aucune photo sur ce scan. Le retirer de la liste ?",
+    askRemove: "Ce scan a des photos non enregistrées. Le retirer quand même ? Le fichier du scan n'est pas supprimé.",
+    askReuse: (n) => `Appliquer aussi ce réglage aux scans déjà enregistrés (${n}) ? Leurs fichiers seront remplacés.`,
+    askTwice: (n) => `${nScans2(n)} déjà enregistré${s2(n)}. ${n > 1 ? "Les ajouter" : "L'ajouter"} encore créera des doublons. Continuer ?`,
+    askLoad: (d, n) => `« ${d} » contient ${n} image${s2(n)} pas encore enregistrée${s2(n)}. OK pour les charger, Annuler pour attendre seulement les nouveaux scans.`,
+    askSeries: (n, k, was, now) => `${nScans2(n)} en attente : ${WORD2[k]} est « ${was} ».
+
+OK : ${n > 1 ? "ils passent" : "il passe"} à « ${now || "rien"} ».
+Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${now || "rien"} » servira aux prochains scans.`
+  };
+
+  // src/i18n/index.ts
+  var LANGUAGES = {
+    fr: { label: "Français", locale: "fr_FR", texts: fr },
+    en: { label: "English", locale: "en_US", texts: en }
+  };
+  var known = (l) => l !== null && l !== void 0 && Object.hasOwn(LANGUAGES, l);
+  var first = () => {
+    const { lang, dataset } = document.documentElement;
+    if (dataset["fixed"] !== void 0 && known(lang)) {
+      return lang;
+    }
+    const chosen = store.get("decoupe-langue"), own = navigator.language.toLowerCase().split("-")[0];
+    return known(chosen) ? chosen : known(own) ? own : "en";
+  };
+  var T = fr;
+  function show(l) {
+    T = LANGUAGES[l].texts;
+    document.documentElement.lang = l;
+    for (const e of document.querySelectorAll("[data-t]")) {
+      e.textContent = T.page[e.dataset["t"]];
+    }
+    for (const e of document.querySelectorAll("[data-t-html]")) {
+      e.innerHTML = T.page[e.dataset["tHtml"]];
+    }
+    for (const name of ["title", "placeholder", "aria-label"]) {
+      for (const e of document.querySelectorAll(`[data-t-${name}]`)) {
+        e.setAttribute(name, T.page[e.getAttribute(`data-t-${name}`)]);
+      }
+    }
+  }
+  function languages(menu, changed) {
+    const now = first();
+    menu.replaceChildren(
+      ...Object.entries(LANGUAGES).map(([l, { label: label2 }]) => {
+        const o = new Option(label2, l, l === now, l === now);
+        o.lang = l;
+        return o;
+      })
+    );
+    menu.addEventListener("change", () => {
+      if (known(menu.value)) {
+        store.set("decoupe-langue", menu.value);
+        show(menu.value);
+        changed();
+      }
+    });
+    show(now);
+  }
+
   // src/zip.ts
   var CT = Uint32Array.from({ length: 256 }, (_, n) => {
     for (let k = 0; k < 8; k++) {
@@ -2783,7 +3393,7 @@ kbd {
     const hd = (f, c, at2 = 0) => {
       const n2 = new TextEncoder().encode(f.name), b = new Uint8Array((c ? 46 : 30) + n2.length), v2 = new DataView(b.buffer);
       let p = 0;
-      const s = (x) => {
+      const s3 = (x) => {
         v2.setUint16(p, x, true);
         p += 2;
       }, l = (x) => {
@@ -2792,22 +3402,22 @@ kbd {
       };
       l(c ? 33639248 : 67324752);
       if (c) {
-        s(20);
+        s3(20);
       }
-      s(20);
-      s(2048);
-      s(0);
-      s(tm);
-      s(dt);
+      s3(20);
+      s3(2048);
+      s3(0);
+      s3(tm);
+      s3(dt);
       l(f.crc);
       l(f.size);
       l(f.size);
-      s(n2.length);
-      s(0);
+      s3(n2.length);
+      s3(0);
       if (c) {
-        s(0);
-        s(0);
-        s(0);
+        s3(0);
+        s3(0);
+        s3(0);
         l(0);
         l(at2);
       }
@@ -2864,9 +3474,9 @@ kbd {
     return 0;
   }
   async function readMeta(f) {
-    const a = new Uint8Array(await f.slice(0, 8 << 20).arrayBuffer()), v = new DataView(a.buffer), n = a.length, o = {}, is = (p, s) => {
-      for (let i = 0; i < s.length; i++) {
-        if (a[p + i] !== s.charCodeAt(i)) {
+    const a = new Uint8Array(await f.slice(0, 8 << 20).arrayBuffer()), v = new DataView(a.buffer), n = a.length, o = {}, is = (p, s3) => {
+      for (let i = 0; i < s3.length; i++) {
+        if (a[p + i] !== s3.charCodeAt(i)) {
           return false;
         }
       }
@@ -3103,7 +3713,7 @@ kbd {
     dim: "http://ns.adobe.com/xap/1.0/sType/Dimensions#"
   };
   function mergeXmp(src, infos) {
-    const { tags, bad, cap, desc, title, date, noDate, turned, b, W, H, w, h } = infos, X = new DOMParser().parseFromString((src || xmp(["x"])).replace(/\0/g, "").trim(), "text/xml"), all = (n, k, r = X) => [...r.getElementsByTagNameNS(XNS[n], k)], D = all("rdf", "Description").find((e) => e.parentElement?.localName === "RDF"), R = D?.parentElement;
+    const { tags: tags2, bad, cap, desc, title, date, noDate, turned, b, W, H, w, h } = infos, X = new DOMParser().parseFromString((src || xmp(["x"])).replace(/\0/g, "").trim(), "text/xml"), all = (n, k, r = X) => [...r.getElementsByTagNameNS(XNS[n], k)], D = all("rdf", "Description").find((e) => e.parentElement?.localName === "RDF"), R = D?.parentElement;
     if (!D || !R || X.querySelector("parsererror")) {
       return src ? mergeXmp("", infos) : "";
     }
@@ -3122,9 +3732,9 @@ kbd {
       }
     };
     const make = (p, n, k) => p.appendChild(X.createElementNS(XNS[n], `${n}:${k}`)), bag = (k, t, l, lang = false) => {
-      const s = make(make(D, "dc", k), "rdf", t);
+      const s3 = make(make(D, "dc", k), "rdf", t);
       for (const q of l) {
-        const e = make(s, "rdf", "li");
+        const e = make(s3, "rdf", "li");
         if (lang) {
           e.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:lang", "x-default");
         }
@@ -3189,7 +3799,7 @@ kbd {
         }
       }
     }
-    const old = all("dc", "subject").flatMap((e) => all("rdf", "li", e).map((q) => q.textContent)), kw = [.../* @__PURE__ */ new Set([...old, ...tags, ...names])];
+    const old = all("dc", "subject").flatMap((e) => all("rdf", "li", e).map((q) => q.textContent)), kw = [.../* @__PURE__ */ new Set([...old, ...tags2, ...names])];
     drop("dc", ["subject"]);
     if (kw.length) {
       bag("subject", "Bag", kw);
@@ -3224,7 +3834,7 @@ kbd {
       X.documentElement
     )}<?xpacket end="w"?>`;
   }
-  function inherit(o, c, b, bmp, date, tags, bad, cap) {
+  function inherit(o, c, b, bmp, date, tags2, bad, cap) {
     if (!o.tiff && !o.xmp && !o.iptc) {
       return null;
     }
@@ -3262,7 +3872,7 @@ kbd {
       }
     }
     const q = {
-      tags: [...get(2025), ...tags],
+      tags: [...get(2025), ...tags2],
       bad,
       cap,
       desc: get(2120)[0] || info.desc,
@@ -3289,19 +3899,19 @@ kbd {
     }
     return { tiff, iptc, xmp: x, date };
   }
-  function xmp(tags, bad = false, cap = "") {
-    const e = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    if (!tags.length && !cap) {
+  function xmp(tags2, bad = false, cap = "") {
+    const e = (s3) => s3.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    if (!tags2.length && !cap) {
       return "";
     }
-    return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"${bad ? ' xmp:Label="Red"' : ""}>${tags.length ? `<dc:subject><rdf:Bag>${tags.map((t) => `<rdf:li>${e(t)}</rdf:li>`).join("")}</rdf:Bag></dc:subject>` : ""}${cap ? `<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${e(cap)}</rdf:li></rdf:Alt></dc:description>` : ""}</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
+    return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"${bad ? ' xmp:Label="Red"' : ""}>${tags2.length ? `<dc:subject><rdf:Bag>${tags2.map((t) => `<rdf:li>${e(t)}</rdf:li>`).join("")}</rdf:Bag></dc:subject>` : ""}${cap ? `<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${e(cap)}</rdf:li></rdf:Alt></dc:description>` : ""}</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
   }
   async function stamp(blob, ppi, date, meta, tiff, iptc) {
     if (!ppi && !date && !meta && !tiff && !iptc) {
       return blob;
     }
-    const u8 = (s) => new TextEncoder().encode(s);
-    const a = new Uint8Array(await blob.arrayBuffer()), v = new DataView(a.buffer), tx = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+    const u8 = (s3) => new TextEncoder().encode(s3);
+    const a = new Uint8Array(await blob.arrayBuffer()), v = new DataView(a.buffer), tx = (s3) => Uint8Array.from(s3, (c) => c.charCodeAt(0));
     const pack = (n, f) => {
       const b = new Uint8Array(n);
       f(new DataView(b.buffer), b);
@@ -3413,29 +4023,7 @@ kbd {
   var dir = null;
   var ids = 0;
   var zipNext = 1;
-  var store = {
-    get: (k) => {
-      try {
-        return localStorage.getItem(k);
-      } catch {
-        return null;
-      }
-    },
-    set: (k, v) => {
-      try {
-        localStorage.setItem(k, v);
-      } catch {
-      }
-    }
-  };
   zipNext = Number(store.get("decoupe-zip")) || 1;
-  var recall = (k) => {
-    try {
-      return JSON.parse(store.get(k) ?? "null");
-    } catch {
-      return null;
-    }
-  };
   var past = recall("decoupe-vus");
   var seen = new Set(Array.isArray(past) ? past : []);
   var mark = (f) => {
@@ -3453,20 +4041,20 @@ kbd {
     }
     return cur;
   };
-  var mem = (s) => JSON.stringify([s.boxes, s.ok, s.touched]);
+  var mem = (s3) => JSON.stringify([s3.boxes, s3.ok, s3.touched]);
   var recollect = (t) => JSON.parse(t);
   var snap = (soft = false) => {
-    const s = here();
-    s.hist.push(mem(s));
-    if (s.hist.length > 100) {
-      s.hist.shift();
+    const s3 = here();
+    s3.hist.push(mem(s3));
+    if (s3.hist.length > 100) {
+      s3.hist.shift();
     }
     lastVal = false;
     if (soft) {
-      s.hold = true;
+      s3.hold = true;
     } else {
-      s.touched = true;
-      s.ok = false;
+      s3.touched = true;
+      s3.ok = false;
     }
   };
   var frame = (i) => {
@@ -3492,34 +4080,34 @@ kbd {
     }
     return rows.flatMap((r) => r.row.sort((p, q) => p.cx - q.cx));
   }
-  function runDetect(s) {
-    const k = Math.min(1, 1400 / Math.max(s.W, s.H)), c = mk(s.W * k, s.H * k), x = pen(c);
+  function runDetect(s3) {
+    const k = Math.min(1, 1400 / Math.max(s3.W, s3.H)), c = mk(s3.W * k, s3.H * k), x = pen(c);
     x.imageSmoothingQuality = "high";
-    x.drawImage(s.view, 0, 0, c.width, c.height);
-    const q = s.W / c.width;
+    x.drawImage(s3.view, 0, 0, c.width, c.height);
+    const q = s3.W / c.width;
     const I = x.getImageData(0, 0, c.width, c.height), up = (b) => ({ cx: b.cx * q, cy: b.cy * q, w: b.w * q, h: b.h * q, a: b.a });
-    const was = s.boxes, used = /* @__PURE__ */ new Set(), mine = was.filter((b) => !b.full);
+    const was = s3.boxes, used = /* @__PURE__ */ new Set(), mine = was.filter((b) => !b.full);
     const A = analyse(I, { bg: $("bg").value, sens: Number($("sens").value) }), asis = plain(I, A), lone = !asis && $("edge").value === "cut" ? alone(I, A) : null;
-    let found = A.boxes, { page } = A;
+    let found = A.boxes, { page: page2 } = A;
     if (lone) {
       const { cx, cy, w, h, a, sides } = lone, b = { cx, cy, w, h, a };
-      page = [];
+      page2 = [];
       found = [
         {
           full: b,
           inn: { ...b },
           torn: false,
-          why: ["photo déjà découpée"].concat(Math.min(...sides) < 0.3 ? ["un bord est peu visible"] : [])
+          why: Math.min(...sides) < 0.3 ? ["photo déjà découpée", "un bord est peu visible"] : ["photo déjà découpée"]
         }
       ];
     }
     if (asis) {
       const b = { cx: c.width / 2, cy: c.height / 2, w: c.width, h: c.height, a: 0 };
-      page = [];
+      page2 = [];
       found = [{ full: b, inn: null, torn: false, why: framed(I) < 10 ? ["photo entière ou tirage"] : [] }];
     }
-    s.page = page;
-    s.boxes = found.map((f) => {
+    s3.page = page2;
+    s3.boxes = found.map((f) => {
       const full = up(f.full), inn = f.inn && up(f.inn);
       return {
         ...$("edge").value === "cut" ? inn ?? full : full,
@@ -3529,19 +4117,19 @@ kbd {
         inn,
         why: f.why,
         asis,
-        tags: f.torn ? [TORN] : []
+        tags: f.torn ? ["torn"] : []
       };
     });
-    s.lone = lone !== null || asis || s.boxes.length === 1 && s.boxes.every((b) => b.w * b.h > 0.8 * s.W * s.H);
+    s3.lone = lone !== null || asis || s3.boxes.length === 1 && s3.boxes.every((b) => b.w * b.h > 0.8 * s3.W * s3.H);
     if (!asis && $("bg").value === "light") {
       if (isGray(I.data)) {
-        s.page.push("scan en niveaux de gris : à refaire en couleur");
+        s3.page.push("scan en niveaux de gris");
       }
     }
-    if (!asis && s.ppi && s.ppi < 250) {
-      s.page.push(`scan à ${s.ppi} ppp seulement`);
+    if (!asis && s3.ppi && s3.ppi < 250) {
+      s3.page.push("résolution faible");
     }
-    for (const b of s.boxes) {
+    for (const b of s3.boxes) {
       const o = was.find((o2) => !used.has(o2.id) && Math.hypot(o2.cx - b.cx, o2.cy - b.cy) < 0.25 * Math.min(b.w, b.h));
       b.id = o ? o.id : ++ids;
       if (o) {
@@ -3554,21 +4142,21 @@ kbd {
       used.add(b.id);
     }
     const near = (b) => mine.some((o) => Math.hypot(o.cx - b.cx, o.cy - b.cy) < 0.35 * Math.min(o.w, o.h));
-    s.boxes = [...mine, ...s.boxes.filter((b) => !mine.some((o) => o.id === b.id) && !near(b))];
-    s.boxes = order(s.boxes);
-    s.ok = s.touched = s.hold = false;
+    s3.boxes = [...mine, ...s3.boxes.filter((b) => !mine.some((o) => o.id === b.id) && !near(b))];
+    s3.boxes = order(s3.boxes);
+    s3.ok = s3.touched = s3.hold = false;
   }
   var whys = (b) => b.why.filter((w) => $("edge").value === "cut" ? !w.startsWith("le papier") : !w.startsWith("bord blanc"));
-  var ownCap = (s) => s.boxes.length === 1 ? s.cap : "";
-  var capOf = (s, b) => b.cap ?? ownCap(s);
+  var ownCap = (s3) => s3.boxes.length === 1 ? s3.cap : "";
+  var capOf = (s3, b) => b.cap ?? ownCap(s3);
   function capField(b, i) {
-    const s = here(), e = document.createElement("textarea");
+    const s3 = here(), e = document.createElement("textarea");
     let fresh = true;
     e.rows = 1;
     e.maxLength = 1e3;
-    e.placeholder = "Légende : qui, où, quand…";
-    e.value = capOf(s, b);
-    e.setAttribute("aria-label", `Légende, photo ${i + 1}`);
+    e.placeholder = T.captionExample;
+    e.value = capOf(s3, b);
+    e.setAttribute("aria-label", T.caption(i + 1));
     e.onfocus = () => {
       fresh = true;
     };
@@ -3581,7 +4169,7 @@ kbd {
       if (t !== e.value) {
         e.value = t;
       }
-      if (t.trim() === ownCap(s)) {
+      if (t.trim() === ownCap(s3)) {
         delete b.cap;
       } else {
         b.cap = t.trim();
@@ -3590,54 +4178,21 @@ kbd {
     };
     return e;
   }
-  var TORN = "déchirée";
-  var WORN = "abîmée";
-  var TAGS = [TORN, WORN];
+  var TAGS = ["torn", "worn"];
   var tag = (i, t) => {
     snap(true);
     const b = frame(i), g = b.tags;
     b.tags = g.includes(t) ? g.filter((x) => x !== t) : [...g, t];
     render();
   };
-  function doubts(s) {
-    if (s.ok) {
-      return [];
-    }
-    const g = {};
-    for (const [i, b] of s.boxes.entries()) {
-      for (const w of whys(b)) {
-        (g[w] ??= []).push(i + 1);
-      }
-    }
-    return [
-      ...s.page,
-      ...s.boxes.length || s.page.length ? [] : ["aucune photo trouvée"],
-      ...Object.entries(g).map(([w, n]) => `photo${n.length > 1 ? "s" : ""} ${n.join(", ")} : ${w}`)
-    ];
-  }
+  var doubtful = (s3) => !s3.ok && (!s3.boxes.length || s3.page.length > 0 || s3.boxes.some((b) => whys(b).length > 0));
   var SIDES = ["cx", "cy", "w", "h", "a"];
   var intact = ({ full, ...b }) => full !== null && b.asis && !b.rot && SIDES.every((k) => b[k] === full[k]);
-  var HINT = {
-    "photo entière ou tirage": "Photo à garder entière, ou vieux tirage sur une table ? Valider, ou tracer un cadre.",
-    "photo déjà découpée": "Photo déjà découpée : vérifier les quatre bords.",
-    "un bord est peu visible": "Un bord se confond avec le papier : le cadre est peut-être un peu large.",
-    "contour incertain": "Le cadre suit-il bien les bords ? Sinon, tirer les ronds blancs.",
-    "bord blanc incertain": "Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?",
-    "trop près d'une autre photo": "Une autre photo est tout près : vérifier que le cadre n'en prend pas un bout.",
-    "bord blanc très inégal": "Le bord blanc est inégal : vérifier que l'image est entière.",
-    "bord blanc trouvé sur 3 côtés seulement": "Un des quatre côtés est incertain : vérifier les quatre.",
-    "coin manquant ou déchiré": "Un coin semble manquer : photo abîmée, ou cadre trop grand ?",
-    "forme inhabituelle": "Photo très allongée : y en a-t-il deux dans le cadre ?",
-    "touche le bord du scan": "La photo touche le bord du scan : elle est peut-être coupée.",
-    "le papier dépasse du scan": "Le papier dépasse du scan : son bord est coupé.",
-    "aucun fond visible autour": "Pas de fond visible autour : vérifier les quatre bords.",
-    "une autre photo semble posée dessus": "Une autre photo semble posée dessus."
-  };
-  var perfect = (s) => s.boxes.length > 0 && (s.ok || !s.touched && !doubts(s).length);
-  var sure = (s) => perfect(s) && !s.gone && (s.ok || !s.hold && s.boxes.every((b) => b.full));
-  var need = (s) => s.gone || !perfect(s) || $("auto").checked && !sure(s);
+  var perfect = (s3) => s3.boxes.length > 0 && (s3.ok || !s3.touched && !doubtful(s3));
+  var sure = (s3) => perfect(s3) && !s3.gone && (s3.ok || !s3.hold && s3.boxes.every((b) => b.full));
+  var need = (s3) => s3.gone || !perfect(s3) || $("auto").checked && !sure(s3);
   var cls = (b) => here().ok ? "sure" : whys(b).length ? "doubt" : b.full ? "sure" : "mod";
-  var status = (s) => s.gone ? ["flag", "Fichier perdu"] : s.ok ? ["good", "Vérifié"] : !s.boxes.length || doubts(s).length ? ["flag", "À vérifier"] : s.touched ? ["modif", "Modifié"] : ["good", s.boxes.every(intact) ? "Entière" : "Parfait"];
+  var status = (s3) => s3.gone ? ["flag", T.lost] : s3.ok ? ["good", T.checked] : !s3.boxes.length || doubtful(s3) ? ["flag", T.toCheck] : s3.touched ? ["modif", T.edited] : ["good", s3.boxes.every(intact) ? T.whole : T.perfect];
   var tally = 0;
   var kept = 0;
   var ac = null;
@@ -3662,49 +4217,57 @@ kbd {
     } catch {
     }
   }
-  var TITLE = document.title;
   function verdict() {
-    const s = cur, v = $("verdict");
-    v.hidden = !s;
-    document.title = s ? `${perfect(s) ? "✓ " : "⚠ "}Découpe photos` : TITLE;
-    if (!s) {
+    const s3 = cur, v = $("verdict");
+    v.hidden = !s3;
+    document.title = s3 ? `${perfect(s3) ? "✓ " : "⚠ "}Découpe photos` : T.page.title;
+    if (!s3) {
       return;
     }
-    const d = doubts(s), n = s.boxes.length, p = perfect(s);
+    const n = s3.boxes.length, p = perfect(s3);
     v.className = p ? "" : "warn";
-    const m = !p && !d.length, t = $("vt"), e = document.createElement("small"), bad = s.boxes.map((b, i) => whys(b).length ? i + 1 : 0).filter(Boolean), others = scans.some((q) => q !== s && need(q));
-    if (s.gone) {
+    const m = !p && !doubtful(s3), t = $("vt"), e = document.createElement("small"), bad = s3.boxes.map((b, i) => whys(b).length ? i + 1 : 0).filter(Boolean), others = scans.some((q) => q !== s3 && need(q));
+    if (s3.gone) {
       v.className = "warn";
-      t.textContent = "⚠ Fichier du scan modifié ou supprimé : retirer ce scan de la liste, puis l'ajouter de nouveau.";
+      t.textContent = T.lostLong;
     } else {
       if (m) {
         v.className = "mod";
       }
-      t.textContent = p && s.boxes.every(intact) ? "✓ Rien à découper : photo gardée telle quelle" : p ? `✓ ${s.ok ? "Vérifié" : "Découpage parfait"} : ${n} photo${n > 1 ? "s" : ""}` : m ? "✎ Modifié" : `⚠ À vérifier${bad.length ? ` : photo${bad.length > 1 ? "s" : ""} ${bad.join(", ")}` : ""}`;
-      e.textContent = p ? need(s) ? "À valider pour l'enregistrer." : "" : m ? "Si le cadre convient, valider." : (s.page.concat(n || s.page.length ? [] : ["Aucune photo trouvée : tracer un cadre à la souris."]).join(" · ") || HINT[s.boxes.flatMap(whys)[0] ?? ""]) ?? "";
+      if (p) {
+        t.textContent = s3.boxes.every(intact) ? T.nothingToCut : s3.ok ? T.checkedLong(n) : T.perfectLong(n);
+        e.textContent = need(s3) ? T.approveToSave : "";
+      } else if (m) {
+        t.textContent = T.editedLong;
+        e.textContent = T.approveIfRight;
+      } else {
+        const [why] = s3.boxes.flatMap(whys), notes2 = n || s3.page.length ? s3.page : ["aucune photo trouvée"];
+        t.textContent = T.toCheckLong(bad);
+        e.textContent = notes2.length ? notes2.map((w) => T.notes[w]).join(" · ") : why ? T.reasons[why] : "";
+      }
       t.append(e);
     }
     t.title = t.textContent;
-    $("okb").hidden = s.gone || !need(s) && !others;
-    $("okb").textContent = `${need(s) ? s.boxes.length > 0 ? others ? "C'est bon, scan suivant" : "C'est bon" : "Aucune photo ici, continuer" : "Prochain scan à vérifier"} ↵`;
+    $("okb").hidden = s3.gone || !need(s3) && !others;
+    $("okb").textContent = `${need(s3) ? s3.boxes.length > 0 ? others ? T.okNext : T.okLast : T.okNone : T.nextToCheck} ↵`;
     $("back").hidden = !backs.length;
   }
   function validate() {
-    const s = cur, i = s ? scans.indexOf(s) : -1;
-    if (!s || i < 0 || s.gone) {
+    const s3 = cur, i = s3 ? scans.indexOf(s3) : -1;
+    if (!s3 || i < 0 || s3.gone) {
       return;
     }
-    if (!s.boxes.length) {
-      if (!confirm("Aucune photo sur ce scan. Le retirer de la liste ?")) {
+    if (!s3.boxes.length) {
+      if (!confirm(T.askEmpty)) {
         return;
       }
       scans.splice(i, 1);
     } else {
-      backs.push({ s, i, ok: s.ok });
+      backs.push({ s: s3, i, ok: s3.ok });
       if (backs.length > 5) {
         backs.shift();
       }
-      s.ok = true;
+      s3.ok = true;
       lastVal = true;
     }
     cur = scans.slice(i).find(need) ?? scans.find(need) ?? scans[Math.min(i, scans.length - 1)] ?? null;
@@ -3738,7 +4301,6 @@ kbd {
   }
   var LOT = { name: "photo", year: "", kw: "" };
   var KEYS = ["name", "year", "kw"];
-  var WORD = { name: "le nom", year: "l'année", kw: "les mots-clés" };
   var typed = { ...LOT };
   var resumed = false;
   var lotNow = () => {
@@ -3757,23 +4319,18 @@ kbd {
     if (k === "year" && !yearOk()) {
       return;
     }
-    const v = $(k).value.trim() || LOT[k], w = todo().filter((s) => s.lot[k] !== v);
+    const v = $(k).value.trim() || LOT[k], w = todo().filter((s3) => s3.lot[k] !== v);
     typed[k] = v;
     resumed = false;
-    for (const s of w) {
-      if (s.lot[k] === LOT[k]) {
-        s.lot[k] = v;
+    for (const s3 of w) {
+      if (s3.lot[k] === LOT[k]) {
+        s3.lot[k] = v;
       }
     }
-    const old = w.filter((s) => s.lot[k] !== v), was = [...new Set(old.map((s) => s.lot[k]))].join(", "), n = old.length;
-    if (n && confirm(
-      `${n} scan${n > 1 ? "s" : ""} en attente : ${WORD[k]} est « ${was} ».
-
-OK : ${n > 1 ? "ils passent" : "il passe"} à « ${v || "rien"} ».
-Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} » servira aux prochains scans.`
-    )) {
-      for (const s of old) {
-        s.lot[k] = v;
+    const old = w.filter((s3) => s3.lot[k] !== v), was = [...new Set(old.map((s3) => s3.lot[k]))].join(", "), n = old.length;
+    if (n && confirm(T.askSeries(n, k, was, v))) {
+      for (const s3 of old) {
+        s3.lot[k] = v;
       }
     }
     savePrefs();
@@ -3825,23 +4382,23 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     }
     sweeping = true;
     try {
-      for (const s of scans.filter(sure)) {
-        if (!done(s) && !await save([s])) {
-          if (s.gone) {
+      for (const s3 of scans.filter(sure)) {
+        if (!done(s3) && !await save([s3])) {
+          if (s3.gone) {
             continue;
           }
           break;
         }
-        const n = s.boxes.length, i = scans.indexOf(s);
-        if (!done(s) || i < 0) {
+        const n = s3.boxes.length, i = scans.indexOf(s3);
+        if (!done(s3) || i < 0) {
           break;
         }
         tally += n;
         kept += n;
-        s.swept = n;
-        s.auto = true;
+        s3.swept = n;
+        s3.auto = true;
         scans.splice(i, 1);
-        if (cur === s) {
+        if (cur === s3) {
           cur = scans.find(need) ?? scans[0] ?? null;
           sel = -1;
         }
@@ -3856,17 +4413,17 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
   }
   var reuse = () => {
     const d = scans.filter(done);
-    if (d.length && confirm(`Appliquer aussi ce réglage aux ${d.length} scans déjà enregistrés ? Leurs fichiers seront remplacés.`)) {
-      for (const s of d) {
-        s.saved = null;
+    if (d.length && confirm(T.askReuse(d.length))) {
+      for (const s3 of d) {
+        s3.saved = null;
       }
     }
   };
   function edges() {
     reuse();
-    for (const s of scans) {
-      if (!done(s)) {
-        for (const b of s.boxes) {
+    for (const s3 of scans) {
+      if (!done(s3)) {
+        for (const b of s3.boxes) {
           if (b.full) {
             Object.assign(b, $("edge").value === "cut" ? b.inn ?? b.full : b.full);
           }
@@ -3878,13 +4435,13 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
   async function add(files, live = false) {
     const bad = [];
     let nb = 0;
-    files = files.filter((f) => !scans.some((s) => key(s.file) === key(f)));
+    files = files.filter((f) => !scans.some((s3) => key(s3.file) === key(f)));
     const again2 = files.filter((f) => seen.has(key(f)));
-    if (again2.length && !confirm(`${again2.length} scan(s) déjà enregistré(s). Les ajouter encore créera des doublons. Continuer ?`)) {
+    if (again2.length && !confirm(T.askTwice(again2.length))) {
       files = files.filter((f) => !again2.includes(f));
     }
     for (const f of files) {
-      say(`Analyse ${++nb} sur ${files.length} : ${f.name}…`);
+      say(T.analysing(++nb, files.length, f.name));
       await new Promise((r) => {
         setTimeout(r);
       });
@@ -3896,7 +4453,7 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
         x.drawImage(b, 0, 0, v.width, v.height);
         const W = b.width, H = b.height, lot = lotNow();
         b.close();
-        const s = {
+        const s3 = {
           file: f,
           W,
           H,
@@ -3919,21 +4476,21 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
           dir: null,
           files: {}
         };
-        runDetect(s);
+        runDetect(s3);
         if (again2.includes(f)) {
-          s.hold = true;
+          s3.hold = true;
         }
-        pen(s.thumb).drawImage(v, 0, 0, s.thumb.width, s.thumb.height);
-        scans.push(s);
+        pen(s3.thumb).drawImage(v, 0, 0, s3.thumb.width, s3.thumb.height);
+        scans.push(s3);
         if (!busy && (!cur || scans.length === 1 || live && (cur.ok || done(cur)))) {
-          cur = s;
+          cur = s3;
           sel = -1;
         }
         if (!svg?.onpointermove) {
           render();
         }
         if (live) {
-          beep(perfect(s));
+          beep(perfect(s3));
         }
       } catch (e) {
         console.error(e);
@@ -3944,46 +4501,51 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
       render();
     }
     if (bad.length) {
-      say(`Impossible de lire : ${bad.join(", ")}. Enregistrer ce scan en PNG ou en JPEG, puis réessayer.`, true);
+      say(T.cannotRead(bad), true);
     } else {
       count();
     }
     await sweep();
   }
-  var total = () => scans.reduce((n, s) => n + s.boxes.length, 0);
-  var state = (s) => JSON.stringify(s.boxes);
-  var done = (s) => s.saved === state(s);
-  var todo = () => scans.filter((s) => !done(s) && (s.boxes.length > 0 || s.dir !== null && Object.keys(s.files).length > 0));
-  var ready = () => todo().filter((s) => perfect(s) || !s.boxes.length);
+  var total = () => scans.reduce((n, s3) => n + s3.boxes.length, 0);
+  var state = (s3) => JSON.stringify(s3.boxes);
+  var done = (s3) => s3.saved === state(s3);
+  var todo = () => scans.filter((s3) => !done(s3) && (s3.boxes.length > 0 || s3.dir !== null && Object.keys(s3.files).length > 0));
+  var ready = () => todo().filter((s3) => perfect(s3) || !s3.boxes.length);
   function bar() {
-    const l = ready(), n = l.reduce((k, s) => k + s.boxes.length, 0), t = l.length;
+    const l = ready(), n = l.reduce((k, s3) => k + s3.boxes.length, 0), t = l.length;
     $("save").disabled = busy || !t;
-    $("save").textContent = n ? `Enregistrer ${n} photo${n > 1 ? "s" : ""}` : t ? "Mettre à jour le dossier" : "Enregistrer";
-    $("save").title = !t && todo().length ? "Vérifier d'abord les scans orange." : "Enregistrer les scans parfaits et les scans vérifiés.";
+    $("save").textContent = n ? T.saveN(n) : t ? T.saveUpdate : T.page.save;
+    $("save").title = !t && todo().length ? T.saveTipCheck : T.saveTip;
     $("saveall").disabled = busy || !todo().length;
     $("clear").hidden = !scans.some(done);
     $("clear").disabled = $("dir").disabled = busy;
   }
   function count() {
-    const n = total(), k = scans.length, t = tally ? ` ${tally} photo${tally > 1 ? "s" : ""} enregistrée${tally > 1 ? "s" : ""} automatiquement.` : "", w = scans.filter(need).length, l = lotText(lotNow()), q = l ? ` ${resumed ? "Repris de la dernière fois" : "Série en cours"} : ${l}.` : "", u = unread.length ? ` Illisible dans le dossier surveillé : ${unread.join(", ")}. À refaire en PNG ou en JPEG.` : "";
-    if (!k) {
-      say(
-        (stopWatch ? `En attente de scans dans « ${inDir?.name} ».` : "Les photos restent sur cet ordinateur.") + t + q + (resumed ? " À changer pour une autre série." : "") + (wantAuto ? " L'enregistrement automatique reprendra avec la surveillance du dossier." : "") + u,
-        Boolean(u)
-      );
-      return;
+    const k = scans.length, w = scans.filter(need).length, l = lotText(lotNow()), bad = unread.length > 0, parts = k ? [T.position(cur ? scans.indexOf(cur) + 1 : 0, k, total()), w ? T.leftToCheck(w) : T.allGood] : [stopWatch && inDir ? T.waitingIn(inDir.name) : T.stayHere];
+    if (tally) {
+      parts.push(T.savedAlone(tally));
     }
-    say(
-      `Scan ${cur ? scans.indexOf(cur) + 1 : 0} sur ${k}, ${n} photo${n > 1 ? "s" : ""}. ${w ? `${w} scan${w > 1 ? "s" : ""} à vérifier.` : "Tout est bon, prêt à enregistrer."}${t}${q}${u}`,
-      Boolean(u)
-    );
+    if (l) {
+      parts.push(resumed ? T.seriesAgain(l) : T.series(l));
+    }
+    if (!k && resumed) {
+      parts.push(T.changeSeries);
+    }
+    if (!k && wantAuto) {
+      parts.push(T.autoLater);
+    }
+    if (bad) {
+      parts.push(T.unreadable(unread));
+    }
+    say(parts.join(" "), bad);
   }
   var go = (i) => {
-    const s = scans[i];
-    if (!s) {
+    const s3 = scans[i];
+    if (!s3) {
       return;
     }
-    cur = s;
+    cur = s3;
     sel = -1;
     render();
     count();
@@ -4012,16 +4574,16 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
   var turning = false;
   var tap = { i: -1, t: 0 };
   function zoomTo(i) {
-    const s = cur, b = s?.boxes[i];
-    if (!s || !b) {
+    const s3 = cur, b = s3?.boxes[i];
+    if (!s3 || !b) {
       return;
     }
-    const c = Math.abs(Math.cos(b.a)), k = Math.abs(Math.sin(b.a)), w = (b.w * c + b.h * k) * 1.16, h = (b.w * k + b.h * c) * 1.16, z = { s, x: b.cx - w / 2, y: b.cy - h / 2, w, h, sharp: null };
+    const c = Math.abs(Math.cos(b.a)), k = Math.abs(Math.sin(b.a)), w = (b.w * c + b.h * k) * 1.16, h = (b.w * k + b.h * c) * 1.16, z = { s: s3, x: b.cx - w / 2, y: b.cy - h / 2, w, h, sharp: null };
     zoom = z;
     sel = i;
     render();
-    const x = Math.max(0, Math.floor(z.x)), y = Math.max(0, Math.floor(z.y)), W = Math.min(s.W, Math.ceil(z.x + w)) - x, H = Math.min(s.H, Math.ceil(z.y + h)) - y, q = Math.min(1, scale * devicePixelRatio);
-    createImageBitmap(s.file, x, y, W, H, {
+    const x = Math.max(0, Math.floor(z.x)), y = Math.max(0, Math.floor(z.y)), W = Math.min(s3.W, Math.ceil(z.x + w)) - x, H = Math.min(s3.H, Math.ceil(z.y + h)) - y, q = Math.min(1, scale * devicePixelRatio);
+    createImageBitmap(s3.file, x, y, W, H, {
       resizeWidth: Math.max(1, Math.round(W * q)),
       resizeHeight: Math.max(1, Math.round(H * q)),
       resizeQuality: "high"
@@ -4069,8 +4631,8 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     return e;
   };
   var at = (b, u, v) => {
-    const c = Math.cos(b.a), s = Math.sin(b.a);
-    return [b.cx + u * c - v * s, b.cy + u * s + v * c];
+    const c = Math.cos(b.a), s3 = Math.sin(b.a);
+    return [b.cx + u * c - v * s3, b.cy + u * s3 + v * c];
   };
   function render() {
     const now = cur;
@@ -4085,32 +4647,32 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     $("intro").hidden = end;
     $("back2").hidden = !backs.length;
     if (end) {
-      $("fin1").textContent = `✓ ${stopWatch ? "" : "Terminé : "}${kept} photo${kept > 1 ? "s" : ""} enregistrée${kept > 1 ? "s" : ""}`;
-      $("fin2").textContent = (dir ? `Dans le dossier « ${dir.name} ».` : "") + (stopWatch ? " En attente du prochain scan." : "");
+      $("fin1").textContent = T.finished(kept, stopWatch !== null);
+      $("fin2").textContent = [...dir ? [T.inFolder(dir.name)] : [], ...stopWatch ? [T.waitingNext] : []].join(" ");
     }
     const nw = scans.filter(need).length;
     $("qh").hidden = !scans.length;
-    $("qn").textContent = `${nw} à vérifier · ${scans.length - nw} bon${scans.length - nw > 1 ? "s" : ""}`;
+    $("qn").textContent = T.tally(nw, scans.length - nw);
     bar();
     $("undo").disabled = !(now && now.hist.length > 0) && !(lastVal && backs.length);
     $("redo").disabled = $("redoall").disabled = !now;
     keep($("scans"), () => {
       $("list").replaceChildren(
-        ...scans.filter((s) => !$("only").checked || s === now || need(s)).map((s) => {
+        ...scans.filter((s3) => !$("only").checked || s3 === now || need(s3)).map((s3) => {
           const b = document.createElement("button");
-          b.className = `scan${s === now ? " on" : ""}`;
-          const nm = document.createElement("span"), f = document.createElement("span"), q = document.createElement("span"), k = s.boxes.length, series = lotText(s.lot);
+          b.className = `scan${s3 === now ? " on" : ""}`;
+          const nm = document.createElement("span"), f = document.createElement("span"), q = document.createElement("span"), series = lotText(s3.lot);
           nm.className = q.className = "nm";
-          nm.textContent = `${done(s) ? "✓ " : ""}${s.file.name}`;
-          [f.className, f.textContent] = status(s);
-          q.textContent = `${k} photo${k > 1 ? "s" : ""}${series === lotText(lotNow()) ? "" : ` · ${series || "sans nom ni année"}`}`;
-          b.append(s.thumb, nm, f, q);
-          if (s === now) {
+          nm.textContent = `${done(s3) ? "✓ " : ""}${s3.file.name}`;
+          [f.className, f.textContent] = status(s3);
+          q.textContent = `${T.photos(s3.boxes.length)}${series === lotText(lotNow()) ? "" : ` · ${series || T.noName}`}`;
+          b.append(s3.thumb, nm, f, q);
+          if (s3 === now) {
             b.setAttribute("aria-current", "true");
           }
-          b.title = s.file.name;
+          b.title = s3.file.name;
           b.onclick = () => {
-            go(scans.indexOf(s));
+            go(scans.indexOf(s3));
           };
           return b;
         })
@@ -4129,11 +4691,11 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
       const z = zoom ?? { x: 0, y: 0, w: now.W, h: now.H, sharp: null };
       st.className = zoom ? "zoomed" : "";
       scale = Math.min(R.width / z.w, R.height / z.h);
-      const L = R.width / 2 - (z.x + z.w / 2) * scale, T = R.height / 2 - (z.y + z.h / 2) * scale, at4 = (x, y, w, h) => `left:${L + x * scale}px;top:${T + y * scale}px;width:${w * scale}px;height:${h * scale}px`, css = at4(0, 0, now.W, now.H);
+      const L = R.width / 2 - (z.x + z.w / 2) * scale, top = R.height / 2 - (z.y + z.h / 2) * scale, at4 = (x, y, w, h) => `left:${L + x * scale}px;top:${top + y * scale}px;width:${w * scale}px;height:${h * scale}px`, css = at4(0, 0, now.W, now.H);
       now.view.style.cssText = css;
       const v = svg = document.createElementNS(NS, "svg");
       v.setAttribute("viewBox", `0 0 ${now.W} ${now.H}`);
-      v.setAttribute("aria-label", `Scan ${now.file.name}`);
+      v.setAttribute("aria-label", T.scanLabel(now.file.name));
       v.style.cssText = css;
       st.append(now.view);
       if (z.sharp) {
@@ -4183,7 +4745,7 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
   var outline = (b, d) => CORNERS.map(([u, v]) => at(b, u * (b.w / 2 + d), v * (b.h / 2 + d)));
   var poly = (b, d) => outline(b, d).join(" ");
   function loupe(e) {
-    const s = here(), c = $("loupe"), p = pt(e), near = s.boxes.some((b) => {
+    const s3 = here(), c = $("loupe"), p = pt(e), near = s3.boxes.some((b) => {
       const n = Math.sin(b.a), k = Math.cos(b.a), x = p[0] - b.cx, y = p[1] - b.cy, u = Math.abs(x * k + y * n) - b.w / 2, v = Math.abs(-x * n + y * k) - b.h / 2, g = 16 / scale;
       return Math.max(u, v) < g && Math.max(u, v) > -g;
     });
@@ -4191,14 +4753,14 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     if (!near) {
       return;
     }
-    const q = pen(c), z = (zoom ? 4 : 8) * scale, V = s.view.width / s.W;
+    const q = pen(c), z = (zoom ? 4 : 8) * scale, V = s3.view.width / s3.W;
     q.setTransform(1, 0, 0, 1, 0, 0);
     q.fillStyle = "#22262b";
     q.fillRect(0, 0, 400, 400);
     q.setTransform(z, 0, 0, z, 200 - p[0] * z, 200 - p[1] * z);
     q.save();
     q.scale(1 / V, 1 / V);
-    q.drawImage(s.view, 0, 0);
+    q.drawImage(s3.view, 0, 0);
     q.restore();
     if (zoom?.sharp) {
       q.drawImage(zoom.sharp.c, ...zoom.sharp.r);
@@ -4210,17 +4772,17 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
       q.closePath();
     };
     q.save();
-    for (const b of s.boxes) {
+    for (const b of s3.boxes) {
       q.beginPath();
       q.rect(-1e5, -1e5, 2e5, 2e5);
       path(b, 0);
       q.clip("evenodd");
     }
     q.fillStyle = "#0b0d108c";
-    q.fillRect(0, 0, s.W, s.H);
+    q.fillRect(0, 0, s3.W, s3.H);
     q.restore();
     q.lineWidth = 5 / z;
-    for (const b of s.boxes) {
+    for (const b of s3.boxes) {
       q.strokeStyle = TINT[cls(b)];
       q.beginPath();
       path(b, 2.5 / z);
@@ -4231,19 +4793,19 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     c.style.left = `${e.clientX < S.left + S.width / 2 ? M.width - 212 : 8}px`;
   }
   function draw() {
-    const s = cur, o = svg;
-    if (!o || !s) {
+    const s3 = cur, o = svg;
+    if (!o || !s3) {
       return;
     }
     o.replaceChildren();
     const r = 6 / scale;
-    const m = el("mask", { id: "m", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: s.W, height: s.H }, o);
-    el("rect", { width: s.W, height: s.H, fill: "#fff" }, m);
-    for (const b of s.boxes) {
+    const m = el("mask", { id: "m", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: s3.W, height: s3.H }, o);
+    el("rect", { width: s3.W, height: s3.H, fill: "#fff" }, m);
+    for (const b of s3.boxes) {
       el("polygon", { points: poly(b, 0), fill: "#000" }, m);
     }
-    el("rect", { class: "veil", width: s.W, height: s.H, mask: "url(#m)" }, o);
-    s.boxes.forEach((b, i) => {
+    el("rect", { class: "veil", width: s3.W, height: s3.H, mask: "url(#m)" }, o);
+    s3.boxes.forEach((b, i) => {
       const g = el("g", { class: i === sel ? "sel" : "" }, o), X = b.w / 2, Y = b.h / 2;
       const rule = (name, p, q) => el("line", { class: name, x1: p[0], y1: p[1], x2: q[0], y2: q[1] }, g);
       const P = poly(b, (i === sel ? 3 : 2.5) / scale), K = cls(b);
@@ -4310,11 +4872,11 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
     const now = cur;
     $("crops").replaceChildren(
       ...(now?.boxes ?? []).map((b, i) => {
-        const s = here();
+        const s3 = here();
         const d = document.createElement("div");
         d.className = `crop${i === sel ? " on" : ""}`;
-        const c = cut(s.view, s.view.width / s.W, b, Math.min(220 / Math.max(b.w, b.h), 1));
-        c.title = "Double-clic : agrandir";
+        const c = cut(s3.view, s3.view.width / s3.W, b, Math.min(220 / Math.max(b.w, b.h), 1));
+        c.title = T.doubleClick;
         c.onclick = () => {
           if (twice(i)) {
             zoomTo(i);
@@ -4325,8 +4887,8 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
           side();
         };
         const r = document.createElement("div"), n = document.createElement("span");
-        n.textContent = `Photo ${i + 1}`;
-        n.title = `${Math.round(b.w)} × ${Math.round(b.h)} pixels`;
+        n.textContent = T.photo(i + 1);
+        n.title = T.pixels(Math.round(b.w), Math.round(b.h));
         const g = document.createElement("div");
         g.className = "tags";
         const btn = (t, l, f2) => {
@@ -4339,41 +4901,41 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${v || "rien"} 
         };
         r.append(
           n,
-          btn("⤢", `Agrandir, photo ${i + 1}`, () => {
+          btn("⤢", T.enlarge(i + 1), () => {
             if (zoom && sel === i) {
               unzoom();
             } else {
               zoomTo(i);
             }
           }),
-          btn("↻", `Pivoter d'un quart de tour, photo ${i + 1}`, () => {
+          btn("↻", T.rotate(i + 1), () => {
             turn(i);
           }),
-          btn("✕", `Supprimer le cadre, photo ${i + 1}`, () => {
+          btn("✕", T.remove(i + 1), () => {
             del(i);
           })
         );
         const y = whys(b), q = document.createElement("p"), f = document.createElement("span");
-        if (s.ok || !y.length) {
+        if (s3.ok || !y.length) {
           f.className = "good";
-          f.textContent = s.ok ? "Vérifié" : intact(b) ? "✓ Entière" : "✓ Parfait";
+          f.textContent = s3.ok ? T.checked : `✓ ${intact(b) ? T.whole : T.perfect}`;
           if (cls(b) === "mod") {
             f.className = "modif";
-            f.textContent = "Modifié";
+            f.textContent = T.edited;
           }
           q.append(f);
         } else {
           f.className = "flag";
-          f.textContent = "À vérifier";
+          f.textContent = T.toCheck;
           q.append(f, `
-${y.map((w) => HINT[w] ?? w).join("\n")}`);
+${y.map((w) => T.reasons[w]).join("\n")}`);
         }
         for (const t of TAGS) {
-          const title = t.charAt(0).toUpperCase() + t.slice(1), e = btn(title, "Étiquette lue par LightCraft", () => {
+          const word = T.tags[t], title = word.charAt(0).toUpperCase() + word.slice(1), e = btn(title, T.tagTip, () => {
             tag(i, t);
           });
           e.setAttribute("aria-pressed", String(b.tags.includes(t)));
-          e.setAttribute("aria-label", `${title}, photo ${i + 1}`);
+          e.setAttribute("aria-label", T.ofPhoto(title, i + 1));
           g.append(e);
         }
         d.append(r, c, q, capField(b, i), g);
@@ -4382,11 +4944,9 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     );
     if (now) {
       const e = document.createElement("button");
-      e.textContent = "Retirer ce scan de la liste";
+      e.textContent = T.removeScan;
       e.onclick = () => {
-        if (!done(now) && now.boxes.length && !confirm(
-          "Ce scan a des photos non enregistrées. Le retirer quand même ? Le fichier du scan n'est pas supprimé."
-        )) {
+        if (!done(now) && now.boxes.length && !confirm(T.askRemove)) {
           return;
         }
         const i = scans.indexOf(now);
@@ -4423,7 +4983,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       return;
     }
     e.preventDefault();
-    const s = here(), { h } = t.dataset, p0 = pt(e), before = mem(s), i = t.dataset["i"] === void 0 ? -1 : Number(t.dataset["i"]), made = i < 0, b = made ? {
+    const s3 = here(), { h } = t.dataset, p0 = pt(e), before = mem(s3), i = t.dataset["i"] === void 0 ? -1 : Number(t.dataset["i"]), made = i < 0, b = made ? {
       cx: p0[0],
       cy: p0[1],
       w: 0,
@@ -4451,11 +5011,11 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       }
       if (!moved) {
         if (made) {
-          s.boxes.push(b);
-          sel = s.boxes.length - 1;
+          s3.boxes.push(b);
+          sel = s3.boxes.length - 1;
         }
-        s.touched = true;
-        s.ok = false;
+        s3.touched = true;
+        s3.ok = false;
         lastVal = false;
         turning = h === "r";
       }
@@ -4495,12 +5055,12 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       }
       if (made && (!moved || Math.min(b.w, b.h) * scale < 40)) {
         if (moved) {
-          s.boxes.pop();
-          [, s.ok, s.touched] = recollect(before);
+          s3.boxes.pop();
+          [, s3.ok, s3.touched] = recollect(before);
         }
         sel = -1;
       } else if (moved) {
-        s.hist.push(before);
+        s3.hist.push(before);
       }
       render();
       if (moved) {
@@ -4525,7 +5085,6 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
   var oldIn = null;
   var oldOut = null;
   var same = async (d, q) => q !== null && await d.isSameEntry(q);
-  var SAME = "Il faut deux dossiers différents : un pour les scans, un pour les photos découpées.";
   async function pick() {
     if (!window.showDirectoryPicker) {
       return false;
@@ -4533,25 +5092,29 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     try {
       const d = await window.showDirectoryPicker({ id: "photos", mode: "readwrite" });
       if (stopWatch && await same(d, inDir)) {
-        say(SAME, true);
+        say(T.sameFolder, true);
         return false;
       }
       dir = d;
       oldOut = null;
-      $("dir").textContent = `Photos : ${d.name}`;
+      dirLabel();
       void remember("out", d);
       render();
       return true;
     } catch (e) {
       if (errorName(e) !== "AbortError") {
         console.error(e);
-        say("Impossible d'ouvrir ce dossier. En choisir un autre, par exemple dans Images.", true);
+        say(T.cannotOpen, true);
       }
       return false;
     }
   }
+  var dirLabel = () => {
+    const d = dir ?? oldOut;
+    $("dir").textContent = d ? T.savedIn(d.name) : T.page.dir;
+  };
   var watchLabel = () => {
-    $("watch").textContent = stopWatch ? `Ne plus surveiller « ${inDir?.name} »` : oldIn ? `Reprendre la surveillance de « ${oldIn.name} »` : "Surveiller un dossier de scans";
+    $("watch").textContent = stopWatch && inDir ? T.stopWatching(inDir.name) : oldIn ? T.resumeWatching(oldIn.name) : T.page.watch;
     $("watch").classList.toggle("live", stopWatch !== null);
   };
   async function toggleWatch() {
@@ -4578,7 +5141,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       d ??= await window.showDirectoryPicker({ id: "scans", mode: "read" });
       if (await same(d, dir) || await same(d, oldOut)) {
         watchLabel();
-        say(SAME, true);
+        say(T.sameFolder, true);
         return;
       }
       let n = 0;
@@ -4588,9 +5151,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
         }
       }
       unread = [];
-      const skipExisting = n > 0 && !confirm(
-        `« ${d.name} » contient ${n} image${n > 1 ? "s" : ""} pas encore enregistrée${n > 1 ? "s" : ""}. OK pour les charger, Annuler pour attendre seulement les nouveaux scans.`
-      );
+      const skipExisting = n > 0 && !confirm(T.askLoad(d.name, n));
       inDir = d;
       stopWatch = await watchDir(d, {
         skipExisting,
@@ -4609,10 +5170,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
           oldIn = inDir;
           watchLabel();
           beep(false);
-          say(
-            "La surveillance s'est arrêtée : le dossier n'est plus accessible. Cliquer sur « Reprendre » pour relancer.",
-            true
-          );
+          say(T.watchStopped, true);
         }
       });
       void remember("in", d);
@@ -4628,7 +5186,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       watchLabel();
       if (errorName(e) !== "AbortError") {
         console.error(e);
-        say("Impossible de surveiller ce dossier. En choisir un autre, par exemple Documents/Scans.", true);
+        say(T.cannotWatch, true);
       }
     }
   }
@@ -4640,7 +5198,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     oldOut = null;
     if (await h.requestPermission({ mode: "readwrite" }).catch(() => "denied") === "granted" && !(stopWatch && await same(h, inDir))) {
       dir = h;
-      $("dir").textContent = `Photos : ${h.name}`;
+      dirLabel();
       return true;
     }
     return false;
@@ -4651,7 +5209,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     }
     if (!yearOk()) {
       $("year").focus();
-      say("L'année doit avoir 4 chiffres, par exemple 1945. La case peut aussi rester vide.", true);
+      say(T.badYear, true);
       return false;
     }
     if (canDir && !dir) {
@@ -4666,7 +5224,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
         if (l) {
           await saveNow(only);
         } else {
-          say("Un autre onglet est en train d'enregistrer. Attendre qu'il ait fini, puis relancer.", true);
+          say(T.otherTab, true);
         }
       });
     } finally {
@@ -4676,43 +5234,43 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     return !$("msg").className;
   }
   async function saveNow(list) {
-    const n = list.reduce((k2, s) => k2 + s.boxes.length, 0), files = [], lost = [], next = /* @__PURE__ */ new Map(), clean = (t) => t.replace(/[\\/:*?"<>|]/g, "-") || "photo";
+    const n = list.reduce((k2, s3) => k2 + s3.boxes.length, 0), files = [], lost = [], next = /* @__PURE__ */ new Map(), clean = (t) => t.replace(/[\\/:*?"<>|]/g, "-") || "photo";
     let k = 0, ok = 0, name = "photo";
     busy = true;
     document.body.inert = true;
     bar();
     try {
-      for (const s of list) {
-        name = clean(s.lot.name);
-        const date = s.lot.year ? `${s.lot.year}:07:01 12:00:00` : "", want = $("fmt").value, fmt = want !== "same" ? want : s.file.type === "image/jpeg" || /\.jpe?g$/i.test(s.file.name) ? "jpeg" : "png", ext = fmt === "png" ? ".png" : ".jpg";
+      for (const s3 of list) {
+        name = clean(s3.lot.name);
+        const date = s3.lot.year ? `${s3.lot.year}:07:01 12:00:00` : "", want = $("fmt").value, fmt = want !== "same" ? want : s3.file.type === "image/jpeg" || /\.jpe?g$/i.test(s3.file.name) ? "jpeg" : "png", ext = fmt === "png" ? ".png" : ".jpg";
         let bmp = null;
-        if (s.boxes.length) {
+        if (s3.boxes.length) {
           try {
-            bmp = await createImageBitmap(s.file);
+            bmp = await createImageBitmap(s3.file);
           } catch (e) {
             console.error(e);
-            lost.push(s.file.name);
-            s.gone = true;
-            k += s.boxes.length;
+            lost.push(s3.file.name);
+            s3.gone = true;
+            k += s3.boxes.length;
             continue;
           }
         }
         try {
-          if (s.dir) {
+          if (s3.dir) {
             try {
-              await s.dir.keys().next();
+              await s3.dir.keys().next();
             } catch (e) {
-              if (dir && await same(dir, s.dir).catch(() => true)) {
+              if (dir && await same(dir, s3.dir).catch(() => true)) {
                 throw e;
               }
-              s.dir = null;
-              s.files = {};
+              s3.dir = null;
+              s3.files = {};
             }
           }
-          const st = state(s), d = s.dir ?? dir;
-          s.dir = d;
-          s.saved = null;
-          const own1 = s.lone && s.boxes.length === 1 ? s.file.name.replace(/\.\w+$/, "") : "";
+          const st = state(s3), d = s3.dir ?? dir;
+          s3.dir = d;
+          s3.saved = null;
+          const own1 = s3.lone && s3.boxes.length === 1 ? s3.file.name.replace(/\.\w+$/, "") : "";
           let from = /* @__PURE__ */ new Map();
           if (d) {
             from = next.get(d) ?? from;
@@ -4721,12 +5279,12 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
               from.set(name, await firstFree(d, name));
             }
           }
-          for (const b of s.boxes) {
-            say(`Enregistrement ${++k} sur ${n}…`);
+          for (const b of s3.boxes) {
+            say(T.saving(++k, n));
             const own = b.tags;
             let blob = null, again2 = 0;
-            if (intact(b) && !own.length && b.cap === void 0 && s.file.type === `image/${fmt}`) {
-              blob = s.file;
+            if (intact(b) && !own.length && b.cap === void 0 && s3.file.type === `image/${fmt}`) {
+              blob = s3.file;
             } else if (bmp) {
               const c = cut(bmp, 1, grid(b), 1);
               blob = await new Promise((r) => {
@@ -4735,21 +5293,21 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
               if (!blob) {
                 throw Error("canvas");
               }
-              const tags = [
+              const tags2 = [
                 .../* @__PURE__ */ new Set([
-                  ...own,
-                  ...own.length ? ["à réparer"] : [],
-                  ...s.lot.kw.split(",").map((t) => t.trim().slice(0, 60)).filter(Boolean)
+                  ...own.map((t) => T.tags[t]),
+                  ...own.length ? [T.toRepair] : [],
+                  ...s3.lot.kw.split(",").map((t) => t.trim().slice(0, 60)).filter(Boolean)
                 ])
               ].slice(0, 40);
-              const q = s.boxes.length === 1 ? inherit(await readMeta(s.file), c, grid(b), bmp, date, tags, own.length > 0, b.cap) : null;
+              const q = s3.boxes.length === 1 ? inherit(await readMeta(s3.file), c, grid(b), bmp, date, tags2, own.length > 0, b.cap) : null;
               c.width = c.height = 0;
-              blob = q ? await stamp(blob, s.ppi, q.date, q.xmp, q.tiff, q.iptc) : await stamp(blob, s.ppi, date, xmp(tags, own.length > 0, b.cap));
+              blob = q ? await stamp(blob, s3.ppi, q.date, q.xmp, q.tiff, q.iptc) : await stamp(blob, s3.ppi, date, xmp(tags2, own.length > 0, b.cap));
             }
             if (!blob) {
               throw Error("image");
             }
-            const o = s.files[b.id], mine = o !== void 0 && (!d || await mtime(d, o.name) === o.t);
+            const o = s3.files[b.id], mine = o !== void 0 && (!d || await mtime(d, o.name) === o.t);
             let f = o && mine ? o.name.replace(/\.\w+$/, "") + ext : null;
             if (d && f && f !== o?.name && await mtime(d, f) !== null) {
               f = null;
@@ -4769,31 +5327,31 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
             }
             if (d) {
               const t = await write(d, f, blob, fresh);
-              s.files[b.id] = { name: f, t };
+              s3.files[b.id] = { name: f, t };
               if (o && mine && o.name !== f) {
                 await d.removeEntry(o.name);
               }
             } else {
               files.push({ name: f, blob, size: blob.size, crc: crc(new Uint8Array(await blob.arrayBuffer())) });
-              s.files[b.id] = { name: f, t: null };
+              s3.files[b.id] = { name: f, t: null };
             }
             ok++;
           }
           if (d) {
             const gone = /* @__PURE__ */ new Set();
-            for (const [id, o] of Object.entries(s.files)) {
-              if (!s.boxes.some((b) => String(b.id) === id)) {
+            for (const [id, o] of Object.entries(s3.files)) {
+              if (!s3.boxes.some((b) => String(b.id) === id)) {
                 if (await mtime(d, o.name) === o.t) {
                   await d.removeEntry(o.name);
                 }
                 gone.add(id);
               }
             }
-            s.files = Object.fromEntries(Object.entries(s.files).filter(([id]) => !gone.has(id)));
+            s3.files = Object.fromEntries(Object.entries(s3.files).filter(([id]) => !gone.has(id)));
           }
           if (d) {
-            s.saved = st;
-            mark(s.file);
+            s3.saved = st;
+            mark(s3.file);
           }
         } finally {
           bmp?.close();
@@ -4807,10 +5365,10 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
         setTimeout(() => {
           URL.revokeObjectURL(a.href);
         }, 6e4);
-        for (const s of list) {
-          if (!lost.includes(s.file.name)) {
-            s.saved = state(s);
-            mark(s.file);
+        for (const s3 of list) {
+          if (!lost.includes(s3.file.name)) {
+            s3.saved = state(s3);
+            mark(s3.file);
           }
         }
         store.set("decoupe-zip", String(zipNext));
@@ -4818,23 +5376,21 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       busy = false;
       render();
       if (lost.length) {
-        say(
-          `${ok} photo(s) enregistrée(s). Scans introuvables ou modifiés depuis leur ajout : ${lost.join(", ")}. À ajouter de nouveau.`,
-          true
-        );
+        say(T.someLost(ok, lost), true);
       } else {
+        const folders = [...next.keys()].map((d) => d.name), left = scans.filter(need).length;
         say(
-          `${ok} photo${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} dans ${dir ? `le dossier « ${[...next.keys()].map((d) => d.name).join(" » et « ") || dir.name} »` : `${name}s.zip, dans les téléchargements. Pour écrire directement dans un dossier, ouvrir cette page avec Chrome ou Edge`}.${((w) => w ? ` ${w} scan${w > 1 ? "s restent" : " reste"} à vérifier.` : "")(scans.filter(need).length)}`
+          [
+            dir ? T.savedTo(ok, folders.length ? folders : [dir.name]) : T.savedZip(ok, `${name}s.zip`),
+            ...left ? [T.remaining(left)] : []
+          ].join(" ")
         );
       }
     } catch (e) {
       console.error(e);
       busy = false;
       render();
-      say(
-        "L'enregistrement s'est arrêté. Vérifier que le dossier existe toujours et qu'il reste de la place, puis relancer : les scans marqués ✓ ne seront pas refaits.",
-        true
-      );
+      say(T.saveFailed, true);
     }
     document.body.inert = false;
   }
@@ -4862,7 +5418,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
   function diagnose() {
     const n1 = (v) => Math.round(v * 10) / 10, hide = (t) => {
       const names = [
-        ...scans.map((s2) => s2.file.name),
+        ...scans.map((s4) => s4.file.name),
         ...unread,
         dir?.name,
         inDir?.name,
@@ -4878,21 +5434,21 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       h: n1(b.h),
       deg: Math.round(b.a * 18e3 / Math.PI) / 100,
       ...b.rot !== void 0 && b.rot > 0 ? { rot: b.rot } : {}
-    }), one = (s2) => ({
-      px: [s2.W, s2.H],
-      ppp: s2.ppi,
-      type: s2.file.type.replace("image/", "") || "?",
-      Mo: n1(s2.file.size / 1e6),
-      page: s2.page,
+    }), one = (s4) => ({
+      px: [s4.W, s4.H],
+      ppp: s4.ppi,
+      type: s4.file.type.replace("image/", "") || "?",
+      Mo: n1(s4.file.size / 1e6),
+      page: s4.page,
       etat: [
-        perfect(s2) ? "parfait" : "a verifier",
-        s2.ok && "valide",
-        s2.touched && "modifie",
-        s2.hold && "retenu",
-        s2.gone && "introuvable",
-        done(s2) && "enregistre"
+        perfect(s4) ? "parfait" : "a verifier",
+        s4.ok && "valide",
+        s4.touched && "modifie",
+        s4.hold && "retenu",
+        s4.gone && "introuvable",
+        done(s4) && "enregistre"
       ].filter(Boolean).join("+"),
-      photos: s2.boxes.map((b) => ({
+      photos: s4.boxes.map((b) => ({
         ...box(b),
         alertes: b.why,
         ...b.asis ? { entiere: 1 } : {},
@@ -4902,6 +5458,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     });
     const o = {
       outil: "decoupe-photos",
+      langue: document.documentElement.lang,
       page: document.lastModified,
       nav: navigator.userAgent,
       ecran: [innerWidth, innerHeight, devicePixelRatio],
@@ -4920,15 +5477,15 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     if (!cur) {
       return o;
     }
-    const s = cur, k = Math.min(1, 1400 / Math.max(s.W, s.H)), c = mk(s.W * k, s.H * k), x = pen(c, { willReadFrequently: true });
+    const s3 = cur, k = Math.min(1, 1400 / Math.max(s3.W, s3.H)), c = mk(s3.W * k, s3.H * k), x = pen(c, { willReadFrequently: true });
     x.imageSmoothingQuality = "high";
-    x.drawImage(s.view, 0, 0, c.width, c.height);
+    x.drawImage(s3.view, 0, 0, c.width, c.height);
     const I = x.getImageData(0, 0, c.width, c.height), W = I.width, H = I.height;
     const OFF = [-16, -10, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 10, 16], small = (b) => ({ ...b, cx: b.cx * k, cy: b.cy * k, w: b.w * k, h: b.h * k }), prof = (b) => Object.fromEntries(
       ["haut", "droite", "bas", "gauche"].map((m, v) => [m, OFF.map((d) => profile(I, small(b), v, d))])
     );
     const all = { cx: W / 2, cy: H / 2, w: W, h: H, a: 0 };
-    const [first] = s.hist;
+    const [first2] = s3.hist;
     const trials = () => {
       const A = analyse(I, { bg: $("bg").value, sens: Number($("sens").value) }), r = single(I);
       return {
@@ -4948,19 +5505,19 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     };
     return {
       ...o,
-      scan: { numero: scans.indexOf(s) + 1, ...one(s) },
-      ...first === void 0 ? {} : { avant_modif: recollect(first)[0].map(box) },
+      scan: { numero: scans.indexOf(s3) + 1, ...one(s3) },
+      ...first2 === void 0 ? {} : { avant_modif: recollect(first2)[0].map(box) },
       echelle: Math.round(k * 1e4) / 1e4,
       profils: {
         lire: "[clarte, ecart, rouge-bleu] a chaque distance du bord, negatif = dans la photo",
         distances: OFF,
-        bords: s.boxes.slice(0, 12).map(prof)
+        bords: s3.boxes.slice(0, 12).map(prof)
       },
       tour: Object.fromEntries(
         ["haut", "droite", "bas", "gauche"].map((m, v) => [m, [-2, -6, -12, -24].map((d) => profile(I, all, v, d))])
       ),
       essais: safe(),
-      autres: scans.filter((t) => t !== s).slice(0, 30).map(
+      autres: scans.filter((t) => t !== s3).slice(0, 30).map(
         (t) => [t.boxes.length, perfect(t) ? "ok" : "?", .../* @__PURE__ */ new Set([...t.page, ...t.boxes.flatMap((b) => b.why)])].join(
           " | "
         )
@@ -4971,7 +5528,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     const t = JSON.stringify(diagnose());
     try {
       await navigator.clipboard.writeText(t);
-      say("Diagnostic copié, sans photo ni nom. À coller dans un message, en précisant ce qui ne va pas.");
+      say(T.diagCopied);
     } catch {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
@@ -4980,10 +5537,16 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       setTimeout(() => {
         URL.revokeObjectURL(a.href);
       }, 6e4);
-      say("Diagnostic enregistré dans les téléchargements : diagnostic.txt. Il ne contient ni photo ni nom.");
+      say(T.diagSaved);
     }
   };
   $("year").max = String((/* @__PURE__ */ new Date()).getFullYear());
+  languages($("lang"), () => {
+    dirLabel();
+    watchLabel();
+    render();
+    count();
+  });
   loadPrefs();
   $("open").onclick = () => {
     $("file").click();
@@ -5003,17 +5566,17 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     count();
   };
   $("redoall").onclick = async () => {
-    const l = scans.filter((s) => !done(s));
+    const l = scans.filter((s3) => !done(s3));
     let i = 0;
     document.body.inert = true;
     try {
-      for (const s of l) {
-        say(`Détection ${++i} sur ${l.length}…`);
+      for (const s3 of l) {
+        say(T.detecting(++i, l.length));
         await new Promise((r) => {
           setTimeout(r);
         });
-        s.hist.push(mem(s));
-        runDetect(s);
+        s3.hist.push(mem(s3));
+        runDetect(s3);
       }
     } finally {
       document.body.inert = busy;
@@ -5047,7 +5610,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       }
       if (!dir && b) {
         oldOut = b;
-        $("dir").textContent = `Photos : ${b.name}`;
+        dirLabel();
       }
     }).catch(() => {
     });
@@ -5122,7 +5685,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     }
     if (!canDir) {
       $("auto").checked = false;
-      say("L'enregistrement automatique demande Chrome ou Edge.", true);
+      say(T.autoNeeds, true);
       return;
     }
     if (!dir && !await restoreOut() && !await pick()) {
@@ -5135,10 +5698,10 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
   $("edge").onchange = edges;
   $("clear").onclick = () => {
     for (let i = scans.length; i--; ) {
-      const s = scans[i];
-      if (s && done(s)) {
-        s.swept = s.boxes.length;
-        kept += s.swept;
+      const s3 = scans[i];
+      if (s3 && done(s3)) {
+        s3.swept = s3.boxes.length;
+        kept += s3.swept;
         scans.splice(i, 1);
       }
     }
@@ -5188,8 +5751,8 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     ArrowDown: [0, 1]
   };
   addEventListener("keydown", (e) => {
-    const t = e.target, k = e.key, s = cur;
-    if (busy || document.body.inert || $("guide").open || !(t instanceof HTMLElement) || !s && !(lastVal && backs.length)) {
+    const t = e.target, k = e.key, s3 = cur;
+    if (busy || document.body.inert || $("guide").open || !(t instanceof HTMLElement) || !s3 && !(lastVal && backs.length)) {
       return;
     }
     if (t.matches("input,select,textarea")) {
@@ -5206,10 +5769,10 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       }
       return;
     }
-    if (!s) {
+    if (!s3) {
       return;
     }
-    const n = s.boxes.length, arrow = ARROWS[k];
+    const n = s3.boxes.length, arrow = ARROWS[k];
     const hand = () => {
       e.preventDefault();
       snap();
@@ -5236,7 +5799,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       render();
     } else if (arrow && arrow[0] !== 0) {
       e.preventDefault();
-      go(scans.indexOf(s) + arrow[0]);
+      go(scans.indexOf(s3) + arrow[0]);
     } else if (arrow) {
       if (!n) {
         return;
@@ -5244,7 +5807,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
       e.preventDefault();
       sel = sel < 0 ? arrow[1] > 0 ? Math.max(
         0,
-        s.boxes.findIndex((b) => !s.ok && whys(b).length > 0)
+        s3.boxes.findIndex((b) => !s3.ok && whys(b).length > 0)
       ) : n - 1 : (sel + arrow[1] + n) % n;
       if (zoom) {
         zoomTo(sel);
@@ -5274,7 +5837,7 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
         zoomTo(
           sel < 0 ? Math.max(
             0,
-            s.boxes.findIndex((b) => whys(b).length)
+            s3.boxes.findIndex((b) => whys(b).length)
           ) : sel
         );
       }
@@ -5284,9 +5847,9 @@ ${y.map((w) => HINT[w] ?? w).join("\n")}`);
     } else if (sel >= 0 && k.toLowerCase() === "r") {
       turn(sel);
     } else if (sel >= 0 && k.toLowerCase() === "d") {
-      tag(sel, TORN);
+      tag(sel, "torn");
     } else if (sel >= 0 && k.toLowerCase() === "a") {
-      tag(sel, WORN);
+      tag(sel, "worn");
     }
   });
   render();

@@ -10,3 +10,8 @@ interface Window {
 interface FileSystemHandle {
   requestPermission(options: Pick<FolderRequest, "mode">): Promise<PermissionState>;
 }
+/** Texte d'un mode d'emploi, intégré par esbuild. */
+declare module "*.html" {
+  const text: string;
+  export default text;
+}
