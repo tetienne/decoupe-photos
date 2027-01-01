@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 // Ouvre la page dans un navigateur, avec de vrais dossiers privés et des scans fabriqués sur place.
 // Aucune photo n'est rangée dans le dépôt.
 import { test as base, expect } from "@playwright/test";
@@ -110,6 +113,15 @@ const six = [
 const test = base.extend({
   // ce que répond l'utilisateur aux questions de la page, et les questions posées
   answers: async ({}, use) => use({ accept: true, asked: [] }),
+  // un vrai profil, comme chez l'utilisateur : la fenêtre privée par défaut garde mal les dossiers choisis
+  context: async ({ playwright, viewport, locale }, use) => {
+    const profile = await mkdtemp(join(tmpdir(), "decoupe-")),
+      context = await playwright.chromium.launchPersistentContext(profile, { viewport, locale });
+    await use(context);
+    await context.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+  },
+  page: async ({ context }, use) => use(context.pages()[0]),
   tool: async ({ page, answers }, use) => {
     const problems = [];
     page.on("pageerror", (e) => problems.push(e.message));
