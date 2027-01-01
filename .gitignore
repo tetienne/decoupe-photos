@@ -10,3 +10,6 @@
 !docs/demo.png
 !docs/apercu.png
 .DS_Store
+node_modules/
+test-results/
+playwright-report/
