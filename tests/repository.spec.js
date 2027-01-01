@@ -23,3 +23,26 @@ test("la fiche pour les moteurs de recherche est lisible", () => {
   expect(page).toContain(`<link rel="canonical" href="${card.url}">`);
   expect(readFileSync("sitemap.xml", "utf8")).toContain(`<loc>${card.url}</loc>`);
 });
+
+test("les textes ne tutoient pas et ne vouvoient pas", () => {
+  // pronoms, et impératifs des verbes employés dans l'outil
+  const words =
+      "tu|te|toi|ton|ta|tes|vous|votre|vos|\\p{L}{2,}ez|ajoute|attends|choisis|clique|coche|colle|contrôle|corrige|crée|décoche|dépose|désactive|essuie|fais|indique|laisse|lance|ouvre|passe|pense|pose|refais|regarde|relance|scanne|supprime|sélectionne|tape|télécharge|tire|trace|utilise|valide|vérifie",
+    // « la page coche », « il passe » : une description, pas un ordre. Un ordre ouvre la phrase ou suit une virgule.
+    pronoun = /(?<![\p{L}-])(?:tu|te|toi|ton|ta|tes|vous|votre|vos)(?![\p{L}])|(?<![\p{L}])t'/giu,
+    order = new RegExp(`(?:^|[.:?!>"\`,] ?|puis |et )(?:${words})(?:-\\p{L}+)?(?![\\p{L}])`, "giu"),
+    // dans le code, seuls les textes comptent
+    texts = (f) => {
+      const all = readFileSync(f, "utf8");
+      return f.endsWith(".ts")
+        ? all
+            .replace(/^\s*\/\/.*$/gm, "")
+            .match(/"[^"\n]*[ :][^"\n]*"|`[^`]*`/g)
+            .join("\n")
+        : all.replace(/<script[\s\S]*?<\/script>/g, "");
+    };
+  for (const f of ["src/page.html", "src/app.ts", "README.md", "llms.txt"]) {
+    const t = texts(f);
+    expect([...(t.match(pronoun) ?? []), ...(t.match(order) ?? [])], f).toEqual([]);
+  }
+});

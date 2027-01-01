@@ -152,7 +152,7 @@ function runDetect(s: Scan) {
   s.lone = lone !== null || asis || (s.boxes.length === 1 && s.boxes.every((b) => b.w * b.h > 0.8 * s.W * s.H));
   if (!asis && $("bg").value === "light") {
     if (isGray(I.data)) {
-      s.page.push("scan en niveaux de gris : refais-le en couleur");
+      s.page.push("scan en niveaux de gris : à refaire en couleur");
     }
   }
   if (!asis && s.ppi && s.ppi < 250) {
@@ -242,19 +242,19 @@ function doubts(s: Scan) {
 const SIDES = ["cx", "cy", "w", "h", "a"] as const,
   intact = ({ full, ...b }: Box) => full !== null && b.asis && !b.rot && SIDES.every((k) => b[k] === full[k]);
 const HINT: Record<string, string | undefined> = {
-  "photo entière ou tirage": "Photo à garder entière, ou vieux tirage sur une table ? Valide, ou trace un cadre.",
-  "photo déjà découpée": "Photo déjà découpée : vérifie les quatre bords.",
+  "photo entière ou tirage": "Photo à garder entière, ou vieux tirage sur une table ? Valider, ou tracer un cadre.",
+  "photo déjà découpée": "Photo déjà découpée : vérifier les quatre bords.",
   "un bord est peu visible": "Un bord se confond avec le papier : le cadre est peut-être un peu large.",
-  "contour incertain": "Le cadre suit-il bien les bords ? Sinon, tire les ronds blancs.",
+  "contour incertain": "Le cadre suit-il bien les bords ? Sinon, tirer les ronds blancs.",
   "bord blanc incertain": "Reste-t-il du bord blanc, ou manque-t-il un morceau de l'image ?",
-  "trop près d'une autre photo": "Une autre photo est tout près : vérifie que le cadre n'en prend pas un bout.",
-  "bord blanc très inégal": "Le bord blanc est inégal : vérifie que l'image est entière.",
-  "bord blanc trouvé sur 3 côtés seulement": "Un des quatre côtés est incertain : vérifie-les.",
+  "trop près d'une autre photo": "Une autre photo est tout près : vérifier que le cadre n'en prend pas un bout.",
+  "bord blanc très inégal": "Le bord blanc est inégal : vérifier que l'image est entière.",
+  "bord blanc trouvé sur 3 côtés seulement": "Un des quatre côtés est incertain : vérifier les quatre.",
   "coin manquant ou déchiré": "Un coin semble manquer : photo abîmée, ou cadre trop grand ?",
   "forme inhabituelle": "Photo très allongée : y en a-t-il deux dans le cadre ?",
   "touche le bord du scan": "La photo touche le bord du scan : elle est peut-être coupée.",
   "le papier dépasse du scan": "Le papier dépasse du scan : son bord est coupé.",
-  "aucun fond visible autour": "Pas de fond visible autour : vérifie les quatre bords.",
+  "aucun fond visible autour": "Pas de fond visible autour : vérifier les quatre bords.",
   "une autre photo semble posée dessus": "Une autre photo semble posée dessus.",
 };
 const perfect = (s: Scan) => s.boxes.length > 0 && (s.ok || (!s.touched && !doubts(s).length)),
@@ -317,7 +317,7 @@ function verdict() {
     others = scans.some((q) => q !== s && need(q));
   if (s.gone) {
     v.className = "warn";
-    t.textContent = "⚠ Fichier du scan modifié ou supprimé : retire ce scan de la liste, puis ajoute-le de nouveau.";
+    t.textContent = "⚠ Fichier du scan modifié ou supprimé : retirer ce scan de la liste, puis l'ajouter de nouveau.";
   } else {
     if (m) {
       v.className = "mod";
@@ -332,12 +332,12 @@ function verdict() {
             : `⚠ À vérifier${bad.length ? ` : photo${bad.length > 1 ? "s" : ""} ${bad.join(", ")}` : ""}`;
     e.textContent = p
       ? need(s)
-        ? "Valide pour l'enregistrer."
+        ? "À valider pour l'enregistrer."
         : ""
       : m
-        ? "Le cadre te convient ? Valide."
+        ? "Si le cadre convient, valider."
         : ((s.page
-            .concat(n || s.page.length ? [] : ["Aucune photo trouvée : trace un cadre à la souris."])
+            .concat(n || s.page.length ? [] : ["Aucune photo trouvée : tracer un cadre à la souris."])
             .join(" · ") ||
             HINT[s.boxes.flatMap(whys)[0] ?? ""]) ??
           "");
@@ -629,7 +629,7 @@ async function add(files: File[], live = false) {
     render();
   }
   if (bad.length) {
-    say(`Impossible de lire : ${bad.join(", ")}. Enregistre ce scan en PNG ou en JPEG, puis réessaie.`, true);
+    say(`Impossible de lire : ${bad.join(", ")}. Enregistrer ce scan en PNG ou en JPEG, puis réessayer.`, true);
   } else {
     count();
   }
@@ -654,8 +654,8 @@ function bar() {
       : "Enregistrer";
   $("save").title =
     !t && todo().length
-      ? "Vérifie d'abord les scans orange."
-      : "Enregistre les scans parfaits et ceux que tu as vérifiés.";
+      ? "Vérifier d'abord les scans orange."
+      : "Enregistrer les scans parfaits et les scans vérifiés.";
   $("saveall").disabled = busy || !todo().length;
   $("clear").hidden = !scans.some(done);
   $("clear").disabled = $("dir").disabled = busy;
@@ -668,14 +668,14 @@ function count() {
     l = lotText(lotNow()),
     q = l ? ` ${resumed ? "Repris de la dernière fois" : "Série en cours"} : ${l}.` : "",
     u = unread.length
-      ? ` Illisible dans le dossier surveillé : ${unread.join(", ")}. Refais ce scan en PNG ou en JPEG.`
+      ? ` Illisible dans le dossier surveillé : ${unread.join(", ")}. À refaire en PNG ou en JPEG.`
       : "";
   if (!k) {
     say(
-      (stopWatch ? `En attente de scans dans « ${inDir?.name} ».` : "Tes photos restent sur cet ordinateur.") +
+      (stopWatch ? `En attente de scans dans « ${inDir?.name} ».` : "Les photos restent sur cet ordinateur.") +
         t +
         q +
-        (resumed ? " Change-les si tu commences une autre série." : "") +
+        (resumed ? " À changer pour une autre série." : "") +
         (wantAuto ? " L'enregistrement automatique reprendra avec la surveillance du dossier." : "") +
         u,
       Boolean(u),
@@ -683,7 +683,7 @@ function count() {
     return;
   }
   say(
-    `Scan ${cur ? scans.indexOf(cur) + 1 : 0} sur ${k}, ${n} photo${n > 1 ? "s" : ""}. ${w ? `${w} scan${w > 1 ? "s" : ""} à vérifier.` : "Tout est bon, tu peux enregistrer."}${t}${q}${u}`,
+    `Scan ${cur ? scans.indexOf(cur) + 1 : 0} sur ${k}, ${n} photo${n > 1 ? "s" : ""}. ${w ? `${w} scan${w > 1 ? "s" : ""} à vérifier.` : "Tout est bon, prêt à enregistrer."}${t}${q}${u}`,
     Boolean(u),
   );
 }
@@ -1329,7 +1329,7 @@ let inDir: FileSystemDirectoryHandle | null = null,
 // le même dossier ne peut pas servir à la fois d'entrée et de sortie
 const same = async (d: FileSystemDirectoryHandle, q: FileSystemDirectoryHandle | null) =>
   q !== null && (await d.isSameEntry(q));
-const SAME = "Choisis deux dossiers différents : un pour les scans, un pour les photos découpées.";
+const SAME = "Il faut deux dossiers différents : un pour les scans, un pour les photos découpées.";
 async function pick() {
   if (!window.showDirectoryPicker) {
     return false;
@@ -1349,7 +1349,7 @@ async function pick() {
   } catch (e) {
     if (errorName(e) !== "AbortError") {
       console.error(e);
-      say("Impossible d'ouvrir ce dossier. Choisis-en un autre, par exemple dans Images.", true);
+      say("Impossible d'ouvrir ce dossier. En choisir un autre, par exemple dans Images.", true);
     }
     return false;
   }
@@ -1421,7 +1421,7 @@ async function toggleWatch() {
         watchLabel();
         beep(false);
         say(
-          "La surveillance s'est arrêtée : le dossier n'est plus accessible. Clique sur « Reprendre » pour relancer.",
+          "La surveillance s'est arrêtée : le dossier n'est plus accessible. Cliquer sur « Reprendre » pour relancer.",
           true,
         );
       },
@@ -1439,7 +1439,7 @@ async function toggleWatch() {
     watchLabel();
     if (errorName(e) !== "AbortError") {
       console.error(e);
-      say("Impossible de surveiller ce dossier. Choisis-en un autre, par exemple Documents/Scans.", true);
+      say("Impossible de surveiller ce dossier. En choisir un autre, par exemple Documents/Scans.", true);
     }
   }
 }
@@ -1467,7 +1467,7 @@ async function save(only: Scan[]) {
   }
   if (!yearOk()) {
     $("year").focus();
-    say("L'année doit avoir 4 chiffres, par exemple 1945. Tu peux aussi laisser la case vide.", true);
+    say("L'année doit avoir 4 chiffres, par exemple 1945. La case peut aussi rester vide.", true);
     return false;
   }
   if (canDir && !dir) {
@@ -1483,7 +1483,7 @@ async function save(only: Scan[]) {
       if (l) {
         await saveNow(only);
       } else {
-        say("Un autre onglet est en train d'enregistrer. Attends qu'il ait fini, puis relance.", true);
+        say("Un autre onglet est en train d'enregistrer. Attendre qu'il ait fini, puis relancer.", true);
       }
     });
   } finally {
@@ -1660,12 +1660,12 @@ async function saveNow(list: Scan[]) {
     render();
     if (lost.length) {
       say(
-        `${ok} photo(s) enregistrée(s). Scans introuvables ou modifiés depuis leur ajout : ${lost.join(", ")}. Ajoute-les de nouveau.`,
+        `${ok} photo(s) enregistrée(s). Scans introuvables ou modifiés depuis leur ajout : ${lost.join(", ")}. À ajouter de nouveau.`,
         true,
       );
     } else {
       say(
-        `${ok} photo${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} dans ${dir ? `le dossier « ${[...next.keys()].map((d) => d.name).join(" » et « ") || dir.name} »` : `${name}s.zip, dans tes téléchargements. Pour écrire directement dans un dossier, ouvre cette page avec Chrome ou Edge`}.${((w) => (w ? ` ${w} scan${w > 1 ? "s restent" : " reste"} à vérifier.` : ""))(scans.filter(need).length)}`,
+        `${ok} photo${ok > 1 ? "s" : ""} enregistrée${ok > 1 ? "s" : ""} dans ${dir ? `le dossier « ${[...next.keys()].map((d) => d.name).join(" » et « ") || dir.name} »` : `${name}s.zip, dans les téléchargements. Pour écrire directement dans un dossier, ouvrir cette page avec Chrome ou Edge`}.${((w) => (w ? ` ${w} scan${w > 1 ? "s restent" : " reste"} à vérifier.` : ""))(scans.filter(need).length)}`,
       );
     }
   } catch (e) {
@@ -1673,7 +1673,7 @@ async function saveNow(list: Scan[]) {
     busy = false;
     render();
     say(
-      "L'enregistrement s'est arrêté. Vérifie que le dossier existe toujours et qu'il reste de la place, puis relance : les scans marqués ✓ ne seront pas refaits.",
+      "L'enregistrement s'est arrêté. Vérifier que le dossier existe toujours et qu'il reste de la place, puis relancer : les scans marqués ✓ ne seront pas refaits.",
       true,
     );
   }
@@ -1838,7 +1838,7 @@ $("diag").onclick = async () => {
   const t = JSON.stringify(diagnose());
   try {
     await navigator.clipboard.writeText(t);
-    say("Diagnostic copié, sans photo ni nom. Colle-le dans ton message et dis ce qui ne va pas.");
+    say("Diagnostic copié, sans photo ni nom. À coller dans un message, en précisant ce qui ne va pas.");
   } catch {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
@@ -1847,7 +1847,7 @@ $("diag").onclick = async () => {
     setTimeout(() => {
       URL.revokeObjectURL(a.href);
     }, 60000);
-    say("Diagnostic enregistré dans tes téléchargements : diagnostic.txt. Il ne contient ni photo ni nom.");
+    say("Diagnostic enregistré dans les téléchargements : diagnostic.txt. Il ne contient ni photo ni nom.");
   }
 };
 

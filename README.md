@@ -28,13 +28,13 @@ Tout se passe dans le navigateur. La page n'envoie aucune photo et aucune donné
 
 ## Démarrer
 
-1. Pose les photos sur la vitre, avec 1 cm entre elles et avec les bords.
-2. Scanne toute la vitre en **couleur**, à **600 ppp**, en PNG ou en JPEG, sans correction automatique.
-3. Dépose le scan dans la page, vérifie les cadres, puis enregistre.
+1. Poser les photos sur la vitre, avec 1 cm entre elles et avec les bords.
+2. Scanner toute la vitre en **couleur**, à **600 ppp**, en PNG ou en JPEG, sans correction automatique.
+3. Déposer le scan dans la page, vérifier les cadres, puis enregistrer.
 
 Le bouton **Mode d'emploi** de la page explique tout, y compris les réglages d'Epson Scan 2.
 
-Pour l'utiliser sans Internet, télécharge `index.html` et ouvre-le dans Chrome ou Edge. Firefox et Safari fonctionnent avec un fichier ZIP à télécharger, sans surveillance de dossier.
+Pour l'utiliser sans Internet, télécharger `index.html` et l'ouvrir dans Chrome ou Edge. Firefox et Safari fonctionnent avec un fichier ZIP à télécharger, sans surveillance de dossier.
 
 ## Fiabilité
 
@@ -47,17 +47,17 @@ Mesurée sur 220 scans simulés, soit 1 054 photos, dont beaucoup volontairement
 | Scans entièrement déclarés parfaits | 95, dont 0 à tort |
 | Photos bien découpées mais signalées par prudence | 179 |
 
-Ce sont des simulations : contrôle tes premiers scans, et **garde toujours les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs sans bord blanc.
+Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujours garder les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs sans bord blanc.
 
 ## Développement
 
-Il faut Node.js 22. La page publiée, `index.html`, est un seul fichier sans dépendance. Elle est assemblée à partir de `src/` : ne la modifie pas à la main.
+Il faut Node.js 22. La page publiée, `index.html`, est un seul fichier sans dépendance. Elle est assemblée à partir de `src/` : elle ne se modifie pas à la main.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run build   # assemble index.html
-npm run check   # tout ce que vérifie la CI sur ta machine
+npm run check   # tout ce que vérifie la CI, en local
 ```
 
 | Dossier | Contenu |
