@@ -1,133 +1,133 @@
 # Architecture
 
-## Vue d'ensemble
+## Overview
 
 ```
 src/page.html ─┐
 src/style.css ─┤
 src/app.ts ────┼─ scripts/build.mjs ─→ index.html, fr/index.html, en/index.html, sitemap.xml
-src/i18n/ ─────┤                       (un seul fichier par page, sans rien à charger)
+src/i18n/ ─────┤                       (one self-contained file per page)
 scripts/head.mjs ┘
 ```
 
-| Fichier | Rôle | À savoir |
+| File | Role | Good to know |
 |---|---|---|
-| `src/app.ts` | État, écran, souris, clavier, enregistrement, diagnostic | Le seul module qui assemble tout |
-| `src/detection/` | Trouve les photos et dit si c'est sûr | Calcul pur : pas d'écran, pas de texte affiché. Voir [detection.md](detection.md) |
-| `src/types.ts` | `Scan`, `Box`, `Lot`, `Tag` | Chaque champ y est expliqué |
-| `src/metadata.ts` | Lit et écrit Exif, XMP et IPTC dans les JPEG et PNG | Ne touche jamais aux pixels |
-| `src/folders.ts` | Surveillance d'un dossier, écriture, numérotation, dossiers retenus | API de Chrome et Edge |
-| `src/zip.ts` | Fichier ZIP sans compression, et somme de contrôle CRC | Remplace les dossiers quand le navigateur n'y a pas accès |
-| `src/dom.ts` | `$("id")` typé, création de canevas | Liste de tous les `id` utilisés |
-| `src/store.ts` | `localStorage`, sans planter si le navigateur refuse | |
-| `src/i18n/` | Textes, mode d'emploi, choix de la langue | |
-| `src/browser.d.ts` | Types que TypeScript ne connaît pas encore | |
+| `src/app.ts` | State, screen, mouse, keyboard, saving, diagnostics | The only module that wires everything together |
+| `src/detection/` | Finds the photos and says whether the result is safe | Pure computation: no screen, no displayed text. See [detection.md](detection.md) |
+| `src/types.ts` | `Scan`, `Box`, `Lot`, `Tag` | Every field is documented there |
+| `src/metadata.ts` | Reads and writes Exif, XMP and IPTC in JPEG and PNG | Never touches the pixels |
+| `src/folders.ts` | Folder watching, writing, numbering, remembered folders | Chrome and Edge API |
+| `src/zip.ts` | Uncompressed ZIP file, and CRC | Replaces folders when the browser has no access to them |
+| `src/dom.ts` | Typed `$("id")`, canvas creation | Lists every `id` in use |
+| `src/store.ts` | `localStorage`, without crashing when the browser refuses | |
+| `src/i18n/` | Texts, user guide, language choice | |
+| `src/browser.d.ts` | Types TypeScript does not know yet | |
 
-Pas de framework. `src/app.ts` garde l'état dans des variables et redessine avec `render()`.
+No framework. `src/app.ts` keeps the state in variables and redraws with `render()`.
 
-## État
+## State
 
-- `scans` : les scans chargés. `cur` : celui affiché. `sel` : l'indice de la photo choisie, ou -1.
-- `dir` : dossier d'enregistrement. `inDir` : dossier surveillé. `oldOut`, `oldIn` : ceux de la dernière fois, en attente de l'accord du navigateur.
-- `busy` : un enregistrement est en cours. `document.body.inert` bloque alors la page.
+- `scans`: loaded scans. `cur`: the displayed one. `sel`: index of the selected photo, or -1.
+- `dir`: output folder. `inDir`: watched folder. `oldOut`, `oldIn`: those of the previous visit, waiting for the browser's permission.
+- `busy`: a save is running. `document.body.inert` then blocks the page.
 
-Questions posées à un scan :
+Questions asked about a scan:
 
-| Fonction | Sens |
+| Function | Meaning |
 |---|---|
-| `whys(b)` | Raisons de douter d'une photo, selon le réglage du bord blanc |
-| `doubtful(s)` | Il reste un doute, et le scan n'est pas validé |
-| `perfect(s)` | Validé, ou aucun doute et aucun cadre touché |
-| `sure(s)` | Peut être enregistré sans demander |
-| `need(s)` | Attend un geste |
-| `done(s)` | Déjà enregistré dans cet état |
-| `intact(b)` | Photo ordinaire gardée entière : son fichier est copié tel quel |
+| `whys(b)` | Reasons to doubt a photo, given the white border setting |
+| `doubtful(s)` | Some doubt remains and the user has not approved the scan |
+| `perfect(s)` | Approved, or no doubt and no frame touched |
+| `sure(s)` | May be saved without asking |
+| `need(s)` | Waiting for an action |
+| `done(s)` | Already saved in this state |
+| `intact(b)` | Ordinary photo kept whole: its file is copied as is |
 
-Une photo (`Box`) est un rectangle penché : centre, taille, angle en radians, plus `rot` en quarts de tour. Les coordonnées sont celles du **scan d'origine**. `full` est le bord du papier, `inn` celui de l'image ; les deux valent `null` quand le cadre a été placé à la main.
+A photo (`Box`) is a tilted rectangle: center, size, angle in radians, plus `rot` in quarter turns. Coordinates are those of the **original scan**. `full` is the edge of the paper, `inn` the edge of the image; both are `null` when the frame was placed by hand.
 
-`snap()` note l'état avant un changement, pour Annuler. `snap(true)` sert aux changements qui ne remettent pas le cadre en doute : étiquette, légende, quart de tour.
+`snap()` records the state before a change, for Undo. `snap(true)` is for changes that do not put the frame in doubt: tag, caption, quarter turn.
 
-Après un changement d'état : `render()` redessine tout, `count()` met à jour la ligne de message, `bar()` les seuls boutons d'enregistrement.
+After a state change: `render()` redraws everything, `count()` updates the message line, `bar()` only the save buttons.
 
-## Parcours d'un scan
+## Life of a scan
 
-1. **Arrivée** : `add(files)`, depuis le bouton, le glisser-déposer ou `watchDir()`. Un fichier déjà enregistré est reconnu par son nom, sa taille et sa date.
-2. **Copie réduite** : `view`, 1 800 px au plus, pour l'écran. La détection travaille sur une réduction à 1 400 px au plus.
-3. **Détection** : `runDetect(s)` remplit `boxes` et `page`. Les cadres placés à la main sont gardés.
-4. **Regard** : `verdict()` affiche le bandeau. Entrée appelle `validate()`, qui passe au scan suivant à vérifier.
-5. **Enregistrement** : `save()` vérifie l'année, le dossier et qu'aucun autre onglet n'enregistre, puis `saveNow()` relit le **fichier d'origine en pleine résolution** et découpe avec `cut()`. Un cadre droit est calé sur les pixels par `grid()` : la copie est alors exacte.
-6. **Automatique** : si la case est cochée, `sweep()` enregistre puis retire les scans `sure()`.
+1. **Arrival**: `add(files)`, from the button, drag and drop, or `watchDir()`. An already saved file is recognized by its name, size and date.
+2. **Reduced copy**: `view`, 1,800 px at most, for the screen. Detection works on a reduction of at most 1,400 px.
+3. **Detection**: `runDetect(s)` fills `boxes` and `page`. Frames placed by hand are kept.
+4. **Review**: `verdict()` shows the banner. Enter calls `validate()`, which moves on to the next scan to check.
+5. **Saving**: `save()` checks the year, the folder, and that no other tab is saving. `saveNow()` then reads the **original file again at full resolution** and crops with `cut()`. `grid()` aligns an upright frame to the pixels, so the copy is exact.
+6. **Automatic saving**: when the box is ticked, `sweep()` saves and removes the scans that are `sure()`.
 
-Les scans sont traités un par un, exprès : à 600 ppp, chacun occupe beaucoup de mémoire.
+Scans are processed one at a time on purpose: at 600 dpi, each one uses a lot of memory.
 
-## Fichiers écrits
+## Written files
 
-- **Nom** : `nom-001.jpg`, à partir du premier numéro libre. Un fichier rempli par une seule photo (`lone`) garde son nom, suivi de `-2`, `-3` s'il est pris.
-- **Format** : celui du scan, sauf autre choix. JPEG à 95 %.
-- **Correction** : `s.files` retient chaque fichier écrit et sa date. Il est remplacé seulement si cette date n'a pas bougé, sinon un nouveau fichier est créé.
-- **Sans accès aux dossiers** : un ZIP.
+- **Name**: `name-001.jpg`, from the first free number. A file filled by a single photo (`lone`) keeps its name, followed by `-2`, `-3` if taken.
+- **Format**: that of the scan, unless chosen otherwise. JPEG at 95%.
+- **Corrections**: `s.files` remembers each written file and its date. It is replaced only if that date has not moved; otherwise a new file is created.
+- **Without folder access**: a ZIP file.
 
-Informations inscrites :
+Information written:
 
-| Information | Où |
+| Information | Where |
 |---|---|
-| Résolution | JFIF ou `pHYs` |
-| Année tapée | Exif `DateTimeOriginal`, au 1er juillet à midi |
-| Mots-clés, légende | XMP `dc:subject`, `dc:description` |
-| « Déchirée », « abîmée » | Mots-clés, plus « à réparer » et l'étiquette rouge `xmp:Label` |
+| Resolution | JFIF or `pHYs` |
+| Typed year | Exif `DateTimeOriginal`, July 1 at noon |
+| Keywords, caption | XMP `dc:subject`, `dc:description` |
+| "Torn", "damaged" | Keywords, plus "to repair" and the red `xmp:Label` |
 
-Quand le fichier contient une seule photo, `inherit()` reprend en plus sa date, sa légende, ses mots-clés et ses visages, dont les coordonnées suivent le nouveau cadre. Un bloc illisible ne doit jamais empêcher l'enregistrement.
+When the file holds a single photo, `inherit()` also carries over its date, caption, keywords and faces, whose coordinates follow the new frame. An unreadable block must never prevent saving.
 
-## Ce que retient le navigateur
+## What the browser remembers
 
-| Où | Clé | Contenu |
+| Where | Key | Content |
 |---|---|---|
-| `localStorage` | `decoupe-reglages` | Nom, année, mots-clés et réglages |
-| | `decoupe-vus` | Scans déjà enregistrés |
-| | `decoupe-zip` | Prochain numéro dans un ZIP |
-| | `decoupe-langue` | Langue choisie |
-| IndexedDB | base `decoupe-photos`, magasin `h` | Dossiers choisis : `in` et `out` |
+| `localStorage` | `decoupe-reglages` | Name, year, keywords and settings |
+| | `decoupe-vus` | Scans already saved |
+| | `decoupe-zip` | Next number in a ZIP |
+| | `decoupe-langue` | Chosen language |
+| IndexedDB | database `decoupe-photos`, store `h` | Chosen folders: `in` and `out` |
 
-Ces clés sont en service : les renommer ferait perdre leurs réglages aux utilisateurs.
+These keys are in use: renaming them would make users lose their settings.
 
-## Textes et langues
+## Texts and languages
 
-`src/i18n/fr.ts` fixe la liste des textes ; `src/i18n/en.ts` est typé d'après lui, donc un oubli est une erreur de type. Dans le code, un texte s'écrit `T.cle`, ou `T.cle(valeur)` s'il contient une valeur.
+`src/i18n/fr.ts` defines the list of texts; `src/i18n/en.ts` is typed after it, so a missing text is a type error. In code, a text is `T.key`, or `T.key(value)` when it contains a value.
 
-Dans `src/page.html`, la clé cherchée est dans `T.page` :
+In `src/page.html`, keys are looked up in `T.page`:
 
-| Attribut | Remplit |
+| Attribute | Fills |
 |---|---|
-| `data-t` | Le texte |
-| `data-t-html` | Le contenu avec ses balises (nos fichiers seulement, jamais une saisie) |
-| `data-t-title`, `data-t-placeholder`, `data-t-aria-label` | L'attribut du même nom |
+| `data-t` | The text |
+| `data-t-html` | The content with its tags (our own files only, never user input) |
+| `data-t-title`, `data-t-placeholder`, `data-t-aria-label` | The attribute of the same name |
 
-`index.html` suit le choix retenu, puis la langue du navigateur, puis l'anglais. `fr/` et `en/` gardent leur langue (`data-fixed`), pour les moteurs de recherche.
+`index.html` follows the remembered choice, then the browser language, then English. `fr/` and `en/` keep their language (`data-fixed`), for search engines.
 
-### Ajouter une langue
+### Adding a language
 
-1. Copier `src/i18n/en.ts` et `src/i18n/guide.en.html`, puis les traduire.
-2. L'ajouter à `LANGUAGES`, dans `src/i18n/index.ts`.
-3. Ajouter `docs/apercu.xx.png` (1200 × 630) et `docs/demo.xx.png`, les autoriser dans `.gitignore`, et compléter les listes de langues dans `tests/repository.spec.js`, `tests/languages.spec.js` et `tests/mobile.spec.js`.
-4. Ajouter la page à `lint:html` dans `package.json`, et le dossier `xx/` à `.prettierignore` et à `eslint.config.js`.
-5. Lancer `npm run build`. Le menu, l'adresse `/xx/` et le plan du site suivent tout seuls.
+1. Copy `src/i18n/en.ts` and `src/i18n/guide.en.html`, then translate them.
+2. Add the language to `LANGUAGES`, in `src/i18n/index.ts`.
+3. Add `docs/apercu.xx.png` (1200 × 630) and `docs/demo.xx.png`, allow them in `.gitignore`, and complete the language lists in `tests/repository.spec.js`, `tests/languages.spec.js` and `tests/mobile.spec.js`.
+4. Add the page to `lint:html` in `package.json`, and the `xx/` folder to `.prettierignore` and `eslint.config.js`.
+5. Run `npm run build`. The menu, the `/xx/` address and the sitemap follow.
 
-## Apparence
+## Styling
 
-`src/style.css` commence par les variables : couleurs, espacements, rayons, tailles. Les employer plutôt que des valeurs écrites en dur.
+`src/style.css` starts with the variables: colors, spacing, radii, sizes. Use them rather than hard-coded values.
 
-- Le bleu sert à l'action et à la sélection, jamais à un état.
-- Vert, orange et beige sont des états (bon, à vérifier, modifié), toujours doublés d'un mot ou d'un signe.
-- Un seul bouton `.main` par zone ; `.quiet` pour les commandes secondaires.
-- Sous 900 px de large ou 620 px de haut, la page défile. Sous 700 px, c'est la version téléphone : une colonne, et Enregistrer fixé en bas.
-- Accessibilité : WCAG 2.2 AA, vérifiée par axe. Tout se fait aussi au clavier.
+- Blue is for actions and selection, never for a state.
+- Green, orange and beige are states (good, to check, edited), always doubled by a word or a sign.
+- One `.main` button per area; `.quiet` for secondary commands.
+- Below 900 px wide or 620 px high, the page scrolls. Below 700 px wide is the phone version: one column, with the save button fixed at the bottom.
+- Accessibility: WCAG 2.2 AA, checked by axe. Everything also works from the keyboard.
 
-## Diagnostic
+## Diagnostics
 
-Réglages, puis « Copier le diagnostic » : `diagnose()` copie en JSON les réglages, les cadres, les raisons de douter et des profils de bords du scan affiché. Ni image, ni nom, ni légende. C'est le premier élément à demander quand un cadre est mauvais.
+Settings, then "Copier le diagnostic" (copy diagnostics): `diagnose()` copies as JSON the settings, the frames, the reasons for doubt and edge profiles of the displayed scan. No image, no name, no caption. It is the first thing to ask for when a frame is wrong.
 
-## Publication
+## Publishing
 
-- **Site** : GitHub Pages sert la racine de `main`. Un envoi sur `main` est en ligne en une minute environ.
-- **CI** : `.github/workflows/ci.yml` (code, tests sur quatre navigateurs, sécurité des workflows) et `.github/workflows/codeql.yml`.
-- **Moteurs de recherche** : balises et plan du site dans `scripts/head.mjs`, résumé pour les assistants dans `llms.txt`. Le fichier `.txt` au nom en hexadécimal est la clé publique IndexNow : ne pas le supprimer.
+- **Site**: GitHub Pages serves the root of `main`. A push to `main` is live in about a minute.
+- **CI**: `.github/workflows/ci.yml` (code, tests on four browsers, workflow security) and `.github/workflows/codeql.yml`.
+- **Search engines**: tags and sitemap in `scripts/head.mjs`, summary for assistants in `llms.txt`. The `.txt` file with a hexadecimal name is the public IndexNow key: do not delete it.

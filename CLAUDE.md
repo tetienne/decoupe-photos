@@ -1,61 +1,61 @@
 # Découpe photos
 
-Page web qui trouve chaque vieille photo dans un scan, la redresse, retire son bord blanc et enregistre une image par photo. Tout se passe dans le navigateur : ni serveur, ni requête, ni dépendance à l'exécution.
+Web page that finds each old photo in a scan, straightens it, removes its white border and saves one image per photo. Everything runs in the browser: no server, no request, no runtime dependency.
 
-Public visé : des particuliers qui numérisent des centaines de tirages. L'outil doit demander le moins de gestes possible, et ne jamais annoncer « Parfait » à tort.
+Audience: people digitizing hundreds of family prints, not developers. The tool must ask for as few actions as possible, and must never wrongly announce "Parfait" (perfect).
 
-## Où lire quoi
+## Where to read what
 
-| Sujet | Fichier |
+| Topic | File |
 |---|---|
-| Modules, état, parcours d'un scan, enregistrement, textes, apparence, publication | [docs/architecture.md](docs/architecture.md) |
-| Trouver les photos, juger si c'est sûr, modifier un seuil | [docs/detection.md](docs/detection.md) |
-| Écrire et lancer un test, fabriquer un scan, analyser un échec | [docs/tests.md](docs/tests.md) |
-| Ce que voit l'utilisateur | `src/i18n/guide.fr.html` |
-| Présentation publique, fiabilité mesurée | [README.md](README.md) |
+| Modules, state, life of a scan, saving, texts, styling, publishing | [docs/architecture.md](docs/architecture.md) |
+| Finding photos, judging whether the result is safe, changing a threshold | [docs/detection.md](docs/detection.md) |
+| Writing and running tests, generating a scan, investigating a failure | [docs/tests.md](docs/tests.md) |
+| What the user sees | `src/i18n/guide.en.html` |
+| Public overview, measured reliability | [README.md](README.md) |
 
-## Commandes
+## Commands
 
-Node.js 22.13 ou plus récent.
+Node.js 22.13 or later.
 
 ```sh
 npm ci
-npx playwright install chromium   # inutile si un Chromium compatible est déjà là
-npm run build                     # après toute modification de src/ ou scripts/
-npm run check                     # tout ce que vérifie la CI, sauf npm audit et la sécurité des workflows
-npx playwright test saving        # un seul fichier de tests
-npx playwright test -g "légende"  # un test par son nom
-npm run format                    # mise en forme
+npx playwright install chromium   # skip if a matching Chromium is already there
+npm run build                     # after any change in src/ or scripts/
+npm run check                     # everything CI checks, except npm audit and workflow security
+npx playwright test saving        # one test file
+npx playwright test -g "légende"  # one test by name
+npm run format                    # formatting
 ```
 
-Les tests ouvrent `index.html`, pas `src/` : sans `npm run build`, ils vérifient l'ancienne version.
+Tests open `index.html`, not `src/`: without `npm run build`, they check the old version.
 
-## Règles
+## Rules
 
-1. **Aucune vraie photo dans le dépôt**, qui est public : ni scan, ni nom de personne, ni arbre généalogique, ni adresse e-mail. Seules les quatre images de `docs/` sont admises, et elles sont fabriquées par ordinateur.
-2. **Aucune requête réseau** dans la page. Pas de police, de script ou de statistique venus d'ailleurs. Un test échoue à la moindre requête.
-3. **Ne jamais modifier à la main** `index.html`, `fr/index.html`, `en/index.html` et `sitemap.xml` : ils sont produits par `npm run build`, et se valident avec les sources dans le même commit.
-4. **Dans le doute, « À vérifier »**. Une photo signalée pour rien coûte un clic ; une photo mal coupée annoncée parfaite peut passer inaperçue.
-5. **Ne jamais écraser un fichier** que la page n'a pas écrit elle-même, ou qui a changé depuis.
-6. **Pas de texte affiché dans `src/app.ts`** : tout passe par `src/i18n/`, en français et en anglais.
-7. **Ni tutoiement ni vouvoiement** en français, dans la page comme dans la doc : des infinitifs (« Choisir un dossier »). Phrases courtes, mots de tous les jours.
-8. **Un comportement qui change se répercute** dans les deux modes d'emploi, et au besoin dans `README.md`, `llms.txt` et `docs/`.
-9. Garder la mention de copyright en tête des pages : la licence MIT la demande.
+1. **No real photo in the repository**, which is public: no scan, no person's name, no family tree, no e-mail address. Only the four images in `docs/` are allowed, and they are computer-generated.
+2. **No network request** from the page. No font, script or analytics from elsewhere. Tests fail on any request.
+3. **Never edit by hand** `index.html`, `fr/index.html`, `en/index.html` or `sitemap.xml`: `npm run build` produces them. Commit them together with the sources.
+4. **When in doubt, "À vérifier"** (to check). A needless warning costs one click; a badly cropped photo announced as perfect may go unnoticed.
+5. **Never overwrite a file** the page did not write itself, or that has changed since.
+6. **No displayed text in `src/app.ts`**: everything goes through `src/i18n/`, in French and English.
+7. **French texts use neither "tu" nor "vous"**, in the page and in the README: use infinitives ("Choisir un dossier"). Short sentences, everyday words.
+8. **A behavior change must be reflected** in both user guides, and where relevant in `README.md`, `llms.txt` and `docs/`.
+9. Keep the copyright notice at the top of the pages: the MIT license requires it.
 
-## Pièges
+## Pitfalls
 
-- **Pousser sur `main` publie le site**, même si la CI échoue : GitHub Pages n'attend pas les tests. Lancer `npm run check` avant.
-- Les raisons de douter (`Reason`, `Note` dans `src/detection/types.ts`) ressemblent à du texte, mais ce sont des **codes**. Leur début compte : `whys()` ignore ceux en « le papier… » quand le bord blanc est retiré, et ceux en « bord blanc… » quand il est gardé.
-- `T` est le dictionnaire de la langue en cours dans `src/`, mais la boîte à outils des tests dans `tests/`. Ne pas nommer `T` une variable locale.
-- Les tests atteignent certaines fonctions de `src/app.ts` et `src/metadata.ts` **par leur nom**. Si deux modules ont le même nom au premier niveau, esbuild en renomme un et les tests échouent. C'est pourquoi les aides du dictionnaire s'appellent `nScans`, `nPhotos`, `nSaved`.
-- Un nouvel `id` dans `src/page.html` doit être ajouté à la liste de `src/dom.ts` avant d'être lu avec `$("id")`.
-- Changer les cadres d'un scan passe par `snap()` **avant** la modification, sinon Annuler ne marche plus.
-- Prettier ne touche ni aux `.html` de `src/` ni aux `.md` : dans la page, les espaces se voient à l'écran.
-- `showDirectoryPicker` n'existe ni dans Firefox, ni dans Safari, ni sur iPhone. Tout ce qui en dépend se teste avec `canDir`.
+- **Pushing to `main` publishes the site**, even if CI fails: GitHub Pages does not wait for the tests. Run `npm run check` first.
+- Reasons for doubt (`Reason`, `Note` in `src/detection/types.ts`) look like French text but are **codes**. Their prefix matters: `whys()` ignores those starting with "le papier" when the white border is removed, and those starting with "bord blanc" when it is kept.
+- `T` is the current language's dictionary in `src/`, but the test toolbox in `tests/`. Never name a local variable `T`.
+- Tests reach some functions of `src/app.ts` and `src/metadata.ts` **by name**. If two modules share a top-level name, esbuild renames one and the tests break. This is why the dictionary helpers are called `nScans`, `nPhotos`, `nSaved`.
+- A new `id` in `src/page.html` must be added to the list in `src/dom.ts` before `$("id")` can read it.
+- Call `snap()` **before** changing the frames of a scan, otherwise Undo breaks.
+- Prettier touches neither the `.html` files in `src/` nor the `.md` files: in the page, whitespace is visible on screen.
+- `showDirectoryPicker` does not exist in Firefox, in Safari or on iPhone. Guard everything that depends on it with `canDir`.
 
-## Style du code
+## Code style
 
-- TypeScript et ESLint au plus strict. Corriger la cause plutôt que désactiver une règle ; les exceptions sont dans `eslint.config.js`, chacune avec sa raison.
-- Commentaires en français, pour dire pourquoi, pas ce que fait la ligne. Noms courts admis dans les calculs d'image.
-- Pas de nouvelle dépendance à l'exécution. Versions exactes dans `package.json`, actions GitHub fixées par leur empreinte.
-- Messages de commit en français : une ligne qui dit ce qui change pour l'utilisateur, puis des puces au besoin.
+- TypeScript and ESLint at their strictest. Fix the cause rather than disabling a rule; exceptions live in `eslint.config.js`, each with its reason.
+- Code comments are in French and say why, not what the line does. Short names are fine in image calculations.
+- No new runtime dependency. Exact versions in `package.json`, GitHub actions pinned by SHA.
+- Commit messages in French: one line saying what changes for the user, then bullets if needed.

@@ -62,10 +62,12 @@ npm run build   # assemble les pages
 npm run check   # types, code, styles, pages et tests
 ```
 
+Documentation du code, en anglais :
+
 - [Architecture](docs/architecture.md) : modules, enregistrement, textes, publication, ajout d'une langue
 - [Détection](docs/detection.md) : comment les photos sont trouvées et jugées
 - [Tests](docs/tests.md) : les lancer et en écrire
-- [CLAUDE.md](CLAUDE.md) : règles et pièges à connaître avant de modifier le code, pour les agents comme pour les humains
+- [CLAUDE.md](CLAUDE.md) : règles et pièges à connaître avant de modifier le code
 
 ## Licence
 

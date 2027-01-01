@@ -1,19 +1,19 @@
 # Tests
 
-Playwright ouvre la page publiée dans un vrai navigateur. Les scans sont fabriqués sur place : aucune image n'est rangée dans le dépôt.
+Playwright opens the published page in a real browser. Scans are generated on the spot: no image is stored in the repository.
 
-| Fichier | Vérifie |
+| File | Checks |
 |---|---|
-| `tests/detection.spec.js` | Photos trouvées, doutes signalés, photos ordinaires intactes |
-| `tests/saving.spec.js` | Noms, corrections, dossier surveillé, réglages retenus, ZIP, diagnostic |
-| `tests/metadata.spec.js` | Date, légende, mots-clés et visages conservés |
-| `tests/languages.spec.js` | Choix de la langue, aucun mot français dans la page anglaise |
-| `tests/accessibility.spec.js` | Règles WCAG 2.2 AA, et parcours entier au clavier |
-| `tests/mobile.spec.js` | Téléphone : rien ne dépasse, Enregistrer visible |
-| `tests/repository.spec.js` | Ni photo ni e-mail dans le dépôt, balises, formulation des textes, chemins cités dans la doc |
-| `tests/page.js` | Outils communs, pas un test |
+| `tests/detection.spec.js` | Photos found, doubts reported, ordinary photos untouched |
+| `tests/saving.spec.js` | Names, corrections, watched folder, remembered settings, ZIP, diagnostics |
+| `tests/metadata.spec.js` | Date, caption, keywords and faces preserved |
+| `tests/languages.spec.js` | Language choice, no French word in the English page |
+| `tests/accessibility.spec.js` | WCAG 2.2 AA rules, and a full run from the keyboard |
+| `tests/mobile.spec.js` | Phone: nothing overflows, save button visible |
+| `tests/repository.spec.js` | No photo or e-mail in the repository, page tags, wording of French texts, paths cited in the docs |
+| `tests/page.js` | Shared tools, not a test |
 
-## Écrire un test
+## Writing a test
 
 ```js
 import { expect, six, test } from "./page.js";
@@ -24,31 +24,32 @@ test("ce que voit l'utilisateur, en une phrase", async ({ tool }) => {
 });
 ```
 
-- `tool` est la page ouverte. Le test échoue si elle plante ou tente une requête.
-- `answers` règle les réponses aux questions de la page (`answers.accept`) et retient celles posées (`answers.asked`).
-- `tool.start()` rouvre la page dans le même profil, pour vérifier ce qui est retenu.
-- `six` : six photos penchées, un scan parfait.
+- Test names are in French and say what the user sees.
+- `tool` is the opened page. The test fails if the page crashes or attempts a request.
+- `answers` sets the replies to the page's questions (`answers.accept`) and records those asked (`answers.asked`).
+- `tool.start()` reopens the page in the same profile, to check what is remembered.
+- `six`: six tilted photos, a perfect scan.
 
-Dans la page, `T` fabrique et relit :
+Inside the page, `T` generates and reads back:
 
-| Outil | Rôle |
+| Tool | Role |
 |---|---|
-| `T.scan(photos, options)` | Un scan. Photos : centre, taille, angle `deg` en degrés, bande claire `band` |
-| `T.leftover(options)` | Une photo déjà découpée, avec un reste de papier |
-| `T.picture(w, h, seed, colour)` | Une image seule |
-| `T.file(canvas, nom, date)` | Un fichier PNG ou JPEG, selon le nom |
-| `T.list`, `T.put`, `T.get` | Lire et écrire dans un dossier |
+| `T.scan(photos, options)` | A scan. Photos: center, size, angle `deg` in degrees, light band `band` |
+| `T.leftover(options)` | An already cropped photo, with some paper left |
+| `T.picture(w, h, seed, colour)` | A single image |
+| `T.file(canvas, name, date)` | A PNG or JPEG file, depending on the name |
+| `T.list`, `T.put`, `T.get` | Read and write in a folder |
 
-`IN` et `OUT` sont de vrais dossiers privés du navigateur : le dossier surveillé et celui d'enregistrement.
+`IN` and `OUT` are real private folders of the browser: the watched folder and the output folder.
 
-Pour atteindre une autre fonction de la page, l'ajouter à `NAMES` dans `tests/page.js`, et aux `globals` des tests dans `eslint.config.js`. Préférer un geste d'utilisateur quand il suffit.
+To reach another function of the page, add it to `NAMES` in `tests/page.js`, and to the test `globals` in `eslint.config.js`. Prefer a user action when it is enough.
 
-## En cas d'échec
+## When a test fails
 
-- Lancer `npm run build` : les tests lisent `index.html`.
-- `npx playwright test mobile --headed` montre la page ; `--trace on` enregistre chaque étape.
-- Dans la CI, le rapport est joint à l'exécution pendant sept jours.
-- `CHANNEL=chrome` ou `CHANNEL=msedge` emploie le navigateur installé au lieu de Chromium.
-- Aucun test n'est relancé automatiquement : un échec intermittent est un défaut à corriger.
+- Run `npm run build`: tests read `index.html`.
+- `npx playwright test mobile --headed` shows the page; `--trace on` records every step.
+- In CI, the report is attached to the run for seven days.
+- `CHANNEL=chrome` or `CHANNEL=msedge` uses the installed browser instead of Chromium.
+- No test is retried automatically: an intermittent failure is a defect to fix.
 
-L'aspect visuel n'est pas testé. Après un changement d'apparence, regarder la page à 1280 et 390 px de large, vide puis avec un scan.
+Visual appearance is not tested. After a styling change, look at the page at 1280 and 390 px wide, empty and then with a scan.

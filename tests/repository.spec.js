@@ -62,9 +62,9 @@ test("les textes ne tutoient pas et ne vouvoient pas", () => {
             .replace(/^\s*\/\/.*$/gm, "")
             .match(/"[^"\n]*[ :][^"\n]*"|`[^`]*`/g)
             .join("\n")
-        : all.replace(/<script[\s\S]*?<\/script>|^```[\s\S]*?^```$/gm, "").replace(/`[^`\n]*`/g, "x");
+        : all.replace(/<script[\s\S]*?<\/script>/g, "");
     };
-  for (const f of ["src/i18n/fr.ts", "src/i18n/guide.fr.html", ...DOCS]) {
+  for (const f of ["src/i18n/fr.ts", "src/i18n/guide.fr.html", "README.md"]) {
     const t = texts(f);
     expect([...(t.match(pronoun) ?? []), ...(t.match(order) ?? [])], f).toEqual([]);
   }
