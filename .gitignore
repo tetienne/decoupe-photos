@@ -8,4 +8,5 @@
 *.pdf
 *.zip
 !docs/demo.png
+!docs/apercu.png
 .DS_Store
