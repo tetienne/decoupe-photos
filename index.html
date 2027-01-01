@@ -96,6 +96,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>Si la page est sûre qu'il n'y a rien à découper, elle affiche <b>Entière</b> et copie le fichier à l'identique, sans année ni mots-clés. Dans le doute, elle te demande, car un vieux tirage photographié sur une table ressemble à une photo ordinaire. Elle repère surtout les tirages en noir et blanc ou sépia : si tu photographies de vieilles photos en couleurs, vérifie-les toi-même.</p>
 <h3>Reprendre des photos déjà mal découpées</h3>
 <p>Retrouve les fichiers dans le Finder ou l'Explorateur, puis dépose-les ici, autant que tu veux. Dans LightCraft : sélectionne les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire le bord blanc qui reste. Ces photos sont toujours à vérifier : un coup d'œil, puis <kbd>Entrée</kbd>. Mais la page ne peut pas retrouver un morceau déjà coupé : pour ces photos, repars du scan complet.</p>
+<p>La date, la légende, les mots-clés et les visages repérés déjà inscrits dans une photo JPEG ou PNG sont repris dans la nouvelle. <b>Laisse la case Année vide</b> pour garder leurs dates : une année tapée les remplace, sauf si c'est déjà la même.</p>
 <p>Presque toutes seront « À vérifier », car il manque du fond autour. Choisis un autre dossier d'enregistrement pour ne pas mélanger avec les anciennes.</p>
 <h3>Repérer les photos à réparer</h3>
 <p>Sous chaque photo, clique sur <b>Déchirée</b> ou <b>Abîmée</b>. La page coche elle-même « Déchirée » quand elle voit le fond du scanner dans le tirage ; elle ne voit ni les taches, ni les plis, ni les rayures.</p>
@@ -601,20 +602,66 @@ async function density(f){const v=new DataView(await f.slice(0,65536).arrayBuffe
     else if(v.getUint16(0)===0xFFD8)for(let p=2;p+16<n&&v.getUint8(p)===255;p+=2+v.getUint16(p+2)){const m=v.getUint16(p);
       if(m===0xFFE0&&v.getUint32(p+4)===0x4A464946){const u=v.getUint8(p+11),d=v.getUint16(p+12);if(u&&d>1)return Math.round(u===2?d*2.54:d)}if(m===0xFFDA)break}}catch{}
   return 0}
+// Lit les informations déjà présentes dans une photo : date, légende, mots-clés, visages
+async function readMeta(f){const a=new Uint8Array(await f.slice(0,8<<20).arrayBuffer()),v=new DataView(a.buffer),n=a.length,o={},is=(p,s)=>{for(let i=0;i<s.length;i++)if(a[p+i]!==s.charCodeAt(i))return false;return true},X="http://ns.adobe.com/xap/1.0/\0";
+  try{if(v.getUint32(0)===0x89504E47){for(let p=8;p+12<n;){const l=v.getUint32(p),q=p+8;if(q+l>n)break;if(is(p+4,"eXIf"))o.tiff=a.slice(q,q+l);
+      else if(is(p+4,"iTXt")&&is(q,"XML:com.adobe.xmp\0")&&!a[q+18]){let e=q+20;e=a.indexOf(0,e)+1;e=a.indexOf(0,e)+1;o.xmp=new TextDecoder().decode(a.subarray(e,q+l))}p=q+l+4}}
+    else if(v.getUint16(0)===0xFFD8)for(let p=2;p+4<n&&a[p]===255;){const m=a[p+1],l=v.getUint16(p+2),q=p+4,e=p+2+l;if(m===0xDA||e>n)break;
+      if(m===0xE1&&is(q,"Exif\0\0"))o.tiff||=a.slice(q+6,e);else if(m===0xE1&&is(q,X))o.xmp||=new TextDecoder().decode(a.subarray(q+X.length,e));else if(m===0xED&&is(q,"Photoshop 3.0\0"))o.iptc||=a.slice(q+14,e);p=e}}catch(e){console.error(e)}
+  return o}
+// Champs IPTC : [numéro, début, longueur]
+function iptcFields(a){const v=new DataView(a.buffer,a.byteOffset,a.length),out=[];for(let p=0;p+12<=a.length&&v.getUint32(p)===0x3842494D;){const id=v.getUint16(p+4);let q=p+6+(a[p+6]+2&~1);const l=v.getUint32(q);q+=4;if(q+l>a.length)break;
+    if(id===0x404)for(let r=q;r+5<=q+l&&a[r]===0x1C;){const k=v.getUint16(r+3);if(k&0x8000||r+5+k>q+l)break;out.push([a[r+1]*1000+a[r+2],r+5,k]);r+=5+k}p=q+(l+1&~1)}return out}
+const utf=b=>{try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch{return new TextDecoder("windows-1252").decode(b)}};
+// Recopie le bloc Exif pour la photo découpée : image déjà à l'endroit, nouvelles dimensions, sans l'ancienne vignette. Une année tapée remplace la date, sauf si elle est identique
+function exif(t,w,h,date,noDate){const v=new DataView(t.buffer,t.byteOffset,t.length),le=v.getUint16(0)===0x4949,u2=p=>v.getUint16(p,le),u4=p=>v.getUint32(p,le),T=[0,1,1,2,4,8,1,1,2,4,8,4,8];if(u2(2)!==42)throw Error("exif");
+  const list=p=>{const o=new Map(),n=u2(p);for(let i=0;i<n;i++){const q=p+2+12*i;o.set(u2(q),t.slice(q,q+12))}return o},text=e=>{if(!e)return"";const d=new DataView(e.buffer),n=d.getUint32(4,le),q=d.getUint32(8,le);return utf(n>4?t.subarray(q,q+n):e.subarray(8,8+n)).replace(/\0[^]*$/,"").trim()};
+  const a=list(u4(4)),sub=a.get(0x8769),x=sub?list(new DataView(sub.buffer).getUint32(8,le)):new Map(),info={desc:text(a.get(270)),turned:(e=>e?new DataView(e.buffer).getUint16(8,le):1)(a.get(274))>1,date:text(x.get(0x9003))};
+  if(date&&info.date.slice(0,4)===date.slice(0,4))date="";const num=(m,k,z)=>{const e=new Uint8Array(12),d=new DataView(e.buffer);d.setUint16(0,k,le);d.setUint16(2,z>65535||k===0x8769?4:3,le);d.setUint32(4,1,le);z>65535||k===0x8769?d.setUint32(8,z,le):d.setUint16(8,z,le);m.set(k,e)};
+  for(const k of[256,257,258,259,262,273,277,278,279,282,283,296,330,513,514])a.delete(k);if(a.has(274))num(a,274,1);if(x.has(0xA002))num(x,0xA002,w);if(x.has(0xA003))num(x,0xA003,h);if(x.has(0xA001))num(x,0xA001,1);
+  if(date||noDate){a.delete(306);for(const k of[0x9003,0x9004,0x9290,0x9291,0x9292,0x9010,0x9011,0x9012])x.delete(k)}
+  const base=t.length+1&~1,ds=date?20:0,xp=base+ds,ap=xp+6+12*x.size+(date?12:0),out=new Uint8Array(ap+6+12*(a.size+(a.has(0x8769)?0:1))),d=new DataView(out.buffer);out.set(t);
+  // l'ancienne vignette montre la photo d'avant la découpe
+  const i1=u4(u4(4)+2+12*u2(u4(4)));if(i1&&i1+2<t.length){const l=list(i1),g=k=>l.has(k)?new DataView(l.get(k).buffer).getUint32(8,le):0;if(g(513))out.fill(0,g(513),g(513)+g(514))}
+  if(date){out.set(new TextEncoder().encode(date),base);const e=new Uint8Array(12),z=new DataView(e.buffer);z.setUint16(0,0x9003,le);z.setUint16(2,2,le);z.setUint32(4,20,le);z.setUint32(8,base,le);x.set(0x9003,e)}
+  num(a,0x8769,xp);const put=(p,m)=>{d.setUint16(p,m.size,le);[...m.keys()].sort((i,j)=>i-j).forEach((k,i)=>out.set(m.get(k),p+2+12*i))};put(xp,x);put(ap,a);d.setUint32(4,ap,le);return{tiff:out,info}}
+const XNS={rdf:"http://www.w3.org/1999/02/22-rdf-syntax-ns#",dc:"http://purl.org/dc/elements/1.1/",xmp:"http://ns.adobe.com/xap/1.0/",photoshop:"http://ns.adobe.com/photoshop/1.0/",exif:"http://ns.adobe.com/exif/1.0/",tiff:"http://ns.adobe.com/tiff/1.0/",crs:"http://ns.adobe.com/camera-raw-settings/1.0/",note:"http://ns.adobe.com/xmp/note/",mwg:"http://www.metadataworkinggroup.com/schemas/regions/",area:"http://ns.adobe.com/xmp/sType/Area#",dim:"http://ns.adobe.com/xap/1.0/sType/Dimensions#"};
+// Complète le bloc XMP d'origine ; les visages suivent le nouveau cadre
+function mergeXmp(src,{tags,bad,desc,title,date,noDate,turned,b,W,H,w,h}){const X=new DOMParser().parseFromString((src||xmp(["x"])).replace(/\0/g,"").trim(),"text/xml"),all=(n,k,r=X)=>[...r.getElementsByTagNameNS(XNS[n],k)],D=all("rdf","Description").find(e=>e.parentNode.localName==="RDF");if(!D||X.querySelector("parsererror"))return src?mergeXmp("",arguments[1]):"";
+  const R=D.parentNode,tops=[...R.children],drop=(n,ks)=>{for(const e of tops){for(const q of[...e.attributes])if(q.namespaceURI===XNS[n]&&(!ks||ks.includes(q.localName)))e.removeAttributeNode(q);for(const q of[...e.children])if(q.namespaceURI===XNS[n]&&(!ks||ks.includes(q.localName)))q.remove()}},has=(n,k)=>all(n,k).length||tops.some(e=>e.hasAttributeNS(XNS[n],k));
+  const el=(p,n,k)=>p.appendChild(X.createElementNS(XNS[n],n+":"+k)),bag=(k,t,l,lang)=>{const s=el(el(D,"dc",k),"rdf",t);for(const q of l){const e=el(s,"rdf","li");if(lang)e.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:lang","x-default");e.textContent=q}};
+  if(!src)all("dc","subject")[0].remove();drop("crs");drop("note");drop("tiff",["Orientation","ImageWidth","ImageLength","XResolution","YResolution","ResolutionUnit"]);drop("exif",["PixelXDimension","PixelYDimension","ColorSpace"]);drop("xmp",["Thumbnails"]);drop("photoshop",["ICCProfile"]);
+  const names=[];for(const reg of all("mwg","Regions")){const size=all("mwg","AppliedToDimensions",reg)[0];for(const li of all("rdf","li",reg)){const ar=all("mwg","Area",li)[0];if(!ar)continue;const get=k=>+(ar.getAttributeNS(XNS.area,k)||all("area",k,ar)[0]?.textContent||NaN),set=(k,z)=>{const e=all("area",k,ar)[0];e?e.textContent=z:ar.setAttributeNS(XNS.area,"stArea:"+k,z)};
+        const nm=(q=>q.getAttributeNS(XNS.mwg,"Name")||all("mwg","Name",q)[0]?.textContent)([li,...all("rdf","Description",li)].find(q=>q.hasAttributeNS(XNS.mwg,"Name"))||li),C=Math.cos(b.a),S=Math.sin(b.a),dx=get("x")*W-b.cx,dy=get("y")*H-b.cy;let x=(dx*C+dy*S)/b.w+.5,y=(-dx*S+dy*C)/b.h+.5,rw=get("w")*W/b.w,rh=get("h")*H/b.h;
+        for(let i=0;i<b.rot;i++){[x,y]=[1-y,x];[rw,rh]=[rh,rw]}if(turned||!(x>0&&x<1&&y>0&&y<1)||!(rw>0)){if(turned&&nm)names.push(nm);li.remove();continue}set("x",x.toFixed(5));set("y",y.toFixed(5));set("w",Math.min(1,rw).toFixed(5));if(ar.hasAttributeNS(XNS.area,"h")||all("area","h",ar)[0])set("h",Math.min(1,rh).toFixed(5))}
+    if(!all("rdf","li",reg).length)reg.remove();else if(size)for(const[k,z]of[["w",w],["h",h]]){const e=all("dim",k,size)[0];e?e.textContent=z:size.setAttributeNS(XNS.dim,"stDim:"+k,z)}}
+  const old=all("dc","subject").flatMap(e=>all("rdf","li",e).map(q=>q.textContent)),kw=[...new Set([...old,...tags,...names])];drop("dc",["subject"]);if(kw.length)bag("subject","Bag",kw);
+  const txt=k=>all("dc",k).some(e=>e.textContent.trim());if(desc&&!txt("description")){drop("dc",["description"]);bag("description","Alt",[desc],1)}if(title&&!txt("title")){drop("dc",["title"]);bag("title","Alt",[title],1)}
+  if(date||noDate){drop("photoshop",["DateCreated"]);drop("exif",["DateTimeOriginal","DateTimeDigitized"]);drop("xmp",["CreateDate","ModifyDate","MetadataDate"]);if(date)D.setAttributeNS(XNS.photoshop,"photoshop:DateCreated",date.replace(/^(\d+):(\d+):(\d+) /,"$1-$2-$3T"))}
+  if(bad){drop("xmp",["Label"]);D.setAttributeNS(XNS.xmp,"xmp:Label","Red")}
+  return'<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>'+new XMLSerializer().serializeToString(X.documentElement)+'<?xpacket end="w"?>'}
+// Ce que la photo découpée hérite de la photo de départ
+function inherit(o,c,b,bmp,date,tags,bad){if(!o.tiff&&!o.xmp&&!o.iptc)return null;const w=c.width,h=c.height,W=bmp.width,H=bmp.height,noDate=!date&&b.w*b.h<W*H/2;let tiff=null,info={desc:"",date:""},iptc=null,F=[];
+  if(o.tiff)try{({tiff,info}=exif(o.tiff,w,h,date,noDate))}catch(e){console.error(e)}
+  if(o.iptc)try{F=iptcFields(o.iptc)}catch(e){console.error(e)}const get=k=>F.filter(f=>f[0]===k).map(([,p,l])=>utf(o.iptc.subarray(p,p+l)).trim()).filter(Boolean);
+  const was=info.date||get(2055)[0]||"";if(date&&was.slice(0,4)===date.slice(0,4))date="";
+  if(F.length&&!noDate){iptc=o.iptc.slice();if(date)for(const[k,p,l]of F)if(k===2055&&l===8)iptc.set(new TextEncoder().encode(date.slice(0,10).replace(/:/g,"")),p)}
+  const q={tags:[...get(2025),...tags],bad,desc:get(2120)[0]||info.desc,title:get(2005)[0],date,noDate,turned:info.turned,b,W,H,w,h};let x=mergeXmp(o.xmp,q);if(x.length>60000)x=mergeXmp("",q);if(tiff&&tiff.length>65000){tiff=null;date||=noDate?"":info.date}
+  if(!tiff&&!date&&!noDate&&/^\d{8}$/.test(was))date=was.replace(/(....)(..)(..)/,"$1:$2:$3 12:00:00");return{tiff,iptc,xmp:x,date}}
 // Inscrit la résolution et la date dans le fichier, sans toucher aux pixels
 function xmp(tags,bad){const e=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));if(!tags.length)return"";
   return`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"${bad?' xmp:Label="Red"':""}><dc:subject><rdf:Bag>${tags.map(t=>`<rdf:li>${e(t)}</rdf:li>`).join("")}</rdf:Bag></dc:subject></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`}
-async function stamp(blob,ppi,date,meta){if(!ppi&&!date&&!meta)return blob;const u8=s=>new TextEncoder().encode(s);const a=new Uint8Array(await blob.arrayBuffer()),v=new DataView(a.buffer),tx=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+async function stamp(blob,ppi,date,meta,tiff,iptc){if(!ppi&&!date&&!meta&&!tiff&&!iptc)return blob;const u8=s=>new TextEncoder().encode(s);const a=new Uint8Array(await blob.arrayBuffer()),v=new DataView(a.buffer),tx=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
   const pack=(n,f)=>{const b=new Uint8Array(n);f(new DataView(b.buffer),b);return b};
-  const tiff=date&&pack(64,(d,b)=>{b.set(tx("MM\0*"));d.setUint32(4,8);d.setUint16(8,1);d.setUint16(10,0x8769);d.setUint16(12,4);d.setUint32(14,1);d.setUint32(18,26);
+  tiff||=date&&pack(64,(d,b)=>{b.set(tx("MM\0*"));d.setUint32(4,8);d.setUint16(8,1);d.setUint16(10,0x8769);d.setUint16(12,4);d.setUint32(14,1);d.setUint32(18,26);
     d.setUint16(26,1);d.setUint16(28,0x9003);d.setUint16(30,2);d.setUint32(32,20);d.setUint32(36,44);b.set(tx(date),44)});
   if(v.getUint32(0)===0x89504E47){const chunk=(t,p)=>pack(12+p.length,(d,b)=>{d.setUint32(0,p.length);b.set(tx(t),4);b.set(p,8);d.setUint32(8+p.length,crc(b.subarray(4,8+p.length)))}),m=Math.round(ppi/.0254),out=[a.subarray(0,33)];
     if(ppi)out.push(chunk("pHYs",pack(9,(d,b)=>{d.setUint32(0,m);d.setUint32(4,m);b[8]=1})));if(tiff)out.push(chunk("eXIf",tiff));if(meta)out.push(chunk("iTXt",u8("XML:com.adobe.xmp\0\0\0\0\0"+meta)));
     for(let p=33;p<a.length;){const n=12+v.getUint32(p);if(v.getUint32(p+4)!==0x70485973)out.push(a.subarray(p,p+n));p+=n}return new Blob(out,{type:"image/png"})}
   if(v.getUint16(0)!==0xFFD8)return blob;
   const jfif=pack(18,(d,b)=>{d.setUint16(0,0xFFE0);d.setUint16(2,16);b.set(tx("JFIF\0"),4);b[9]=b[10]=1;b[11]=ppi?1:0;d.setUint16(12,ppi||1);d.setUint16(14,ppi||1)});
-  const app1=tiff&&pack(74,(d,b)=>{d.setUint16(0,0xFFE1);d.setUint16(2,72);b.set(tx("Exif\0\0"),4);b.set(tiff,10)}),rest=v.getUint16(2)===0xFFE0?4+v.getUint16(4):2;
-  return new Blob([a.subarray(0,2),jfif,...(app1?[app1]:[]),...(meta?[(()=>{const p=u8("http://ns.adobe.com/xap/1.0/\0"+meta);return pack(4+p.length,(d,b)=>{d.setUint16(0,0xFFE1);d.setUint16(2,p.length+2);b.set(p,4)})})()]:[]),a.subarray(rest)],{type:"image/jpeg"})}
+  const app1=tiff&&pack(10+tiff.length,(d,b)=>{d.setUint16(0,0xFFE1);d.setUint16(2,8+tiff.length);b.set(tx("Exif\0\0"),4);b.set(tiff,10)}),rest=v.getUint16(2)===0xFFE0?4+v.getUint16(4):2;
+  return new Blob([a.subarray(0,2),jfif,...(app1?[app1]:[]),...(meta?[(()=>{const p=u8("http://ns.adobe.com/xap/1.0/\0"+meta);return pack(4+p.length,(d,b)=>{d.setUint16(0,0xFFE1);d.setUint16(2,p.length+2);b.set(p,4)})})()]:[]),...(iptc?[pack(18+iptc.length,(d,b)=>{d.setUint16(0,0xFFED);d.setUint16(2,16+iptc.length);b.set(tx("Photoshop 3.0\0"),4);b.set(iptc,18)})]:[]),a.subarray(rest)],{type:"image/jpeg"})}
 // Un cadre droit est calé sur les pixels du scan : la copie est alors exacte
 const grid=b=>{if(b.a)return b;const w=Math.round(b.w),h=Math.round(b.h);return{...b,w,h,cx:Math.round(b.cx-w/2)+w/2,cy:Math.round(b.cy-h/2)+h/2}};
 const canDir="showDirectoryPicker"in window;if(!canDir)$("dir").hidden=true;
@@ -669,7 +716,9 @@ async function saveNow(only){
       try{if(s.dir)try{await s.dir.keys().next()}catch(e){if(dir&&await dir.isSameEntry(s.dir).catch(()=>true))throw e;s.dir=null;s.files={}}const st=state(s),d=s.dir||dir;s.files||={};s.dir=d;s.saved=null;if(d&&!next.has(d))next.set(d,await firstFree(d,name));
         for(const b of s.boxes){say(`Enregistrement ${++k} sur ${n}…`);const own=b.tags||[];let blob;
           // rien à découper : le fichier d'origine est copié à l'identique, avec sa date et sa qualité
-          if(intact(b)&&!own.length&&s.file.type==="image/"+fmt)blob=s.file;else{const c=cut(bmp,1,grid(b),1);blob=await new Promise(r=>c.toBlob(r,"image/"+fmt,.95));c.width=c.height=0;if(!blob)throw Error("canvas");blob=await stamp(blob,s.ppi,date,xmp([...new Set([...own,...(own.length?["à réparer"]:[]),...$("kw").value.split(",").map(t=>t.trim().slice(0,60)).filter(Boolean)])].slice(0,40),own.length))}
+          if(intact(b)&&!own.length&&s.file.type==="image/"+fmt)blob=s.file;else{const c=cut(bmp,1,grid(b),1);blob=await new Promise(r=>c.toBlob(r,"image/"+fmt,.95));if(!blob)throw Error("canvas");const tags=[...new Set([...own,...(own.length?["à réparer"]:[]),...$("kw").value.split(",").map(t=>t.trim().slice(0,60)).filter(Boolean)])].slice(0,40);
+            // une seule photo dans le fichier : sa date, sa légende et ses mots-clés la suivent
+            const q=s.boxes.length===1?inherit(await readMeta(s.file),c,grid(b),bmp,date,tags,own.length):null;c.width=c.height=0;blob=q?await stamp(blob,s.ppi,q.date,q.xmp,q.tiff,q.iptc):await stamp(blob,s.ppi,date,xmp(tags,own.length))}
           // on ne remplace que nos propres fichiers, restés tels qu'on les a écrits
           const o=s.files[b.id],mine=o&&(!d||await mtime(d,o.name)===o.t);let f=mine?o.name.replace(/\.\w+$/,"")+ext:null;
           if(d&&f&&f!==o.name&&await mtime(d,f)!==null)f=null;const fresh=!f||f!==o?.name;
