@@ -926,6 +926,10 @@ kbd {
   }
 
   /* titre, ajout et langue, puis les trois commandes discrètes */
+  .bar:first-child {
+    row-gap: 0;
+  }
+
   .bar:first-child .end {
     display: contents;
   }
@@ -934,7 +938,7 @@ kbd {
     content: "";
     order: 1;
     flex-basis: 100%;
-    margin-top: calc(-1 * var(--s2));
+    height: var(--s1);
   }
 
   .bar:first-child .quiet {
@@ -1040,7 +1044,8 @@ kbd {
     border-top: 1px solid var(--line);
   }
 
-  #scans:not(:has(.scan)),
+  /* un seul scan : la liste ne dirait rien de plus, sauf si le filtre en cache d'autres */
+  #scans:not(:has(.scan + .scan), :has(#only:checked)),
   #crops:empty {
     display: none;
   }
@@ -4400,6 +4405,7 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${now || "rien"
     } catch {
     }
   }
+  var KEY = matchMedia("(pointer: coarse)").matches ? "" : " ↵";
   function verdict() {
     const s3 = cur, v = $("verdict");
     v.hidden = !s3;
@@ -4432,7 +4438,7 @@ Annuler : ${n > 1 ? "ils gardent" : "il garde"} « ${was} ». « ${now || "rien"
     }
     t.title = t.textContent;
     $("okb").hidden = s3.gone || !need(s3) && !others;
-    $("okb").textContent = `${need(s3) ? s3.boxes.length > 0 ? others ? T.okNext : T.okLast : T.okNone : T.nextToCheck} ↵`;
+    $("okb").textContent = `${need(s3) ? s3.boxes.length > 0 ? others ? T.okNext : T.okLast : T.okNone : T.nextToCheck}${KEY}`;
     $("back").hidden = !backs.length;
   }
   function validate() {

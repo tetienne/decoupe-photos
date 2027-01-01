@@ -909,6 +909,10 @@ kbd {
   }
 
   /* titre, ajout et langue, puis les trois commandes discrètes */
+  .bar:first-child {
+    row-gap: 0;
+  }
+
   .bar:first-child .end {
     display: contents;
   }
@@ -917,7 +921,7 @@ kbd {
     content: "";
     order: 1;
     flex-basis: 100%;
-    margin-top: calc(-1 * var(--s2));
+    height: var(--s1);
   }
 
   .bar:first-child .quiet {
@@ -1023,7 +1027,8 @@ kbd {
     border-top: 1px solid var(--line);
   }
 
-  #scans:not(:has(.scan)),
+  /* un seul scan : la liste ne dirait rien de plus, sauf si le filtre en cache d'autres */
+  #scans:not(:has(.scan + .scan), :has(#only:checked)),
   #crops:empty {
     display: none;
   }

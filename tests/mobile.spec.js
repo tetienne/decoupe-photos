@@ -17,6 +17,11 @@ for (const width of [360, 390, 430]) {
         await tool.selectOption("#lang", language);
         expect(await fits(), `${language}, avec un scan`).toBe(true);
       }
+      // un seul scan : pas de liste, et la photo commence dans la moitié haute, même avec les boutons de dossier
+      await expect(tool.locator("#scans")).toBeHidden();
+      expect((await tool.locator("#stage").boundingBox()).y).toBeLessThan(350);
+      await tool.evaluate(async (p) => add([await T.file(T.scan(p), "autre.png")]), six);
+      await expect(tool.locator("#scans")).toBeVisible();
       await tool.click("#more");
       expect(await fits(), "réglages ouverts").toBe(true);
       await tool.locator("#crops > button").scrollIntoViewIfNeeded();

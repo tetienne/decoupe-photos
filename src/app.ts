@@ -257,6 +257,8 @@ function beep(good: boolean) {
     });
   } catch {}
 }
+// le rappel de la touche Entrée ne sert qu'avec un clavier
+const KEY = matchMedia("(pointer: coarse)").matches ? "" : " ↵";
 function verdict() {
   const s = cur,
     v = $("verdict");
@@ -297,7 +299,7 @@ function verdict() {
   t.title = t.textContent;
   $("okb").hidden = s.gone || (!need(s) && !others);
   $("okb").textContent =
-    `${need(s) ? (s.boxes.length > 0 ? (others ? T.okNext : T.okLast) : T.okNone) : T.nextToCheck} ↵`;
+    `${need(s) ? (s.boxes.length > 0 ? (others ? T.okNext : T.okLast) : T.okNone) : T.nextToCheck}${KEY}`;
   $("back").hidden = !backs.length;
 }
 function validate() {
