@@ -366,12 +366,22 @@ function trim(img,r0){const{width:W,height:H,data:D}=img,r={...r0},z=Math.max(W,
   if(sl.length>1){const w=sl.reduce((q,o)=>q+o[1],0),a=sl.reduce((q,o)=>q+o[0]*o[1],0)/w;if(Math.abs(a)<.012)r.a+=a}
   const mv=[0,0,0,0];for(let k=0;k<4;k++){const e=edge(k).map(o=>o[1]).sort((p,q)=>p-q);if(e.length>=6)mv[k]=Math.max(-lim,Math.min(lim,e[Math.floor(e.length*.85)]))}
   const u=(mv[1]-mv[3])/2,v=(mv[0]-mv[2])/2,c=Math.cos(r.a),s=Math.sin(r.a);r.cx+=u*c-v*s;r.cy+=u*s+v*c;r.w-=mv[1]+mv[3];r.h-=mv[0]+mv[2];return r}
+// Bord invisible (ciel de la couleur du papier) : si l'image est sombre dans un coin, ce coin montre où passe le bord.
+// On ne resserre jamais de plus de 3 % : au-delà, ce pourrait être un horizon sous un ciel blanc.
+function corner(img,r0,sides){const{width:W,height:H,data:D}=img,r={...r0};
+  for(let k=0;k<4;k++){if(sides[k]>=.45)continue;const c=Math.cos(r.a),s=Math.sin(r.a),v=k%2,A=v?r.w:r.h,B=v?r.h:r.w,sg=k<2?-1:1,far=Math.round(A*.03),need=Math.max(18,B*.035);let best=null;
+    const at=(d,t)=>{const n=sg*(A/2-d),u=v?n:t,w=v?t:n,X=Math.round(r.cx+u*c-w*s),Y=Math.round(r.cy+u*s+w*c);if(X<0||Y<0||X>=W||Y>=H)return-1;const i=4*(Y*W+X);return .3*D[i]+.59*D[i+1]+.11*D[i+2]};
+    for(const e of[-1,1]){if(sides[v?(e<0?0:2):(e<0?1:3)]<.5)continue; // le bord voisin doit être sûr
+      for(let d=2;d<=far;d++){let run=0,miss=0;for(let t=3;t<B*.5;t++){const q=e*(B/2-t),o=Math.min(at(d-3,q),at(d-4,q)),i=Math.max(at(d+2,q),at(d+3,q));if(o>150&&i>=0&&o-i>35)run++;else if(++miss>2+run*.1)break}
+        if(run>=need&&(!best||run>best.run*1.15))best={d,run}}}
+    if(!best)continue;const m=best.d+1,g=sg*-m/2;r.cx+=v?g*c:-g*s;r.cy+=v?g*s:g*c;if(v)r.w-=m;else r.h-=m}
+  return r}
 // À employer seulement quand la recherche habituelle n'a rien trouvé de net.
 function alone(img,A){if(A.boxes.length&&!A.page.length&&A.boxes.every(b=>!b.why.length))return null;
   // un petit cadre posé dans un plus grand n'est pas une deuxième photo
   const F=A.boxes.map(b=>b.full),free=A.boxes.filter((b,i)=>!F.some((q,k)=>{const o=F[i],dx=o.cx-q.cx,dy=o.cy-q.cy,c=Math.cos(q.a),s=Math.sin(q.a);return k!==i&&q.w*q.h>o.w*o.h&&Math.abs(dx*c+dy*s)<q.w/2&&Math.abs(dy*c-dx*s)<q.h/2}));
   if(free.filter(b=>!b.why.includes("contour incertain")).length>1)return null;
-  const r=single(img);return r&&!r.lane&&r.sides.filter(v=>v>=.4).length>1&&r.w*r.h>.4*img.width*img.height?trim(img,r):null}
+  const r=single(img);return r&&!r.lane&&r.sides.filter(v=>v>=.4).length>1&&r.w*r.h>.4*img.width*img.height?corner(img,trim(img,r),r.sides):null}
 // Photo ordinaire glissée parmi les scans : aucun de ses bords ne ressemble à du papier, à un fond de scanner ou à une page d'album.
 function plain(img,A){if(A.boxes.some(b=>!b.why.length&&!b.full.whole))return false;const{width:W,height:H,data:D}=img,m=Math.min(W,H);let free=0;
   for(let k=0;k<4;k++){let flat=0;for(const d of[2,Math.round(m*.008)+2,Math.round(m*.02)+2]){const n=k%2?H:W,h=new Uint32Array(256),v=[];let r=0,b=0;
