@@ -1639,6 +1639,7 @@ kbd {
     }
     return best ? cutAt(px, W, f, best.ax, best.c) : [px];
   }
+  var JOINT = 4;
   function seam(px, W, H, f, w, l) {
     const m = Math.min(f.w, f.h), R = [[], []];
     for (let k = 0; k < 4; k++) {
@@ -1683,7 +1684,22 @@ kbd {
           }
           ok.push(n2 && g / n2 > 0.9 ? 1 : 0);
         }
-        const n = ok.length, z2 = m * 0.05 + 4, gap2 = (d) => {
+        const n = ok.length, joints = [];
+        for (let i = 1; i < n; i++) {
+          if (ok[i] || !ok[i - 1]) {
+            continue;
+          }
+          let j = i;
+          while (j < n && !ok[j]) {
+            j++;
+          }
+          if (j < n && j - i <= JOINT) {
+            ok.fill(1, i, j);
+            joints.push((i + j) / 2);
+          }
+          i = j;
+        }
+        const z2 = m * 0.05 + 4, gap2 = (d) => {
           let i = 0;
           const g = (k) => ok[d ? n - 1 - k : k];
           while (i < z2 && !g(i)) {
@@ -1698,7 +1714,7 @@ kbd {
           }
           return [i - s3, i];
         };
-        S.push({ L, ok, n, a: gap2(0), z: gap2(1) });
+        S.push({ L, ok, n, joints, a: gap2(0), z: gap2(1) });
       }
       const B = S.flatMap((s3) => [s3.a[0], s3.z[0]]);
       if (Math.min(...B) < 3) {
@@ -1717,7 +1733,7 @@ kbd {
           while (s3.ok[j]) {
             j++;
           }
-          const r = j - i, c = (i + j) / 2;
+          const r = j - i, mid = (i + j) / 2, c = s3.joints.find((q) => Math.abs(q - mid) < r / 4) ?? mid;
           if (r >= 1.8 * bw && r <= top && Math.min(c, s3.n - c) > 0.4 * (ax ? f.w : f.h) && c > s3.n * 0.18 && c < s3.n * 0.82 && (!best || r > best.r)) {
             best = { r, ax, c: c - s3.L / 2 + 2 };
           }

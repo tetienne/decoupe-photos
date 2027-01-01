@@ -105,6 +105,9 @@ export function stairs(px: Int32Array, W: number, f: Rect) {
   return best ? cutAt(px, W, f, best.ax, best.c) : [px];
 }
 
+/** largeur la plus grande du trait de fond entre deux papiers qui se touchent, en pixels */
+const JOINT = 4;
+
 // 2) rectangle plein : une bande couleur papier, large comme deux bords, le traverse de part en part.
 export function seam(px: Int32Array, W: number, H: number, f: Rect, w: Float32Array, l: Float32Array) {
   const m = Math.min(f.w, f.h),
@@ -136,7 +139,7 @@ export function seam(px: Int32Array, W: number, H: number, f: Rect, w: Float32Ar
     [7, 16],
   ];
   for (const [tw, tl] of limits) {
-    const S: { L: number; ok: number[]; n: number; a: Range; z: Range }[] = [];
+    const S: { L: number; ok: number[]; n: number; joints: number[]; a: Range; z: Range }[] = [];
     let best: { r: number; ax: number; c: number } | null = null;
     for (let ax = 0; ax < 2; ax++) {
       const L = ax ? f.h : f.w,
@@ -157,8 +160,24 @@ export function seam(px: Int32Array, W: number, H: number, f: Rect, w: Float32Ar
         }
         ok.push(n && g / n > 0.9 ? 1 : 0);
       }
+      // deux papiers bord à bord laissent voir entre eux un mince trait de fond : il ne coupe pas la bande, il dit où séparer
       const n = ok.length,
-        z = m * 0.05 + 4,
+        joints: number[] = [];
+      for (let i = 1; i < n; i++) {
+        if (ok[i] || !ok[i - 1]) {
+          continue;
+        }
+        let j = i;
+        while (j < n && !ok[j]) {
+          j++;
+        }
+        if (j < n && j - i <= JOINT) {
+          ok.fill(1, i, j);
+          joints.push((i + j) / 2);
+        }
+        i = j;
+      }
+      const z = m * 0.05 + 4,
         gap = (d: number): Range => {
           let i = 0;
           const g = (k: number) => ok[d ? n - 1 - k : k];
@@ -174,7 +193,7 @@ export function seam(px: Int32Array, W: number, H: number, f: Rect, w: Float32Ar
           }
           return [i - s, i];
         };
-      S.push({ L, ok, n, a: gap(0), z: gap(1) });
+      S.push({ L, ok, n, joints, a: gap(0), z: gap(1) });
     }
     const B = S.flatMap((s) => [s.a[0], s.z[0]]);
     if (Math.min(...B) < 3) {
@@ -195,7 +214,8 @@ export function seam(px: Int32Array, W: number, H: number, f: Rect, w: Float32Ar
           j++;
         }
         const r = j - i,
-          c = (i + j) / 2;
+          mid = (i + j) / 2,
+          c = s.joints.find((q) => Math.abs(q - mid) < r / 4) ?? mid;
         if (
           r >= 1.8 * bw &&
           r <= top &&

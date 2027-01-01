@@ -28,7 +28,7 @@ Exports, in `src/detection/index.ts`:
 1. **Background** (`lid`, `src/detection/paper.ts`): the scanner lid is modeled as a smooth surface, to absorb color variations across the glass.
 2. **Paper** (`detect`, `src/detection/paper.ts`): old paper is warmer than the background, meaning red minus blue is higher. A shadow stays neutral. Hence the need to scan in color. On a dark background, only lightness counts.
 3. **Shapes** (`src/detection/masks.ts`): mask cleanup, then connected shapes.
-4. **Touching photos** (`src/detection/touching.ts`): `split`, `stairs`, then `seam`, from simplest to finest.
+4. **Touching photos** (`src/detection/touching.ts`): `split`, `stairs`, then `seam`, from simplest to finest. Two sheets side by side let a thin line of background show between them: `seam` cuts on that line.
 5. **Rectangle** (`fit`, `src/detection/geometry.ts`): angle and sides. A tear does not shrink the frame, a speck of dust does not enlarge it.
 6. **Very white paper** (`grow`): each side is pushed out to the real edge.
 7. **White border** (`inner`, `src/detection/border.ts`): looks for a straight, sharp line on each side. Four lines: the image is cropped. Three very sharp lines and white on the fourth side: three sides are cropped, and a doubt is raised. Otherwise the print is kept whole. An edge is never guessed.

@@ -44,12 +44,12 @@ Mesurée sur 220 scans fabriqués par calcul, soit 1 224 photos, dont beaucoup v
 
 | | |
 |---|---|
-| Photos bien découpées | 1 149 |
-| Photos déclarées parfaites | 987, dont 2 à tort |
-| Scans entièrement déclarés parfaits | 136, dont 1 à tort |
-| Photos bien découpées mais signalées par prudence | 164 |
+| Photos bien découpées | 1 164 |
+| Photos déclarées parfaites | 1 016, dont 0 à tort |
+| Scans entièrement déclarés parfaits | 139, dont 0 à tort |
+| Photos bien découpées mais signalées par prudence | 148 |
 
-Les deux erreurs viennent d'un même scan : des photos collées les unes aux autres sur un fond noir. `npm run bench -- --full` refait la mesure.
+`npm run bench -- --full` refait la mesure.
 
 Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujours garder les scans d'origine**. Les cas les plus difficiles sont le papier aussi blanc que le fond du scanner, les photos qui se touchent et les ciels très clairs.
 
