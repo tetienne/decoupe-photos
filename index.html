@@ -86,7 +86,7 @@ kbd{background:#3a3f45;border:1px solid #7d858e;border-radius:4px;padding:0 5px;
 <p>La page mesure, elle ne comprend pas l'image. Au début, contrôle aussi quelques scans « Parfait ». Une photo sans bord blanc peut être signalée alors qu'elle est bonne.</p>
 <p>Avec un dossier surveillé, un son clair annonce un scan parfait, un son grave un scan à vérifier.</p>
 <h3>Une photo ordinaire dans le lot ?</h3>
-<p>Si la page est sûre qu'il n'y a rien à découper, elle affiche <b>Entière</b> et copie le fichier à l'identique, sans année ni mots-clés. Dans le doute, elle te demande : un vieux tirage photographié sur une table ressemble beaucoup à une photo ordinaire.</p>
+<p>Si la page est sûre qu'il n'y a rien à découper, elle affiche <b>Entière</b> et copie le fichier à l'identique, sans année ni mots-clés. Dans le doute, elle te demande, car un vieux tirage photographié sur une table ressemble à une photo ordinaire. Elle repère surtout les tirages en noir et blanc ou sépia : si tu photographies de vieilles photos en couleurs, vérifie-les toi-même.</p>
 <h3>Reprendre des photos déjà mal découpées</h3>
 <p>Retrouve les fichiers dans le Finder ou l'Explorateur, puis dépose-les ici, autant que tu veux. Dans LightCraft : sélectionne les photos, puis Photo ▸ Afficher dans le Finder. La page redresse et retire le bord blanc qui reste. Ces photos sont toujours à vérifier : un coup d'œil, puis <kbd>Entrée</kbd>. Mais la page ne peut pas retrouver un morceau déjà coupé : pour ces photos, repars du scan complet.</p>
 <p>Presque toutes seront « À vérifier », car il manque du fond autour. Choisis un autre dossier d'enregistrement pour ne pas mélanger avec les anciennes.</p>
@@ -390,22 +390,26 @@ function plain(img,A){if(A.boxes.some(b=>!b.why.length&&!b.full.whole))return fa
       if(u>.7&&(l>165&&c>-15&&c<55||l<60))return false}if(flat<.7)free++}
   return free>=1}
 // Y a-t-il un tirage dans l'image ? On cherche de longs bords droits qui se rejoignent en coin.
-// Renvoie [coins, côtés] du meilleur rectangle trouvé.
+// Renvoie la variété des couleurs dans le rectangle le plus uni : sous 10, ce peut être un tirage noir et blanc ou sépia.
 function framed(img,LEN=.3,T=12){const K=360/Math.max(img.width,img.height),W=Math.round(img.width*K),H=Math.round(img.height*K),D=img.data,C=[0,1,2].map(()=>new Float32Array(W*H)),n=new Uint16Array(W*H);
   for(let y=0;y<img.height;y+=2){const Y=Math.min(H-1,Math.floor(y*K));for(let x=0;x<img.width;x+=2){const i=4*(y*img.width+x),j=Y*W+Math.min(W-1,Math.floor(x*K));n[j]++;for(let c=0;c<3;c++)C[c][j]+=D[i+c]}}
   for(const c of C)for(let i=0;i<c.length;i++)c[i]/=n[i]||1;
-  const S=Math.ceil(Math.hypot(W,H)),min=LEN*Math.min(W,H),tol=.035*Math.max(W,H)+2;let best=0;
+  const S=Math.ceil(Math.hypot(W,H)),min=LEN*Math.min(W,H),tol=.035*Math.max(W,H)+2;let lo=[999,999];
   for(let g=-15;g<=15;g++){const a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a),R=new Int32Array(S*S).fill(-1);
     for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x-S/2,v=y-S/2,X=Math.round(W/2+u*c-v*s),Y=Math.round(H/2+u*s+v*c);if(X>=0&&Y>=0&&X<W&&Y<H)R[y*S+x]=Y*W+X}
     // segs[0] : bords horizontaux, segs[1] : verticaux ; [position, début, fin]
     const segs=[[],[]];for(const o of[0,1])for(let p=3;p<S-3;p++){let st=-1,last=-9,sum=[0,0,0],hit=0;const end=()=>{if(st>=0&&last-st>=min&&hit>(last-st)*.8)segs[o].push([p,st,last,hit]);st=-1;hit=0;sum=[0,0,0]};
         for(let t=0;t<S;t++){const A=o?R[t*S+p-2]:R[(p-2)*S+t],B=o?R[t*S+p+2]:R[(p+2)*S+t];if(A<0||B<0){if(t-last>4)end();continue}
           const d=[C[0][A]-C[0][B],C[1][A]-C[1][B],C[2][A]-C[2][B]],m=Math.hypot(...d)/1.73;if(m>T&&(st<0||d[0]*sum[0]+d[1]*sum[1]+d[2]*sum[2]>=0)){if(st<0)st=t;last=t;hit++;for(let k=0;k<3;k++)sum[k]=sum[k]*.9+d[k]}else if(st>=0&&t-last>4)end()}end()}
+    // variété des couleurs dans le rectangle qui part du coin : presque nulle pour un tirage noir et blanc ou sépia
+    const tint=(x0,x1,y0,y1)=>{let n=0,a=0,b=0,e=0,aa=0,ab=0,ae=0,bb=0,ee=0;const X=Math.min(x0,x1)+3,Y=Math.min(y0,y1)+3,U=Math.abs(x1-x0)-6,V=Math.abs(y1-y0)-6;
+      for(let j=0;j<16;j++)for(let i=0;i<16;i++){const q=R[Math.round(Y+V*(j+.5)/16)*S+Math.round(X+U*(i+.5)/16)];if(!(q>=0))continue;const r=C[0][q],g=C[1][q],z=C[2][q],l=.3*r+.59*g+.11*z,p=r-z,k=g-(r+z)/2;n++;a+=l;b+=p;e+=k;aa+=l*l;ab+=l*p;ae+=l*k;bb+=p*p;ee+=k*k}
+      if(n<100)return 999;a/=n;b/=n;e/=n;const vl=aa/n-a*a+1,c1=ab/n-a*b,c2=ae/n-a*e;return Math.sqrt(Math.max(0,bb/n-b*b-c1*c1/vl)+Math.max(0,ee/n-e*e-c2*c2/vl))};
     const near=(p,q)=>Math.abs(p-q)<tol;
-    for(const v of segs[1]){let up=0,dn=0;for(const h of segs[0]){for(const e of[1,2]){if(near(h[e],v[0])){if(near(h[0],v[1]))up|=e;if(near(h[0],v[2]))dn|=e}}}
-      if(up&dn)best=Math.max(best,3);else if(up||dn)best=Math.max(best,2)}
-    if(best===3)break}
-  return best}
+    for(const v of segs[1])for(const o of[1,2]){let m=0,t=999;for(const h of segs[0])if(near(h[0],v[o]))for(const e of[1,2])if(near(h[e],v[0])){m|=1;const q=tint(h[1],h[2],v[1],v[2]);t=Math.min(t,q);
+          if(o===1)for(const g of segs[0])if(near(g[0],v[2])&&near(g[e],v[0]))lo[1]=Math.min(lo[1],q)}
+      if(m)lo[0]=Math.min(lo[0],t)}}
+  return Math.min(...lo)}
 function analyse(img,opt){const{width:W,height:H,data:D}=img,M=Math.max(W,H),out=detect(img,opt),alts=[-3,3].map(d=>detect(img,{...opt,sens:Math.max(1,Math.min(10,opt.sens+d))})),page=[];
   const boxes=out.map(b=>({full:b,inn:inner(img,b),why:[]}));
   // couleur du fond : médiane hors des cadres
@@ -453,7 +457,7 @@ const snap=soft=>{cur.hist.push(mem(cur));if(cur.hist.length>100)cur.hist.shift(
 function order(B){const top=b=>b.cy-(Math.abs(Math.cos(b.a))*b.h+Math.abs(Math.sin(b.a))*b.w)/2,rows=[];for(const b of[...B].sort((p,q)=>top(p)-top(q))){const r=rows.at(-1);if(r&&top(b)<r[0].cy)r.push(b);else rows.push([b])}return rows.flatMap(r=>r.sort((p,q)=>p.cx-q.cx))}
 function runDetect(s){const k=Math.min(1,1400/Math.max(s.W,s.H)),c=mk(s.W*k,s.H*k),x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(s.view,0,0,c.width,c.height);
   const q=s.W/c.width;const I=x.getImageData(0,0,c.width,c.height),up=b=>b&&{cx:b.cx*q,cy:b.cy*q,w:b.w*q,h:b.h*q,a:b.a};
-  const was=s.boxes,used=new Set(),mine=was.filter(b=>!b.full);const A=analyse(I,{bg:$("bg").value,sens:+$("sens").value}),asis=plain(I,A),lone=!asis&&$("edge").value==="cut"&&alone(I,A);if(lone){const{cx,cy,w,h,a,sides}=lone,b={cx,cy,w,h,a};A.page=[];A.boxes=[{full:b,inn:{...b},torn:false,why:["photo déjà découpée"].concat(Math.min(...sides)<.3?["un bord est peu visible"]:[])}]}if(asis){const b={cx:c.width/2,cy:c.height/2,w:c.width,h:c.height,a:0};A.page=[];A.boxes=[{full:b,inn:null,torn:false,asis,why:framed(I)>1?["photo entière ou tirage"]:[]}]}s.page=A.page;s.boxes=A.boxes.map(({full,inn,why,torn,asis})=>{full=up(full);inn=up(inn);return{...($("edge").value==="cut"&&inn||full),rot:0,full,inn,why,asis,tags:torn?["déchirée"]:[]}});
+  const was=s.boxes,used=new Set(),mine=was.filter(b=>!b.full);const A=analyse(I,{bg:$("bg").value,sens:+$("sens").value}),asis=plain(I,A),lone=!asis&&$("edge").value==="cut"&&alone(I,A);if(lone){const{cx,cy,w,h,a,sides}=lone,b={cx,cy,w,h,a};A.page=[];A.boxes=[{full:b,inn:{...b},torn:false,why:["photo déjà découpée"].concat(Math.min(...sides)<.3?["un bord est peu visible"]:[])}]}if(asis){const b={cx:c.width/2,cy:c.height/2,w:c.width,h:c.height,a:0};A.page=[];A.boxes=[{full:b,inn:null,torn:false,asis,why:framed(I)<10?["photo entière ou tirage"]:[]}]}s.page=A.page;s.boxes=A.boxes.map(({full,inn,why,torn,asis})=>{full=up(full);inn=up(inn);return{...($("edge").value==="cut"&&inn||full),rot:0,full,inn,why,asis,tags:torn?["déchirée"]:[]}});
   if(!asis&&$("bg").value==="light"){const D=I.data;let g=0,n=0;for(let i=0;i<D.length;i+=404){n++;if(D[i]===D[i+1]&&D[i]===D[i+2])g++}if(g>n*.98)s.page.push("scan en niveaux de gris : refais-le en couleur")}
   if(!asis&&s.ppi&&s.ppi<250)s.page.push(`scan à ${s.ppi} ppp seulement`);
   for(const b of s.boxes){const o=was.find(o=>!used.has(o.id)&&Math.hypot(o.cx-b.cx,o.cy-b.cy)<.25*Math.min(b.w,b.h));b.id=o?o.id:++ids;if(o){b.rot=o.rot;b.tags=o.tags}used.add(b.id)}
