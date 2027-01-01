@@ -6,7 +6,7 @@ const visible = (page) =>
   page.evaluate(() => {
     const all = [document.title];
     for (const e of document.querySelectorAll("body, body *")) {
-      if (e.closest("script, #lang")) {
+      if (e.closest("script, .lang select")) {
         continue;
       }
       all.push(...[...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()));

@@ -20,6 +20,7 @@ const page = {
   help: "Mode d'emploi",
   source: "Code source sur GitHub",
   lang: "Langue",
+  free: "Logiciel libre et gratuit, sous licence MIT.",
   name: "Nom",
   year: "Année",
   yearTip: "Facultatif. Sert à classer les photos par date dans LightCraft.",
@@ -181,7 +182,7 @@ export const fr = {
   waitingNext: "En attente du prochain scan.",
 
   // ligne de message : chaque texte est une phrase complète
-  stayHere: "Les photos restent sur cet ordinateur.",
+  stayHere: "Les photos restent sur cet appareil.",
   waitingIn: (d: string) => `En attente de scans dans « ${d} ».`,
   position: (i: number, k: number, n: number) => `Scan ${i} sur ${k}, ${nPhotos(n)}.`,
   leftToCheck: (n: number) => `${nScans(n)} à vérifier.`,
@@ -216,7 +217,6 @@ export const fr = {
     `${nSaved(n)}. Scans introuvables ou modifiés depuis leur ajout : ${l.join(", ")}. À ajouter de nouveau.`,
   saveFailed:
     "L'enregistrement s'est arrêté. Vérifier que le dossier existe toujours et qu'il reste de la place, puis relancer : les scans marqués ✓ ne seront pas refaits.",
-  autoNeeds: "L'enregistrement automatique demande Chrome ou Edge.",
 
   // questions
   askEmpty: "Aucune photo sur ce scan. Le retirer de la liste ?",

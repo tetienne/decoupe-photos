@@ -1242,7 +1242,12 @@ const grid = (b: Box): Box => {
 };
 const canDir = window.showDirectoryPicker !== undefined;
 if (!canDir) {
-  $("dir").hidden = true;
+  // ni dossier ni surveillance : ces commandes ne serviraient à rien
+  for (const e of [$("dir"), $("auto").closest("label"), $("snd").closest("label")]) {
+    if (e) {
+      e.hidden = true;
+    }
+  }
 }
 let inDir: FileSystemDirectoryHandle | null = null,
   stopWatch: (() => void) | null = null,
@@ -1768,7 +1773,7 @@ $("diag").onclick = async () => {
 
 /* ---------- Commandes ---------- */
 $("year").max = String(new Date().getFullYear());
-languages($("lang"), () => {
+languages($("lang"), $("code"), () => {
   dirLabel();
   watchLabel();
   render();
@@ -1912,11 +1917,6 @@ addEventListener("change", (e) => {
 $("auto").onchange = async () => {
   wantAuto = false;
   if (!$("auto").checked) {
-    return;
-  }
-  if (!canDir) {
-    $("auto").checked = false;
-    say(T.autoNeeds, true);
     return;
   }
   if (!dir && !(await restoreOut()) && !(await pick())) {

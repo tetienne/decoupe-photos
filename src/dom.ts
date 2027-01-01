@@ -5,6 +5,7 @@ interface Elements {
   back2: HTMLButtonElement;
   bg: HTMLSelectElement;
   clear: HTMLButtonElement;
+  code: HTMLSpanElement;
   crops: HTMLElement;
   diag: HTMLButtonElement;
   dir: HTMLButtonElement;

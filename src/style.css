@@ -121,27 +121,31 @@ button:disabled {
   border-color: transparent;
 }
 
-a.quiet {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--h);
+/* le vrai menu, invisible, couvre le globe et le code de la langue */
+.lang {
+  position: relative;
   height: var(--h);
+  padding: 0 var(--s2);
+  gap: 6px;
   color: var(--ink);
   border-radius: var(--r2);
 }
 
-a.quiet:hover {
+.lang:hover {
   background: var(--ctl-hover);
 }
 
-select.quiet {
-  background: var(--panel);
-  border-color: transparent;
+.lang:has(:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
 
-select.quiet:hover {
-  background: var(--ctl-hover);
+.lang select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .quiet[aria-expanded="true"] {
@@ -689,6 +693,20 @@ svg {
   margin-top: var(--s2);
 }
 
+#drop #credit {
+  justify-self: center;
+  margin-top: var(--s5);
+  font-size: 13px;
+}
+
+#credit a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
 #fin {
   font-size: var(--t-l);
 }
@@ -862,9 +880,125 @@ kbd {
   }
 }
 
+/* ---------- Téléphone : une colonne, Enregistrer sous le pouce ---------- */
 @media (width <= 700px) {
   body {
     display: block;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  body:has(#drop:not([hidden])) {
+    padding-bottom: 0;
+  }
+
+  /* au-dessous de 16 px, l'iPhone agrandit toute la page à la saisie */
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button {
+    white-space: nowrap;
+  }
+
+  .bar {
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+  }
+
+  /* titre, ajout et langue, puis les trois commandes discrètes */
+  .bar:first-child .end {
+    display: contents;
+  }
+
+  .bar:first-child::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    margin-top: calc(-1 * var(--s2));
+  }
+
+  .bar:first-child .quiet {
+    order: 2;
+    flex: 1;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  h1 {
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  #open {
+    padding: 0 var(--s2);
+  }
+
+  /* rien à nommer ni à enregistrer tant qu'aucun scan n'est là */
+  body:has(#drop:not([hidden])) :is(.bar + .bar, #open, #undo) {
+    display: none;
+  }
+
+  .bar + .bar > label:has(input[type="text"]) {
+    flex: 1;
+  }
+
+  #name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #save {
+    position: fixed;
+    z-index: 2;
+    inset: auto var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));
+    min-height: 48px;
+    font-size: var(--t-l);
+  }
+
+  body:not(:has(#drop:not([hidden])))::after {
+    content: "";
+    position: fixed;
+    z-index: 1;
+    inset: auto 0 0;
+    height: calc(72px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+
+  #save:disabled {
+    color: var(--dim);
+    opacity: 1;
+  }
+
+  #opts,
+  fieldset {
+    display: grid;
+    gap: var(--s2);
+  }
+
+  #opts {
+    gap: var(--s4);
+    padding: var(--s3);
+  }
+
+  fieldset label {
+    justify-content: space-between;
+  }
+
+  fieldset label:has(input[type="checkbox"]) {
+    justify-content: start;
+  }
+
+  fieldset select,
+  #kw {
+    width: 56%;
+  }
+
+  #msg {
+    padding-inline: var(--s3);
   }
 
   main {
@@ -874,6 +1008,13 @@ kbd {
 
   main:has(#drop:not([hidden])) {
     height: auto;
+    min-height: 0;
+  }
+
+  #drop {
+    border: 0;
+    margin: 0;
+    padding: var(--s5) var(--s4);
   }
 
   aside {
@@ -887,17 +1028,57 @@ kbd {
     display: none;
   }
 
+  #qh {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: static;
+  }
+
+  /* les scans défilent de côté, pour garder les photos en haut */
   #list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    display: flex;
     gap: var(--s2);
+    overflow-x: auto;
+    padding: 2px;
   }
 
   .scan {
+    flex: 0 0 190px;
     margin: 0;
   }
 
-  #save {
+  #crops {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: var(--s2);
+  }
+
+  .crop {
+    margin: 0;
     min-width: 0;
+  }
+
+  .crop div > span {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .crop div > span ~ button:last-child {
+    margin-left: 0;
+  }
+
+  #crops > button {
+    grid-column: 1 / -1;
+  }
+
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
   }
 }

@@ -35,6 +35,7 @@ export const en: typeof fr = {
     help: "User guide",
     source: "Source code on GitHub",
     lang: "Language",
+    free: "Free and open source, under the MIT license.",
     name: "Name",
     year: "Year",
     yearTip: "Optional. Used to sort the photos by date in LightCraft.",
@@ -162,7 +163,7 @@ export const en: typeof fr = {
   inFolder: (d) => `In the folder “${d}”.`,
   waitingNext: "Waiting for the next scan.",
 
-  stayHere: "The photos stay on this computer.",
+  stayHere: "The photos stay on this device.",
   waitingIn: (d) => `Waiting for scans in “${d}”.`,
   position: (i, k, n) => `Scan ${i} of ${k}, ${nPhotos(n)}.`,
   leftToCheck: (n) => `${nScans(n)} to check.`,
@@ -193,7 +194,6 @@ export const en: typeof fr = {
   someLost: (n, l) => `${nSaved(n)}. Scans missing or changed since they were added: ${l.join(", ")}. Add them again.`,
   saveFailed:
     "Saving has stopped. Check that the folder still exists and that there is enough space, then try again: scans marked ✓ will not be redone.",
-  autoNeeds: "Automatic saving needs Chrome or Edge.",
 
   askEmpty: "No photo in this scan. Remove it from the list?",
   askRemove: "This scan has unsaved photos. Remove it anyway? The scan file is not deleted.",

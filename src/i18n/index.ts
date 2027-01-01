@@ -45,8 +45,8 @@ function show(l: Language) {
   }
 }
 
-/** Remplit le menu des langues, et prévient quand la langue change. */
-export function languages(menu: HTMLSelectElement, changed: () => void) {
+/** Remplit le menu des langues, affiche le code de celle en cours, et prévient quand la langue change. */
+export function languages(menu: HTMLSelectElement, code: HTMLElement, changed: () => void) {
   const now = first();
   menu.replaceChildren(
     ...Object.entries(LANGUAGES).map(([l, { label }]) => {
@@ -59,8 +59,10 @@ export function languages(menu: HTMLSelectElement, changed: () => void) {
     if (known(menu.value)) {
       store.set("decoupe-langue", menu.value);
       show(menu.value);
+      code.textContent = menu.value.toUpperCase();
       changed();
     }
   });
   show(now);
+  code.textContent = now.toUpperCase();
 }
