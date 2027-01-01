@@ -53,37 +53,19 @@ Ce sont des simulations : mieux vaut contrôler les premiers scans, et **toujour
 
 ## Développement
 
-Il faut Node.js 22. Chaque page publiée est un seul fichier sans dépendance. Les pages `index.html`, `fr/index.html` et `en/index.html`, ainsi que `sitemap.xml`, sont assemblées à partir de `src/` : elles ne se modifient pas à la main.
+Il faut Node.js 22.13 ou plus récent. Les pages publiées sont assemblées à partir de `src/` : elles ne se modifient pas à la main.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run build   # assemble les pages
-npm run check   # tout ce que vérifie la CI, en local
+npm run check   # types, code, styles, pages et tests
 ```
 
-| Dossier | Contenu |
-|---|---|
-| `src/detection/` | Trouve les photos et juge si le découpage est sûr. Ne dépend pas de la page. |
-| `src/app.ts` | Écran, clavier, souris et enregistrement |
-| `src/metadata.ts` | Date, légende, mots-clés et visages dans les JPEG et PNG |
-| `src/folders.ts`, `src/zip.ts` | Dossiers surveillés et fichier ZIP |
-| `src/page.html`, `src/style.css` | Page et apparence |
-| `src/i18n/` | Textes et mode d'emploi, un fichier par langue |
-| `scripts/head.mjs` | Balises pour les moteurs de recherche, plan du site |
-| `tests/` | Tests dans un vrai navigateur, avec des scans fabriqués sur place |
-
-À chaque modification, la CI contrôle les types, le code, les styles, la page, le code inutilisé, les failles connues des dépendances et l'accessibilité. Elle lance les tests dans Chromium sous Linux, Chrome sous Mac et Windows, et Edge sous Windows.
-
-TypeScript est réglé au plus strict, avec une exception : dans `src/detection/`, les lectures de pixels ne sont pas contrôlées une par une (`noUncheckedIndexedAccess`).
-
-### Ajouter une langue
-
-1. Copier `src/i18n/en.ts` et `src/i18n/guide.en.html`, puis les traduire.
-2. Ajouter la langue dans `LANGUAGES`, dans `src/i18n/index.ts`.
-3. Ajouter `docs/apercu.xx.png` et `docs/demo.xx.png`, puis lancer `npm run build`.
-
-TypeScript refuse une langue à laquelle il manque un texte. Le menu, l'adresse `/xx/` et le plan du site suivent tout seuls.
+- [Architecture](docs/architecture.md) : modules, enregistrement, textes, publication, ajout d'une langue
+- [Détection](docs/detection.md) : comment les photos sont trouvées et jugées
+- [Tests](docs/tests.md) : les lancer et en écrire
+- [CLAUDE.md](CLAUDE.md) : règles et pièges à connaître avant de modifier le code, pour les agents comme pour les humains
 
 ## Licence
 

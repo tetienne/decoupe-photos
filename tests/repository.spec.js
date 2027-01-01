@@ -1,8 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" }).trim().split("\n");
+
+const DOCS = tracked.filter((f) => f.endsWith(".md"));
 
 test("aucune photo ni aucun scan dans le dépôt public", () => {
   const images = tracked.filter((f) => /\.(png|jpe?g|webp|tiff?|heic|gif|bmp|pdf|zip|ged)$/i.test(f));
@@ -59,10 +62,22 @@ test("les textes ne tutoient pas et ne vouvoient pas", () => {
             .replace(/^\s*\/\/.*$/gm, "")
             .match(/"[^"\n]*[ :][^"\n]*"|`[^`]*`/g)
             .join("\n")
-        : all.replace(/<script[\s\S]*?<\/script>/g, "");
+        : all.replace(/<script[\s\S]*?<\/script>|^```[\s\S]*?^```$/gm, "").replace(/`[^`\n]*`/g, "x");
     };
-  for (const f of ["src/i18n/fr.ts", "src/i18n/guide.fr.html", "README.md"]) {
+  for (const f of ["src/i18n/fr.ts", "src/i18n/guide.fr.html", ...DOCS]) {
     const t = texts(f);
     expect([...(t.match(pronoun) ?? []), ...(t.match(order) ?? [])], f).toEqual([]);
   }
+});
+
+test("la documentation ne cite que des fichiers qui existent", () => {
+  expect(DOCS).toContain("CLAUDE.md");
+  const missing = DOCS.flatMap((f) => {
+    const t = readFileSync(f, "utf8"),
+      // « xx » tient lieu de langue dans les explications
+      named = [...t.matchAll(/`((?:src|tests|scripts|docs|\.github)\/[^`\s]*)`/g)].map(([, p]) => p),
+      linked = [...t.matchAll(/\]\((?!https?:)([^)#]+)/g)].map(([, p]) => join(dirname(f), p));
+    return [...named, ...linked].filter((p) => !p.includes(".xx.") && !existsSync(p)).map((p) => `${f} : ${p}`);
+  });
+  expect(missing).toEqual([]);
 });
