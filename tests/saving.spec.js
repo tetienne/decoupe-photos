@@ -1,4 +1,5 @@
-import { expect, six, test } from "./page.js";
+import { execFileSync } from "node:child_process";
+import { expect, six, test, tools } from "./page.js";
 
 const addScan = (page, name, photos = six.slice(0, 2), seed = 7) =>
   page.evaluate(async ([n, p, s]) => add([await T.file(T.scan(p, { seed: s }), n, s)]), [name, photos, seed]);
@@ -134,4 +135,19 @@ test("le diagnostic ne contient ni nom, ni légende", async ({ tool, context }) 
   const text = await tool.evaluate(() => navigator.clipboard.readText());
   expect(JSON.parse(text).scan.photos).toHaveLength(2);
   expect(text).not.toMatch(/Dupont|secret|Zoé|mariage|Famille/);
+});
+
+test("sans accès aux dossiers (Firefox, Safari), les photos arrivent dans un ZIP valide", async ({ tool }) => {
+  await tool.addInitScript(() => {
+    delete window.showDirectoryPicker;
+  });
+  await tool.reload();
+  await tool.evaluate(tools);
+  await expect(tool.locator("#dir")).toBeHidden();
+  await addScan(tool, "a.png");
+  const [download] = await Promise.all([tool.waitForEvent("download"), tool.click("#save")]);
+  expect(download.suggestedFilename()).toBe("photos.zip");
+  const list = execFileSync("python3", ["-m", "zipfile", "-l", await download.path()], { encoding: "utf8" });
+  execFileSync("python3", ["-m", "zipfile", "-t", await download.path()]);
+  expect(list).toMatch(/photo-001\.png[^]*photo-002\.png/);
 });

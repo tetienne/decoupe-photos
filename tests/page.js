@@ -142,4 +142,4 @@ const test = base.extend({
   },
 });
 
-export { expect, six, test };
+export { expect, six, test, tools };

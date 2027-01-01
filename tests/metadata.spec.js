@@ -106,3 +106,38 @@ test("une légende existante s'affiche et peut être effacée", async ({ tool })
   await tool.evaluate(() => save(todo()));
   expect((await tool.evaluate(() => read("ancienne.jpg"))).caption).toBe("");
 });
+
+test("changer la légende d'un fichier IPTC retire l'ancienne et garde le reste", async ({ tool }) => {
+  await prepare(tool);
+  const r = await tool.evaluate(async () => {
+    // bloc IPTC tel que l'écrivent les logiciels photo : date (2:55) et légende (2:120)
+    const text = (t) => [...new TextEncoder().encode(t)],
+      field = (n, t) => [0x1c, 2, n, 0, text(t).length, ...text(t)],
+      data = [...field(55, "19330801"), ...field(120, "Été à la ferme")],
+      block = new Uint8Array([
+        ...text("8BIM"),
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        data.length,
+        ...data,
+        ...(data.length % 2 ? [0] : []),
+      ]),
+      f = await T.file(T.leftover(), "ferme.jpg");
+    await add([new File([await stamp(f, 300, "", "", null, block)], "ferme.jpg", { type: "image/jpeg" })]);
+    const before = scans[0].cap;
+    $("crops").querySelector("textarea").value = "Les moissons";
+    $("crops").querySelector("textarea").dispatchEvent(new Event("input"));
+    await save(todo());
+    const { iptc } = await readMeta(await T.get(OUT, "ferme.jpg"));
+    return { before, after: (await read("ferme.jpg")).caption, left: new TextDecoder().decode(iptc) };
+  });
+  expect(r.before).toBe("Été à la ferme");
+  expect(r.after).toBe("Les moissons");
+  expect(r.left).toContain("19330801");
+  expect(r.left).not.toContain("ferme");
+});

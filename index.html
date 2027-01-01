@@ -3949,7 +3949,7 @@ function zip(files) {
   v.setUint16(10, files.length, true);
   v.setUint32(12, n, true);
   v.setUint32(16, off, true);
-  return new Blob([...parts, ...dir, e], { type: "application/zip" });
+  return new Blob([...parts, ...entries, e], { type: "application/zip" });
 }
 // Résolution inscrite dans le scan (0 si absente)
 async function density(f) {
@@ -4113,7 +4113,7 @@ function dropCaption(a) {
       const n = others.reduce((z, b) => z + b.length, 0),
         h = a.slice(p, q + 4);
       new DataView(h.buffer).setUint32(q - p, n);
-      parts.push(h, ...keep);
+      parts.push(h, ...others);
       if (n & 1) {
         parts.push(new Uint8Array(1));
       }
