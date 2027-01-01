@@ -351,12 +351,27 @@ function single(img){const K=Math.min(1,560/Math.max(img.width,img.height)),W=Ma
     // de part et d'autre du couloir il doit y avoir de l'image, sinon c'est un ciel blanc
     const busy=(p,q)=>F.slice(p,q).filter(v=>v<.6).length>n*.08;for(let i=Math.ceil(n*.12),run=0;i<n*.88;i++){run=F[i]>.96?run+1:0;if(run>2&&busy(0,i)&&busy(i,F.length))lane=true}}
   return{cx:(cx+u*c-v*s)/K,cy:(cy+u*s+v*c)/K,w:(right-left)/K,h:(bot-top)/K,a:A,sides:R.map(o=>+o.v.toFixed(2)),P,lane}}
+// Dernier réglage, sur l'image nette : chaque bord est poussé juste assez pour ne plus garder de filet blanc.
+function trim(img,r0){const{width:W,height:H,data:D}=img,r={...r0},z=Math.max(W,H)/560,far=Math.ceil(4*z+4),lim=Math.min(r.w,r.h)*.015+2;
+  const lum=(x,y)=>{const X=Math.round(x),Y=Math.round(y);if(X<0||Y<0||X>=W||Y>=H)return-1;const i=4*(Y*W+X);return .3*D[i]+.59*D[i+1]+.11*D[i+2]};
+  // pour chaque tronçon du bord k : [place le long du bord, profondeur où le papier s'arrête]
+  const edge=k=>{const c=Math.cos(r.a),s=Math.sin(r.a),v=k%2,A=v?r.w:r.h,B=v?r.h:r.w,sg=k<2?-1:1,out=[],N=16;
+    for(let q=0;q<N;q++){const t0=B*(-.48+.96*q/N),t1=B*(-.48+.96*(q+1)/N),p=[];
+      for(let d=-far;d<=far;d++){const a=[];for(let t=t0;t<t1;t+=1.5){const n=sg*(A/2-d),u=v?n:t,w=v?t:n,l=lum(r.cx+u*c-w*s,r.cy+u*s+w*c);if(l>=0)a.push(l)}p.push(a.length>3?a.sort((x,y)=>x-y)[a.length>>1]:-1)}
+      const lo=p.slice(0,4).filter(l=>l>=0),hi=p.slice(-4).filter(l=>l>=0);if(!lo.length||!hi.length)continue;const o=Math.max(...p.slice(0,far+3)),i=hi.reduce((x,y)=>x+y)/hi.length;if(o<150||o-i<14)continue;
+      let at=-1;for(let d=p.indexOf(o);d<p.length;d++)if(p[d]>=0&&p[d]<i+.25*(o-i)){at=d-far;break}if(at>-far)out.push([(t0+t1)/2,at])}
+    return out};
+  // pente commune aux quatre bords
+  const sl=[];for(let k=0;k<4;k++){const e=edge(k),m=[];for(let i=0;i<e.length;i++)for(let j=i+5;j<e.length;j++)m.push((e[j][1]-e[i][1])/(e[j][0]-e[i][0]));if(m.length>12)sl.push([m.sort((p,q)=>p-q)[m.length>>1]*(k===0||k===3?1:-1),k%2?r.h:r.w])}
+  if(sl.length>1){const w=sl.reduce((q,o)=>q+o[1],0),a=sl.reduce((q,o)=>q+o[0]*o[1],0)/w;if(Math.abs(a)<.012)r.a+=a}
+  const mv=[0,0,0,0];for(let k=0;k<4;k++){const e=edge(k).map(o=>o[1]).sort((p,q)=>p-q);if(e.length>=6)mv[k]=Math.max(-lim,Math.min(lim,e[Math.floor(e.length*.85)]))}
+  const u=(mv[1]-mv[3])/2,v=(mv[0]-mv[2])/2,c=Math.cos(r.a),s=Math.sin(r.a);r.cx+=u*c-v*s;r.cy+=u*s+v*c;r.w-=mv[1]+mv[3];r.h-=mv[0]+mv[2];return r}
 // À employer seulement quand la recherche habituelle n'a rien trouvé de net.
 function alone(img,A){if(A.boxes.length&&!A.page.length&&A.boxes.every(b=>!b.why.length))return null;
   // un petit cadre posé dans un plus grand n'est pas une deuxième photo
   const F=A.boxes.map(b=>b.full),free=A.boxes.filter((b,i)=>!F.some((q,k)=>{const o=F[i],dx=o.cx-q.cx,dy=o.cy-q.cy,c=Math.cos(q.a),s=Math.sin(q.a);return k!==i&&q.w*q.h>o.w*o.h&&Math.abs(dx*c+dy*s)<q.w/2&&Math.abs(dy*c-dx*s)<q.h/2}));
   if(free.filter(b=>!b.why.includes("contour incertain")).length>1)return null;
-  const r=single(img);return r&&!r.lane&&r.sides.filter(v=>v>=.4).length>1&&r.w*r.h>.4*img.width*img.height?r:null}
+  const r=single(img);return r&&!r.lane&&r.sides.filter(v=>v>=.4).length>1&&r.w*r.h>.4*img.width*img.height?trim(img,r):null}
 // Photo ordinaire glissée parmi les scans : aucun de ses bords ne ressemble à du papier, à un fond de scanner ou à une page d'album.
 function plain(img,A){if(A.boxes.some(b=>!b.why.length&&!b.full.whole))return false;const{width:W,height:H,data:D}=img,m=Math.min(W,H);let free=0;
   for(let k=0;k<4;k++){let flat=0;for(const d of[2,Math.round(m*.008)+2,Math.round(m*.02)+2]){const n=k%2?H:W,h=new Uint32Array(256),v=[];let r=0,b=0;
